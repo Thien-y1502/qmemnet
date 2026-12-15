@@ -1,0 +1,8 @@
+case_id,protocol,num_physical_wires,non_clifford_cuts,execution_mode,exact_target,hardware_estimate,abs_error_or_tvd,shots,job_id
+1A_Qiskit_4Q_GHZ,Qiskit_BackendV2_transpile,4,0,NATIVE_CLIFFORD_MBQC,1.0,1.0,0.0625,128,oj_job_c1d8b0a24e02465f
+1B_1Q_Pure_Plus,Destructive_Bell_1Cut,2,0,NATIVE_CLIFFORD_MBQC,1.0,0.921875,0.078125,128,oj_job_a354271477f347e2
+1B_1Q_Tilted_Pure,Destructive_Bell_1Cut,2,1,HYBRID_CIRCUIT_CUTTING,1.0,0.953125,0.046875,128,oj_job_6e08f8d58da64ba3
+1B_1Q_Purified_Mixed_082,Destructive_Bell_1Cut,4,3,HYBRID_CIRCUIT_CUTTING,0.82,0.859375,0.039375,128,oj_job_50d32cbf54af4750
+1B_1Q_Purified_Mixed_058,Destructive_Bell_1Cut,4,3,HYBRID_CIRCUIT_CUTTING,0.58,0.546875,0.033125,128,oj_job_0bb5f6bfac35466d
+1B_2Q_Entangled_Overlap,Destructive_Bell_2Pair,4,4,HYBRID_CIRCUIT_CUTTING,0.983996,0.984375,0.000379,128,oj_job_46eba52f8ef04daa
+1C_1Q_Tilted_Pure_CSWAP_Control,Naive_Hadamard_CSWAP_Fallback,3,8,NATIVE_BLOCH_FALLBACK,1.0,0.75,0.25,128,oj_job_bc6da82377744a8c

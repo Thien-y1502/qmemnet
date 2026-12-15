@@ -1,0 +1,75 @@
+[build-system]
+requires = ["setuptools>=68", "wheel>=0.42"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qmemnet"
+version = "1.0.0"
+description = "Tri-modal quantum-memory machine learning and Qiskit-compatible SDK for Ojanvu Planck 2 optical quantum hardware"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+authors = [
+  {name = "Bui Phi Hung"}
+]
+keywords = [
+  "quantum-computing",
+  "quantum-machine-learning",
+  "quantum-memory",
+  "qiskit",
+  "ojanvu",
+  "planck2",
+  "optical-quantum",
+  "qubo",
+  "circuit-cutting"
+]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Intended Audience :: Science/Research",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Scientific/Engineering :: Physics",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+  "numpy>=1.24",
+]
+
+[project.optional-dependencies]
+ojanvu = [
+  "httpx[http2]>=0.27",
+]
+qiskit = [
+  "qiskit>=1.1",
+  "httpx[http2]>=0.27",
+]
+dev = [
+  "pytest>=8.0",
+  "scipy>=1.11",
+  "matplotlib>=3.8",
+  "httpx[http2]>=0.27",
+  "qiskit>=1.1",
+]
+
+[project.urls]
+Homepage = "https://github.com/Thien-y1502/qmemnet"
+Repository = "https://github.com/Thien-y1502/qmemnet"
+Documentation = "https://github.com/Thien-y1502/qmemnet/tree/main/docs"
+Issues = "https://github.com/Thien-y1502/qmemnet/issues"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"qmemnet" = ["ojanvu/fixtures/*.json", "py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

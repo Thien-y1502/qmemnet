@@ -1,0 +1,83 @@
+name: CI and PyPI Release
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      publish_to_pypi:
+        description: "Publish sdist and wheel to PyPI via OIDC Trusted Publisher"
+        required: false
+        default: "false"
+
+jobs:
+  test-and-hygiene:
+    name: Offline Replay Suite & Hygiene Audit
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install QMemNet with Qiskit & Ojanvu extras
+        run: |
+          python -m pip install --upgrade pip setuptools wheel
+          python -m pip install -e ".[dev]"
+
+      - name: Run unit, Qiskit BackendV2, and RecordedReplayBackend tests (0 API keys required)
+        run: pytest -v
+
+      - name: Run fail-closed secret & clean-room hygiene audit
+        run: python scripts/audit_repo_hygiene.py
+
+  build-sdist-wheel:
+    name: Build Wheel and Source Distribution
+    needs: test-and-hygiene
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build distributions and verify metadata
+        run: |
+          python -m pip install --upgrade pip build twine
+          python -m build
+          twine check dist/*
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: qmemnet-dist
+          path: dist/*
+          if-no-files-found: error
+
+  publish-pypi:
+    name: Publish to PyPI via Trusted Publisher (OIDC)
+    if: startsWith(github.ref, 'refs/tags/v') || github.event.inputs.publish_to_pypi == 'true'
+    needs: build-sdist-wheel
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: qmemnet-dist
+          path: dist/
+
+      - name: Publish distribution to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: dist/

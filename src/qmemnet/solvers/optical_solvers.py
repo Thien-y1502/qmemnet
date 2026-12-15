@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any
+import math
+from typing import Any, Sequence
 
 import numpy as np
 
@@ -396,4 +397,416 @@ class OpticalIterativeRefinementSolver:
             condition_number_2norm=cond_2,
             job_ids=tuple(job_ids),
             billed_shots=billed_total,
+        )
+
+
+# ---------------------------------------------------------------------------
+# QMemNet v2.0 Optical Solvers: OpticalIsingSolver & BlockOpticalLinearSolver
+# ---------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class OpticalIsingSolverResult:
+    """Result returned by ``OpticalIsingSolver.solve`` minimizing ``H(s) = s^T J s + h^T s``."""
+
+    spins: np.ndarray
+    bitstring: str
+    energy: float
+    normalized_upper_J: np.ndarray
+    diagonal_offset: float
+    solver_mode: str
+    job_id: str
+    billed_shots: int
+
+
+class OpticalIsingSolver:
+    """Sign- and upper-triangle-normalized Ising solver targeting Planck 2 ``/v1/solve/ising`` or SA fallback.
+
+    Enforces exact canonical upper-triangular coupling normalization ``J_ut[i, j] = J[i, j] + J[j, i]``
+    for ``i < j`` (with ``0`` on and below the diagonal), guaranteeing ``s^T J_ut s = sum_{i<j} J_ut[i,j] s_i s_j``
+    identically so symmetric ``J`` matrices never halve coupling energy relative to ``h^T s`` on live Planck 2.
+    """
+
+    def __init__(
+        self,
+        *,
+        shots: int = 20,
+        annealing_steps: int = 30,
+        algo_type: str = "coherent",
+        convention: str = "minimize",
+        local_polish: bool = True,
+        seed: int = 2026,
+    ) -> None:
+        conv = str(convention).strip().lower()
+        if conv not in ("minimize", "negated"):
+            raise ValueError(f"convention must be 'minimize' or 'negated', got {convention!r}")
+        self.shots = max(10, int(shots))
+        self.annealing_steps = max(1, int(annealing_steps))
+        self.algo_type = str(algo_type)
+        self.convention = conv
+        self.local_polish = bool(local_polish)
+        self.seed = int(seed)
+
+    @staticmethod
+    def normalize_upper_triangle(J: np.ndarray) -> tuple[np.ndarray, float]:
+        """Fold ``J`` into strictly upper-triangular form preserving ``s^T J s == s^T J_ut s + trace(J)``."""
+        j_mat = np.asarray(J, dtype=np.float64)
+        if j_mat.ndim != 2 or j_mat.shape[0] != j_mat.shape[1]:
+            raise ValueError(f"Ising coupling matrix J must be square 2D, got shape {j_mat.shape}")
+        diag_offset = float(np.trace(j_mat))
+        upper = np.triu(j_mat, k=1) + np.triu(j_mat.T, k=1)
+        return upper, diag_offset
+
+    @staticmethod
+    def energy(spins: np.ndarray, J: np.ndarray, h: np.ndarray) -> float:
+        s = np.asarray(spins, dtype=np.float64).reshape(-1)
+        return float((s @ J @ s) + np.dot(h, s))
+
+    @staticmethod
+    def _greedy_1spin_polish(spins: np.ndarray, j_sym: np.ndarray, h_vec: np.ndarray) -> np.ndarray:
+        """Exact deterministic 1-spin-flip + global Z2 inversion polish on ``H(s) = s^T J_sym s + h^T s``."""
+        s = np.asarray(spins, dtype=np.int64).copy()
+        improved = True
+        while improved:
+            improved = False
+            # Global Z2 spin-inversion preserves s^T J s identically while flipping h^T s -> -h^T s
+            if float(np.dot(h_vec, s)) > 1e-12:
+                s = -s
+                improved = True
+            # Local field g_i = 2 * sum_{j != i} J_sym[i,j] s_j + h_i; flipping s_i changes E by -2 * s_i * g_i
+            fields = 2.0 * (j_sym @ s.astype(np.float64)) + h_vec
+            deltas = -2.0 * s.astype(np.float64) * fields
+            best_i = int(np.argmin(deltas))
+            if deltas[best_i] < -1e-12:
+                s[best_i] = -s[best_i]
+                improved = True
+        return s
+
+    def _solve_classical_sa(
+        self,
+        j_sym: np.ndarray,
+        h_vec: np.ndarray,
+    ) -> np.ndarray:
+        rng = np.random.default_rng(self.seed)
+        n = h_vec.size
+        n_restarts = max(8, min(32, self.shots))
+        n_sweeps = max(50, self.annealing_steps * 4)
+        best_s = np.ones(n, dtype=np.int64)
+        best_e = float("inf")
+
+        scale = max(1.0, float(np.max(np.abs(j_sym))) + float(np.max(np.abs(h_vec))))
+        for _ in range(n_restarts):
+            s = rng.choice([-1, 1], size=n).astype(np.int64)
+            fields = 2.0 * (j_sym @ s.astype(np.float64)) + h_vec
+            e = float(s @ j_sym @ s + np.dot(h_vec, s))
+            for step in range(n_sweeps):
+                temp = max(0.01 * scale, 2.0 * scale * (1.0 - step / float(n_sweeps)))
+                idx = int(rng.integers(0, n))
+                delta = -2.0 * float(s[idx]) * float(fields[idx])
+                if delta <= 0.0 or rng.random() < math.exp(-min(60.0, delta / temp)):
+                    old_s = s[idx]
+                    s[idx] = -old_s
+                    fields = fields + (2.0 * (float(s[idx]) - float(old_s))) * j_sym[:, idx]
+                    e += delta
+            if self.local_polish:
+                s = self._greedy_1spin_polish(s, j_sym, h_vec)
+                e = float(s @ j_sym @ s + np.dot(h_vec, s))
+            if e < best_e:
+                best_e = e
+                best_s = s.copy()
+        return best_s
+
+    def solve(
+        self,
+        J: np.ndarray | Sequence[Sequence[float]],
+        h: np.ndarray | Sequence[float] | None = None,
+        *,
+        backend: Any | None = None,
+        name: str = "qmemnet_optical_ising",
+    ) -> OpticalIsingSolverResult:
+        """Minimize ``s^T J s + h^T s`` (or ``-s^T J s - h^T s`` if ``convention='negated'``)."""
+        j_raw = np.asarray(J, dtype=np.float64)
+        if j_raw.ndim != 2 or j_raw.shape[0] != j_raw.shape[1] or j_raw.shape[0] < 1:
+            raise ValueError("J must be a non-empty square 2D matrix")
+        n = j_raw.shape[0]
+        h_raw = np.zeros(n, dtype=np.float64) if h is None else np.asarray(h, dtype=np.float64).reshape(-1)
+        if h_raw.size != n:
+            raise ValueError(f"h length {h_raw.size} != J dimension {n}")
+
+        sign = -1.0 if self.convention == "negated" else 1.0
+        j_eff = sign * j_raw
+        h_eff = sign * h_raw
+
+        j_ut, diag_offset = self.normalize_upper_triangle(j_eff)
+        j_sym = 0.5 * (j_ut + j_ut.T)
+
+        if backend is not None and hasattr(backend, "solve_ising"):
+            res = backend.solve_ising(
+                j_ut,
+                h_eff,
+                shots=self.shots,
+                annealing_steps=self.annealing_steps,
+                algo_type=self.algo_type,
+                name=name,
+            )
+            spins = np.asarray(res.spins, dtype=np.int64).reshape(-1)
+            if self.local_polish:
+                spins = self._greedy_1spin_polish(spins, j_sym, h_eff)
+            bstr = "".join("1" if int(v) > 0 else "0" for v in spins)
+            final_e = self.energy(spins, j_raw, h_raw) * sign
+            return OpticalIsingSolverResult(
+                spins=spins,
+                bitstring=bstr,
+                energy=final_e,
+                normalized_upper_J=j_ut,
+                diagonal_offset=diag_offset,
+                solver_mode="OJANVU_OPTICAL_ISING",
+                job_id=str(res.job_id),
+                billed_shots=int(res.billed_shots),
+            )
+
+        spins = self._solve_classical_sa(j_sym, h_eff)
+        bstr = "".join("1" if int(v) > 0 else "0" for v in spins)
+        final_e = self.energy(spins, j_raw, h_raw) * sign
+        return OpticalIsingSolverResult(
+            spins=spins,
+            bitstring=bstr,
+            energy=final_e,
+            normalized_upper_J=j_ut,
+            diagonal_offset=diag_offset,
+            solver_mode="CLASSICAL_SA_FALLBACK",
+            job_id="",
+            billed_shots=0,
+        )
+
+
+@dataclass(frozen=True)
+class BlockOpticalLinearResult:
+    """Result of large-scale (``D > 26``) Block-Gauss-Seidel + Krylov optical linear solving."""
+
+    x: np.ndarray
+    final_relative_residual: float
+    residual_history: tuple[float, ...]
+    sweeps_executed: int
+    dimension: int
+    block_size: int
+    num_blocks: int
+    job_ids: tuple[str, ...]
+    billed_shots: int
+    solver_mode: str
+
+
+class BlockOpticalLinearSolver:
+    """Solve arbitrary ``D x D`` dense linear systems (``D > 26``) via <=26x26 optical block solves.
+
+    Combines Block-Gauss-Seidel preconditioning (solving each diagonal block ``A_{pp} delta_p = r_p``
+    through ``OpticalIterativeRefinementSolver`` on Planck 2 ``/v1/solve/linear`` or classical fallback)
+    with host float64 Krylov minimal-residual subspace projection (equivalent to Block-GS Preconditioned FGMRES).
+    """
+
+    def __init__(
+        self,
+        *,
+        block_size: int = 26,
+        max_sweeps: int = 8,
+        max_inner_rounds: int = 2,
+        iters_per_round: int = 5,
+        tol: float = 1e-6,
+        symmetric_sweep: bool = True,
+        relaxation: float = 1.0,
+    ) -> None:
+        bs = int(block_size)
+        if bs < 1 or bs > 26:
+            raise ValueError(f"block_size must lie in [1, 26] for Planck 2 /v1/solve/linear, got {block_size}")
+        if int(max_sweeps) < 1:
+            raise ValueError("max_sweeps must be >= 1")
+        self.block_size: int = bs
+        self.max_sweeps: int = int(max_sweeps)
+        self.max_inner_rounds: int = max(1, int(max_inner_rounds))
+        self.iters_per_round: int = max(1, int(iters_per_round))
+        self.tol: float = float(tol)
+        self.symmetric_sweep: bool = bool(symmetric_sweep)
+        self.relaxation: float = float(relaxation)
+
+    def _solve_block(
+        self,
+        backend: Any | None,
+        a_blk: np.ndarray,
+        rhs_blk: np.ndarray,
+        block_name: str,
+        inner_solver: OpticalIterativeRefinementSolver,
+    ) -> tuple[np.ndarray, tuple[str, ...], int]:
+        if backend is not None and hasattr(backend, "solve_linear_raw"):
+            res = inner_solver.solve(backend, a_blk, rhs_blk, name=block_name)
+            return res.x, res.job_ids, int(res.billed_shots)
+        try:
+            sol = np.linalg.solve(a_blk, rhs_blk)
+        except np.linalg.LinAlgError:
+            sol, _, _, _ = np.linalg.lstsq(a_blk, rhs_blk, rcond=None)
+        return sol, (), 0
+
+    def solve(
+        self,
+        A: np.ndarray | Sequence[Sequence[float]],
+        b: np.ndarray | Sequence[float],
+        *,
+        backend: Any | None = None,
+        name: str = "qmemnet_block_optical_linear",
+    ) -> BlockOpticalLinearResult:
+        """Solve ``A x = b`` for arbitrary dimension ``D >= 1`` (including ``D = 52, 104, ...``)."""
+        a_mat = np.asarray(A, dtype=np.float64)
+        b_vec = np.asarray(b, dtype=np.float64).reshape(-1)
+        if a_mat.ndim != 2 or a_mat.shape[0] != a_mat.shape[1]:
+            raise ValueError("A must be a square 2D matrix")
+        d = int(a_mat.shape[0])
+        if b_vec.size != d:
+            raise ValueError(f"Dimension mismatch: A is {a_mat.shape}, b has length {b_vec.size}")
+        if not (np.all(np.isfinite(a_mat)) and np.all(np.isfinite(b_vec))):
+            raise ValueError("A and b must contain finite values")
+
+        b_norm = float(np.linalg.norm(b_vec))
+        blocks = [(start, min(d, start + self.block_size)) for start in range(0, d, self.block_size)]
+        num_blocks = len(blocks)
+        mode = "OJANVU_BLOCK_OPTICAL_FGMRES" if (backend is not None and hasattr(backend, "solve_linear_raw")) else "CLASSICAL_BLOCK_FGMRES"
+
+        if b_norm < 1e-30:
+            return BlockOpticalLinearResult(
+                x=np.zeros(d, dtype=np.float64),
+                final_relative_residual=0.0,
+                residual_history=(0.0,),
+                sweeps_executed=0,
+                dimension=d,
+                block_size=self.block_size,
+                num_blocks=num_blocks,
+                job_ids=(),
+                billed_shots=0,
+                solver_mode=mode,
+            )
+
+        inner_solver = OpticalIterativeRefinementSolver(
+            max_rounds=self.max_inner_rounds,
+            tol=min(1e-4, self.tol * 0.1),
+            iters_per_round=self.iters_per_round,
+            subspace_acceleration=True,
+            equilibrate=True,
+        )
+
+        # Single-block fast path when D <= block_size
+        if num_blocks == 1:
+            if backend is not None and hasattr(backend, "solve_linear_raw"):
+                direct = OpticalIterativeRefinementSolver(
+                    max_rounds=max(self.max_inner_rounds, self.max_sweeps),
+                    tol=self.tol,
+                    iters_per_round=self.iters_per_round,
+                ).solve(backend, a_mat, b_vec, name=name)
+                return BlockOpticalLinearResult(
+                    x=direct.x,
+                    final_relative_residual=direct.final_relative_residual,
+                    residual_history=direct.residual_history,
+                    sweeps_executed=direct.rounds_executed,
+                    dimension=d,
+                    block_size=self.block_size,
+                    num_blocks=1,
+                    job_ids=direct.job_ids,
+                    billed_shots=direct.billed_shots,
+                    solver_mode=mode,
+                )
+            x_sol, _, _ = self._solve_block(None, a_mat, b_vec, name, inner_solver)
+            rel = float(np.linalg.norm(b_vec - a_mat @ x_sol) / b_norm)
+            return BlockOpticalLinearResult(
+                x=x_sol,
+                final_relative_residual=rel,
+                residual_history=(1.0, rel),
+                sweeps_executed=1,
+                dimension=d,
+                block_size=self.block_size,
+                num_blocks=1,
+                job_ids=(),
+                billed_shots=0,
+                solver_mode=mode,
+            )
+
+        x = np.zeros(d, dtype=np.float64)
+        history: list[float] = [1.0]
+        job_ids: list[str] = []
+        billed_total = 0
+        basis_vecs: list[np.ndarray] = []
+        sweeps_run = 0
+
+        sweep_order = list(range(num_blocks))
+        if self.symmetric_sweep and num_blocks > 1:
+            sweep_order = sweep_order + list(range(num_blocks - 2, -1, -1))
+
+        for sw in range(self.max_sweeps):
+            r_curr = b_vec - (a_mat @ x)
+            rel_curr = float(np.linalg.norm(r_curr) / b_norm)
+            if sw > 0 and rel_curr <= self.tol:
+                break
+
+            # Preconditioned Block-Gauss-Seidel sweep applied to current residual system A z = r_curr
+            z_step = np.zeros(d, dtype=np.float64)
+            for b_idx in sweep_order:
+                s0, s1 = blocks[b_idx]
+                a_pp = a_mat[s0:s1, s0:s1]
+                r_blk = r_curr[s0:s1] - (a_mat[s0:s1, :] @ z_step)
+                if float(np.linalg.norm(r_blk)) < 1e-30:
+                    continue
+                delta_p, jids, shots = self._solve_block(
+                    backend,
+                    a_pp,
+                    r_blk,
+                    f"{name}_sw{sw + 1}_b{b_idx}",
+                    inner_solver,
+                )
+                job_ids.extend(jids)
+                billed_total += shots
+                z_step[s0:s1] += self.relaxation * delta_p
+
+            sweeps_run += 1
+
+            # Modified Gram-Schmidt orthonormalization of Krylov basis direction z_step
+            v_new = z_step.copy()
+            for q in basis_vecs:
+                v_new = v_new - float(np.dot(q, v_new)) * q
+            v_norm = float(np.linalg.norm(v_new))
+            if v_norm > 1e-14:
+                basis_vecs.append(v_new / v_norm)
+
+            # Global minimal-residual Krylov projection over accumulated preconditioned directions
+            if basis_vecs:
+                u_mat = np.column_stack(basis_vecs)
+                au_mat = a_mat @ u_mat
+                coeffs, _, _, _ = np.linalg.lstsq(au_mat, b_vec, rcond=None)
+                x_cand = u_mat @ coeffs
+                rel_cand = float(np.linalg.norm(b_vec - a_mat @ x_cand) / b_norm)
+                if rel_cand <= rel_curr:
+                    x = x_cand
+                    rel_curr = rel_cand
+                else:
+                    # Fallback 1D optimal line-search along z_step
+                    az = a_mat @ z_step
+                    denom = float(np.dot(az, az))
+                    alpha = float(np.dot(r_curr, az) / denom) if denom > 1e-30 else 1.0
+                    x_ls = x + alpha * z_step
+                    rel_ls = float(np.linalg.norm(b_vec - a_mat @ x_ls) / b_norm)
+                    if rel_ls < rel_curr:
+                        x = x_ls
+                        rel_curr = rel_ls
+
+            history.append(rel_curr)
+            if rel_curr <= self.tol:
+                break
+
+        final_rel = float(np.linalg.norm(b_vec - (a_mat @ x)) / b_norm)
+        return BlockOpticalLinearResult(
+            x=x,
+            final_relative_residual=final_rel,
+            residual_history=tuple(history),
+            sweeps_executed=sweeps_run,
+            dimension=d,
+            block_size=self.block_size,
+            num_blocks=num_blocks,
+            job_ids=tuple(job_ids),
+            billed_shots=billed_total,
+            solver_mode=mode,
         )

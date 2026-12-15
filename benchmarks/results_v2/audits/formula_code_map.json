@@ -1,0 +1,110 @@
+{
+  "project_id": "qmemnet_v2_planck2_campaign",
+  "objects": [
+    {
+      "id": "F1_QuantumMemoryNeuron",
+      "origin": "PROPOSED",
+      "scientific_role": "Two-copy coherent quantum-memory predictor f(rho) = b + Tr[H (E(rho) tensor rho)]",
+      "algorithm_step": "Encode copy 1 via ZZFusedBrickworkEncoder -> keep k memory qubits -> joint Bell-Frame measurement with copy 2",
+      "code_location": "src/qmemnet/core/neuron.py:QuantumMemoryNeuron; src/qmemnet/core/encoder.py:ZZFusedBrickworkEncoder",
+      "inputs": "2-qubit StatePrepSpec rho, encoder params theta in R^6, bounded Pauli observable H",
+      "outputs": "Scalar expectation estimate in [-||H||, +||H||] with sample variance and job receipt",
+      "unit_or_range": "[-1, +1] dimensionless expectation",
+      "approximation_or_stabilization": "Finite-shot sampling (S=48); fail-closed CutBudgetExceededError if k_eff > 5",
+      "tests": "tests/test_core_and_controls.py",
+      "experiment_refs": [
+        "results_v2/suite_s1_memory_separation.csv",
+        "results_v2/suite_s1_noise_crossover.csv"
+      ],
+      "known_deviations": []
+    },
+    {
+      "id": "F2_DAGZZFuser",
+      "origin": "PROPOSED",
+      "scientific_role": "Commutation-aware DAG dependency contraction fusing CX-RZ-CX triples into 1-cut IsingZZ blocks",
+      "algorithm_step": "Build commutation DAG -> bitmask transitive reachability -> convex contraction of CX-RZ-CX, same-axis rotations, inverse pairs -> topological sort",
+      "code_location": "src/qmemnet/transforms/dag_zz_fuser.py:dag_zz_fuse",
+      "inputs": "QuantumCircuitIR / CircuitTape / QNode",
+      "outputs": "Unitary-equivalent circuit (<1e-12 Frobenius error) with minimized k_eff",
+      "unit_or_range": "Integer effective cuts k_eff >= 0",
+      "approximation_or_stabilization": "Exact algebraic commutation oracle; 1e-12 zero-angle tolerance",
+      "tests": "tests/test_transforms_and_runtime.py",
+      "experiment_refs": [
+        "results_v2/suite_s2_compiler_rescue.csv",
+        "results_v2/suite_s6_ablations.csv"
+      ],
+      "known_deviations": []
+    },
+    {
+      "id": "F3_BellFrameDiagonalization",
+      "origin": "ADAPTED",
+      "source": "Destructive Bell measurement / simultaneous Pauli pair diagonalization (CX; H on wire pairs)",
+      "scientific_role": "Simultaneous Z-basis diagonalization of commuting {XX, YY, ZZ} pairs in 1 measurement circuit",
+      "algorithm_step": "Partition Pauli terms into Bell-diagonal pairs + QWC remainder -> append CX(a,b); H(a) -> decode eigenvalues via bell_eigenvalue_from_bits",
+      "code_location": "src/qmemnet/transforms/bell_frame.py:bell_frame_diagonalize; src/qmemnet/ojanvu/runtime.py:BellFrameEstimatorV2",
+      "inputs": "QuantumCircuitIR + Hamiltonian Pauli dictionary + pair_wires",
+      "outputs": "Unbiased expectation value and standard error using up to 3x fewer circuits",
+      "unit_or_range": "Real energy expectation",
+      "approximation_or_stabilization": "Pure-Clifford measurement rotation (Delta k_cut = 0 in Clifford; +1 CX per pair in non-Clifford circuits, checked by k_eff <= 5 guard)",
+      "tests": "tests/test_transforms_and_runtime.py",
+      "experiment_refs": [
+        "results_v2/suite_s1_memory_separation.csv",
+        "results_v2/suite_s2_bell_estimator.csv"
+      ],
+      "known_deviations": []
+    },
+    {
+      "id": "F4_SpatialMultiplexer336Q",
+      "origin": "PROPOSED",
+      "scientific_role": "First-Fit Decreasing spatial packing up to 336Q (Clifford k_eff=0) and sum k_eff <= 5 (non-Clifford)",
+      "algorithm_step": "Separate Clifford vs non-Clifford circuits -> FFD bin-packing -> wire-offset concatenation -> bit-order-preserving marginal unpacking",
+      "code_location": "src/qmemnet/transforms/spatial_multiplexer.py:spatial_multiplex",
+      "inputs": "Sequence of QuantumCircuitIR / CircuitTape, max_wires=336, max_cuts=5",
+      "outputs": "Minimal list of MultiplexBatch hardware jobs + exact unpacked per-circuit count histograms",
+      "unit_or_range": "Compression ratio >= 1.0 (up to 84x for 4Q circuits on 336Q)",
+      "approximation_or_stabilization": "Exact marginal bitstring slicing respecting calibrated little-endian bit order",
+      "tests": "tests/test_transforms_and_runtime.py",
+      "experiment_refs": [
+        "results_v2/suite_s2_width_scaling_336q.csv",
+        "results_v2/suite_s4_digits_5fold.csv",
+        "results_v2/suite_s6_ablations.csv"
+      ],
+      "known_deviations": []
+    },
+    {
+      "id": "F5_OpticalIterativeRefinement",
+      "origin": "PROPOSED",
+      "scientific_role": "Theorem 2 mixed-precision defect correction overcoming /v1/solve/linear %.4f quantization floor + Block-GS FGMRES for D > 26",
+      "algorithm_step": "Diagonal equilibration -> host float64 residual r_t = b - A x_t -> L_inf normalization -> sub-budget optical solve -> minimal-residual Krylov projection",
+      "code_location": "src/qmemnet/solvers/optical_solvers.py:OpticalIterativeRefinementSolver,BlockOpticalLinearSolver",
+      "inputs": "Square matrix A (D<=26 direct, D>26 tiled into <=26x26 blocks), RHS b",
+      "outputs": "Refined float64 solution x with monotonic residual history and job receipts",
+      "unit_or_range": "Relative L2 residual ||b - A x||_2 / ||b||_2 >= 0",
+      "approximation_or_stabilization": "Subspace minimal-residual acceptance check guarantees monotonic non-increasing residual",
+      "tests": "tests/test_compiler_and_solvers.py",
+      "experiment_refs": [
+        "results_v2/suite_s3_linear_kappa_sweep.csv",
+        "results_v2/suite_s3_subbudget_showdown.csv",
+        "results_v2/suite_s3_block_tiling_52_104.csv"
+      ],
+      "known_deviations": []
+    },
+    {
+      "id": "F6_SimToQPU_and_TriModal",
+      "origin": "PROPOSED",
+      "scientific_role": "Two-stage Sim-to-QPU PyTorch QDL (QuantumConv2D + QuantumResidualBlock + BatchedSPSA + OpticalLinearReadout) and Tri-Modal Optical QUBO/Ising classifiers",
+      "algorithm_step": "Stage 1 vectorized complex128 AdamW pretraining -> Stage 2 live BatchedSPSA + Optical QUBO/Ising/Linear hardware execution + DequantizedClassicalSurrogate audit",
+      "code_location": "src/qmemnet/optim/trainer.py:SimToQPUTrainer; src/qmemnet/ai/classifiers.py:QuantumClassifier; src/qmemnet/ai/qboost.py:QBoostClassifier",
+      "inputs": "In-fold standardized classical feature tensors / images",
+      "outputs": "Calibrated class predictions, probabilities, ResourceLedger, and 6-component cost breakdown",
+      "unit_or_range": "Classification accuracy in [0, 1], ROC-AUC in [0, 1]",
+      "approximation_or_stabilization": "Spall gain decay in BatchedSPSA; exact cardinality / 1-bit greedy basin polish for QUBO/Ising",
+      "tests": "tests/test_torch_qdl_zoo.py; tests/test_kernels_qinfo_ai_controls.py",
+      "experiment_refs": [
+        "results_v2/suite_s4_digits_5fold.csv",
+        "results_v2/suite_s5_breast_cancer_5fold.csv"
+      ],
+      "known_deviations": []
+    }
+  ]
+}

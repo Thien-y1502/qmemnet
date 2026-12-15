@@ -1,0 +1,4 @@
+stack,C_encode_note,C_quantum_shots,C_qubo_shots,C_linear_shots,C_classical_wall_s_est,C_IO_cloud_jobs,C_total_billed_shots,fallback_rate_pct,linear_rel_residual,notes
+1_Naive_PennyLane_Qiskit_VQC,AngleEncoding_4Q_unfused_no_ZZ_fusion,7008,0,0,2.4,351,7008,100.0,N/A_classical_only,2*P parameter-shift + unbatched 1-circuit/job + QWC 3x + k_raw>5 fallback on Planck 2
+2_Raw_Ojanvu_API_No_QMemNet,Direct_OpenQASM2_unfused_single_raw_solvers,3216,20,270,0.6,114,3506,100.0,2.942e-02,Unfused k>5 triggers NATIVE_BLOCH_FALLBACK; single raw linear stalls at %.4f quantization floor
+3_QMemNet_v2_Full_Stack,dag_zz_fuse + BellFrame + 336Q_Mux + CutBinPacker + SimToQPU + OpticalRefinement,496,20,90,0.45,31,606,0.0,9.951e-03,"0% fallback, 84x Clifford mux, 3x Bell-Frame, sub-budget iterative linear beats 3x-shot raw call"

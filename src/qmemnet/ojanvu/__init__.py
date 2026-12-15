@@ -27,8 +27,19 @@ from .qiskit_bridge import (
     OjanvuSamplerPubResult,
     OjanvuSamplerV2,
 )
+from .runtime import (
+    Batch,
+    BellFrameEstimatorV2,
+    OjanvuRuntimeService,
+    Planck2PassManager,
+    RuntimeSamplerV2,
+    Session,
+    generate_planck2_pass_manager,
+)
 
 __all__ = [
+    "Batch",
+    "BellFrameEstimatorV2",
     "DEFAULT_OJANVU_BASE_URL",
     "OjanvuAPIError",
     "OjanvuBackend",
@@ -45,9 +56,14 @@ __all__ = [
     "OjanvuQUBOResult",
     "OjanvuQiskitBackendV2",
     "OjanvuResult",
+    "OjanvuRuntimeService",
     "OjanvuSamplerPubResult",
     "OjanvuSamplerV2",
+    "Planck2PassManager",
     "RecordedReplayBackend",
+    "RuntimeSamplerV2",
+    "Session",
     "canonical_sha256",
+    "generate_planck2_pass_manager",
     "redact_secret",
 ]

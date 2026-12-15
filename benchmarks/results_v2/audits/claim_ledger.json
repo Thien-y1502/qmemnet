@@ -1,0 +1,192 @@
+{
+  "project_id": "qmemnet_v2_planck2_campaign",
+  "claims": [
+    {
+      "id": "C1",
+      "text": "In Regime I (N=24 independent 2-qubit quantum states, 48 two-copy Bell-Frame shots/state), 1-qubit coherent quantum memory executed live on Planck 2 achieves joint 3-head MSE 0.0245, strictly outperforming matched-copy best fixed-basis entanglement-breaking control (EB-Y: 0.1108; Holm p_adj=2.556e-04) and matched-copy classical shadows (0.2664).",
+      "type": "comparative",
+      "status": "SUPPORTED",
+      "scope": "2-qubit pure states with 1-ZZ-cut preparation on Ojanvu Planck 2 HYBRID_CIRCUIT_CUTTING (k_eff=4<=5) below depolarizing threshold p*.",
+      "manuscript_allowed": true,
+      "allowed_sections": [
+        "Abstract",
+        "Introduction",
+        "Results",
+        "Conclusion"
+      ],
+      "evidence": [
+        {
+          "type": "hardware_experiment",
+          "ref": "results_v2/suite_s1_memory_separation.csv"
+        },
+        {
+          "type": "statistical_test",
+          "ref": "results_v2/statistics_report.json#s1"
+        }
+      ],
+      "contradicting_evidence": []
+    },
+    {
+      "id": "C2",
+      "text": "Regime-I coherent memory advantage vanishes above the depolarizing noise threshold p*=0.6654, and two-copy affine-output models cannot surpass the analytical degree-2 Legendre floor 4/175=0.022857 on f*(rho_z)=z^3.",
+      "type": "mechanism",
+      "status": "SUPPORTED",
+      "scope": "1-qubit depolarizing memory channel and single-qubit diagonal Bloch family rho_z = (I+zZ)/2.",
+      "manuscript_allowed": true,
+      "allowed_sections": [
+        "Abstract",
+        "Results",
+        "Discussion",
+        "Limitations"
+      ],
+      "evidence": [
+        {
+          "type": "hardware_experiment",
+          "ref": "results_v2/suite_s1_noise_crossover.csv"
+        },
+        {
+          "type": "negative_control",
+          "ref": "results_v2/suite_s1_cubic_control.csv"
+        }
+      ],
+      "contradicting_evidence": []
+    },
+    {
+      "id": "C3",
+      "text": "Commutation-aware dag_zz_fuse preserves exact unitaries (<1e-14 Frobenius error across 20 circuits) while rescuing 20/20 circuits from k_raw in [8,16] to k_fused<=5 (0% fallback), reducing live Planck 2 TVD from 0.163 to 0.065; BellFrameEstimatorV2 achieves 3.0x shot reduction on 4Q paired Heisenberg and 1.5x on 2Q BK H2 (narrowing to 1.25x on 4Q JW H2).",
+      "type": "algorithmic",
+      "status": "SUPPORTED",
+      "scope": "Circuits with commuting ZZ/diagonal substructures and paired Pauli Hamiltonians on Planck 2.",
+      "manuscript_allowed": true,
+      "allowed_sections": [
+        "Abstract",
+        "Methods",
+        "Results",
+        "Conclusion"
+      ],
+      "evidence": [
+        {
+          "type": "hardware_experiment",
+          "ref": "results_v2/suite_s2_compiler_rescue.csv"
+        },
+        {
+          "type": "hardware_experiment",
+          "ref": "results_v2/suite_s2_bell_estimator.csv"
+        }
+      ],
+      "contradicting_evidence": []
+    },
+    {
+      "id": "C4",
+      "text": "Newly flashed 336-qubit Planck 2 executes multi-basis entangled states (Bell ZZ/XX/YY and 16x21 2D Cluster) up to 336 qubits and achieves 84x verified shot compression (84 x 4Q circuits in 1 live 336Q job, mean stabilizer error 0.0068).",
+      "type": "complexity_resource",
+      "status": "SUPPORTED",
+      "scope": "Pure-Clifford NATIVE_CLIFFORD_MBQC circuits (k_eff=0) packed up to 336 physical wires.",
+      "manuscript_allowed": true,
+      "allowed_sections": [
+        "Abstract",
+        "Results",
+        "Discussion",
+        "Conclusion"
+      ],
+      "evidence": [
+        {
+          "type": "hardware_experiment",
+          "ref": "results_v2/suite_s2_width_scaling_336q.csv"
+        },
+        {
+          "type": "hardware_receipts",
+          "ref": "results_v2/receipt_ledger.json"
+        }
+      ],
+      "contradicting_evidence": []
+    },
+    {
+      "id": "C5",
+      "text": "Sub-budget mixed-precision optical iterative refinement ([3,3,3], 90 shots) overcomes /v1/solve/linear's %.4f quantization floor across kappa in {20,88,256,830} (median live improvement 14.49x across N=16 live matrices; Holm p_adj=3.052e-05), beating single raw calls using 3x-4x more shots, while BlockOpticalLinearSolver scales live optical solving to D=52 and D=104.",
+      "type": "algorithmic",
+      "status": "SUPPORTED",
+      "scope": "Well- to moderately ill-conditioned SPD linear systems (kappa <= 830 for D=10; block-diagonally coupled SPD for D=52, 104).",
+      "manuscript_allowed": true,
+      "allowed_sections": [
+        "Abstract",
+        "Methods",
+        "Results",
+        "Conclusion"
+      ],
+      "evidence": [
+        {
+          "type": "hardware_experiment",
+          "ref": "results_v2/suite_s3_linear_kappa_sweep.csv"
+        },
+        {
+          "type": "hardware_experiment",
+          "ref": "results_v2/suite_s3_subbudget_showdown.csv"
+        },
+        {
+          "type": "hardware_experiment",
+          "ref": "results_v2/suite_s3_block_tiling_52_104.csv"
+        }
+      ],
+      "contradicting_evidence": []
+    },
+    {
+      "id": "C6",
+      "text": "In Regime II classical benchmarks (UCI Digits 8x8 5-fold CV: QDL=0.8770, WDBC 569 5-fold CV: QClf=0.9139, QBoost-QUBO=0.9455, QBoost-Ising=0.9455), QMemNet v2.0 executes end-to-end hybrid Sim-to-QPU and tri-modal optical pipelines live on Planck 2 at 0% fallback while matching its DequantizedClassicalSurrogate without claiming classical-data quantum advantage over tuned RBF-SVM/MLP.",
+      "type": "descriptive",
+      "status": "SUPPORTED",
+      "scope": "Classical tabular/vision datasets where low-magic (k_eff<=5) and pure-Clifford maps are classically simulable; strictly framed as systems/compiler feasibility and dequantization parity.",
+      "manuscript_allowed": true,
+      "allowed_sections": [
+        "Abstract",
+        "Results",
+        "Discussion",
+        "Limitations"
+      ],
+      "evidence": [
+        {
+          "type": "hardware_experiment",
+          "ref": "results_v2/suite_s4_digits_5fold.csv"
+        },
+        {
+          "type": "hardware_experiment",
+          "ref": "results_v2/suite_s5_breast_cancer_5fold.csv"
+        },
+        {
+          "type": "statistical_test",
+          "ref": "results_v2/statistics_report.json#s4"
+        }
+      ],
+      "contradicting_evidence": []
+    },
+    {
+      "id": "C7",
+      "text": "Full QMemNet v2.0 reduces end-to-end cloud shot consumption by 11.56x vs naive parameter-shift VQC and 5.79x vs raw uncompiled Ojanvu API calls while eliminating NATIVE_BLOCH_FALLBACK (100% -> 0%), and coherent QuantumSequenceModel outperforms entanglement-breaking sequence baselines (MSE 0.0187 vs EB-Z 0.5747).",
+      "type": "complexity_resource",
+      "status": "SUPPORTED",
+      "scope": "Measured live on Ojanvu Planck 2 under 6 isolated ablations and dual-axis phase-memory sequences.",
+      "manuscript_allowed": true,
+      "allowed_sections": [
+        "Abstract",
+        "Results",
+        "Discussion",
+        "Conclusion"
+      ],
+      "evidence": [
+        {
+          "type": "hardware_experiment",
+          "ref": "results_v2/suite_s6_ablations.csv"
+        },
+        {
+          "type": "hardware_experiment",
+          "ref": "results_v2/suite_s6_pareto_cost.csv"
+        },
+        {
+          "type": "hardware_experiment",
+          "ref": "results_v2/suite_s5_sequence_phase_memory.csv"
+        }
+      ],
+      "contradicting_evidence": []
+    }
+  ]
+}

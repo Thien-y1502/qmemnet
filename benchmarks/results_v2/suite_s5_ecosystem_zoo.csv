@@ -1,0 +1,4 @@
+module,domain_task,trainable_params,total_params,trainable_pct,primary_metric_name,primary_metric_value,metric_std_or_detail,verified
+QuantumGraphConv,6-Node_Graph_Topology_Classification_3Seeds,29,29,100.0,test_accuracy,1.0,std=0.0000,True
+QuantumLoRA,Frozen_Linear_128x64_Classifier_Shift_Adaptation,389,8645,4.5,adapted_test_accuracy,1.0,frozen_base_acc=0.0000 -> qlora_acc=1.0000,True
+QuantumBilinearLayer,1D_Helmholtz_PDE_2ndOrder_Autograd_k2,32,32,100.0,solution_rel_l2_error,0.015895,pde_res: 0.5635 -> 0.00176,True

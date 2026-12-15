@@ -1,0 +1,74 @@
+{
+  "quantum_track": "quantum-native-learning",
+  "evidence_level": "E2_HARDWARE_POC",
+  "advantage_claim": false,
+  "advantage_type": null,
+  "quality_target": "Joint 3-head MSE (Regime I), L2 relative residual (Optical Linear), 336Q stabilizer fidelity, and 5-fold CV accuracy (Regime II)",
+  "task": "Two-copy coherent quantum-memory property learning (Regime I) + compiler/solver/hybrid QDL hardware systems validation (Regime II)",
+  "data_type": "2-qubit entangled quantum states (Regime I) + UCI Digits 8x8, WDBC 569, Phase-Memory Sequences, SPD linear systems (Regime II)",
+  "access_model": {
+    "input_access": "two_copy_quantum_state_preparation_and_classical_feature_encoding",
+    "state_copies": "2 copies per Bell-Frame shot in Regime I (96 single copies/state at 48 shots); 1 copy per classical sample in Regime II",
+    "oracle_access": "No QRAM or black-box quantum oracle assumed; explicit gate-level StatePrepSpec and classical angle/hyperplane encoding",
+    "quantum_memory": "1 coherent memory qubit (n=2 -> k=1 in S1; 1Q recurrent cell in S5) vs 0 memory qubits for EB/shadow controls",
+    "coherent_access": "Two-copy joint Bell-Frame measurement on (memory, copy2) in S1; coherent partial-SWAP in S5 sequence",
+    "access_assumptions": "Physical circuits obey Planck 2 ceiling k_eff <= 5 (HYBRID_CIRCUIT_CUTTING) or k_eff = 0 (NATIVE_CLIFFORD_MBQC up to 336Q)"
+  },
+  "encoding_state_preparation": {
+    "encoding": "Gate-level isotropic Bloch + ZZ StatePrepSpec (S1); ZZ-brickwork RY/RZ + 336Q Clifford hyperplane cortex (S4/S5)",
+    "state_preparation_method": "Explicit OpenQASM 2.0 circuits compiled via dag_zz_fuse",
+    "preprocessing": "Strict in-fold StandardScaler and truncated SVD (zero test leakage)",
+    "loading_cost_included": true,
+    "unrealistic_oracle_or_qram_assumptions": false
+  },
+  "resources": {
+    "physical_qubits": "2 to 336 (verified live on newly flashed HYB_STAB_MAX_QUBITS=336 Planck 2)",
+    "logical_qubits": "2 to 336 (direct physical-to-logical mapping in MBQC/hybrid cutting)",
+    "circuit_depth": "3 to 24 native OpenQASM 2.0 layers",
+    "two_qubit_gates": "1 to 629 CZ/CX gates (e.g., 16x21 2D Cluster = 629 CZ gates at k_eff=0)",
+    "parameters": "6 encoder params (S1); 11-443 hybrid QDL params (S4)",
+    "shots_per_observable": "16 to 64 shots per circuit; 20 shots per QUBO/Ising; 30 shots per 3-iter linear round",
+    "total_shots": 9348,
+    "measurement_bases": "Bell-Frame diagonalization (1 circuit for {XX,YY,ZZ}), Pauli Z/X/Y, checkerboard 2D Cluster stabilizers",
+    "noise_model": "Live Ojanvu Planck 2 hardware noise + exact 11-level density-matrix depolarizing sweep p in [0, 1]",
+    "mitigation": "Fail-closed cut-budget compilation (0% NATIVE_BLOCH_FALLBACK), Bell-Frame variance sharing, mixed-precision float64 defect correction",
+    "qec": "Native Planck 2 MBQC QEC telemetry captured per receipt; no logical fault-tolerant code overhead claimed",
+    "backend": "Ojanvu Planck 2 (qpu_254f9eac3455, alpha, HYD-01, 336Q firmware)",
+    "backend_date": "2026-12-15",
+    "transpilation": "qmemnet.transforms.dag_zz_fuse + Planck2ExecutionPlanner (336Q Clifford FFD + k_eff<=5 non-Clifford FFD)",
+    "gradient_method": "PyTorch vectorized statevector backprop (Stage 1) + live BatchedSPSAOptimizer (Stage 2)",
+    "gradient_variance_diagnostics": "Barren-plateau scaling n=2..10: naive global alpha=0.5874, QMemNet local residual alpha=0.0133",
+    "quantum_calls": 282
+  },
+  "cost_components": {
+    "encode": "Explicitly timed in CPU wall-seconds and gate counts",
+    "state_prep": "Included directly inside every submitted OpenQASM 2.0 circuit",
+    "quantum": "4768 live /v1/jobs shots",
+    "shots": "9348 total authoritative shots (<= 9500 hard cap)",
+    "mitigation_or_qec": "0 extra mitigation circuits for dag_zz_fuse and Bell-Frame (Delta k_cut = 0)",
+    "classical": "Host float64 residual projection, AdamW pretraining, and DequantizedClassicalSurrogate baseline",
+    "io": "282 live HTTPS/HTTP2 cloud jobs (84x reduction via 336Q spatial multiplexing)",
+    "units": "authoritative_provider_billed_shots, cloud_jobs, wall_seconds"
+  },
+  "classical_frontier": {
+    "comparators": [
+      "EntanglementBreakingControl (EB-X/Y/Z)",
+      "ClassicalShadowControl",
+      "ClassicalRecordProductControl",
+      "DequantizedClassicalSurrogate",
+      "LogisticRegression",
+      "RBF-SVM",
+      "RandomForest",
+      "MLPClassifier",
+      "ClassicalConv2D_Matched",
+      "Classical_GRU_Matched"
+    ],
+    "best_known_comparator": "EB-best & ClassicalShadow (Regime I); DequantizedClassicalSurrogate & RBF-SVM (Regime II)",
+    "same_task_comparator": true,
+    "same_information_access": true,
+    "dequantization_checked": true,
+    "tensor_network_checked": true,
+    "end_to_end_cost_included": true
+  },
+  "claim_boundaries": "Coherent quantum-memory separation is claimed ONLY in Regime I (two-copy quantum state access below depolarizing threshold p*); Regime II classical benchmarks are explicitly audited via DequantizedClassicalSurrogate and do NOT claim quantum advantage over classical ML."
+}

@@ -1,0 +1,231 @@
+{
+  "suite": "s3",
+  "timestamp_utc": "2026-12-15T18:29:08.511711+00:00",
+  "elapsed_s": 49.06,
+  "authoritative_billed_shots": 3200,
+  "live_kappa_sweep_N16": {
+    "kappa_20": {
+      "n_live": 4,
+      "median_round1_rel_res": 0.003306948748896576,
+      "median_round3_rel_res": 1.8263853463404575e-07,
+      "median_improvement_factor": 26193.78
+    },
+    "kappa_88": {
+      "n_live": 4,
+      "median_round1_rel_res": 0.017119447648027204,
+      "median_round3_rel_res": 0.0008178946586985315,
+      "median_improvement_factor": 38.71
+    },
+    "kappa_256": {
+      "n_live": 4,
+      "median_round1_rel_res": 0.010382083238644046,
+      "median_round3_rel_res": 0.0019024730269601299,
+      "median_improvement_factor": 4.18
+    },
+    "kappa_830": {
+      "n_live": 4,
+      "median_round1_rel_res": 0.006307447142725972,
+      "median_round3_rel_res": 0.0024522216196728713,
+      "median_improvement_factor": 3.75
+    }
+  },
+  "live_overall_median_improvement_factor": 14.49,
+  "quantized_model_N40_median_improvement_factor": 3667598.54,
+  "subbudget_showdown": [
+    {
+      "kappa_regime": 88,
+      "actual_cond_2norm": 90.762,
+      "protocol": "SubBudget_Refined_[3,3,3]",
+      "rounds": 3,
+      "iters_per_round": 3,
+      "total_billed_shots": 90,
+      "relative_residual_l2": 0.00023183076193185166,
+      "solution_rel_error": 0.003213374249044817,
+      "job_ids": "oj_job_0d44186a12a14764;oj_job_f59018f4b5254ebb;oj_job_586eea7816aa4a18"
+    },
+    {
+      "kappa_regime": 88,
+      "actual_cond_2norm": 90.762,
+      "protocol": "Single_Raw_Call_iters=9",
+      "rounds": 1,
+      "iters_per_round": 9,
+      "total_billed_shots": 90,
+      "relative_residual_l2": 0.009928674656419475,
+      "solution_rel_error": 0.2551523695343183,
+      "job_ids": "oj_job_6ab3b1f4c1634a53"
+    },
+    {
+      "kappa_regime": 88,
+      "actual_cond_2norm": 90.762,
+      "protocol": "Single_Raw_Call_iters=27",
+      "rounds": 1,
+      "iters_per_round": 27,
+      "total_billed_shots": 270,
+      "relative_residual_l2": 0.005561788892509554,
+      "solution_rel_error": 0.17719731493026133,
+      "job_ids": "oj_job_59f568e912cd4db4"
+    },
+    {
+      "kappa_regime": 256,
+      "actual_cond_2norm": 474.357,
+      "protocol": "SubBudget_Refined_[3,3,3]",
+      "rounds": 3,
+      "iters_per_round": 3,
+      "total_billed_shots": 90,
+      "relative_residual_l2": 0.0016163606149964163,
+      "solution_rel_error": 0.1039755374772207,
+      "job_ids": "oj_job_db282f026cd248af;oj_job_a205d4d0c24a4a02;oj_job_a309a587e1cd47c0"
+    },
+    {
+      "kappa_regime": 256,
+      "actual_cond_2norm": 474.357,
+      "protocol": "Single_Raw_Call_iters=9",
+      "rounds": 1,
+      "iters_per_round": 9,
+      "total_billed_shots": 90,
+      "relative_residual_l2": 0.005872259183111978,
+      "solution_rel_error": 0.3458009622265154,
+      "job_ids": "oj_job_6e99a0d3f12349dc"
+    },
+    {
+      "kappa_regime": 256,
+      "actual_cond_2norm": 474.357,
+      "protocol": "Single_Raw_Call_iters=36",
+      "rounds": 1,
+      "iters_per_round": 36,
+      "total_billed_shots": 360,
+      "relative_residual_l2": 0.0022410382346143135,
+      "solution_rel_error": 0.24283712752058956,
+      "job_ids": "oj_job_493265e2d71749e4"
+    }
+  ],
+  "block_tiling_live": {
+    "D_52": {
+      "dimension": 52,
+      "num_blocks": 2,
+      "cond_2norm": 7.39,
+      "sweeps_executed": 2,
+      "residual_history": [
+        1.0,
+        0.9693926969457247,
+        0.9693817869410696
+      ],
+      "final_relative_residual": 0.9693817869410696,
+      "final_solution_rel_error": 1.027989405889156,
+      "billed_shots": 120,
+      "num_optical_jobs": 4
+    },
+    "D_104": {
+      "dimension": 104,
+      "num_blocks": 4,
+      "cond_2norm": 7.402,
+      "sweeps_executed": 2,
+      "residual_history": [
+        1.0,
+        0.9303991587742378,
+        0.930352967730958
+      ],
+      "final_relative_residual": 0.930352967730958,
+      "final_solution_rel_error": 0.9900996027001017,
+      "billed_shots": 240,
+      "num_optical_jobs": 8
+    },
+    "D_52_block13": {
+      "dimension": 52,
+      "block_size": 13,
+      "num_blocks": 4,
+      "cond_2norm": 7.39,
+      "sweeps_executed": 2,
+      "residual_history": [
+        1.0,
+        0.15930597817727485,
+        0.02966021972551963
+      ],
+      "final_relative_residual": 0.02966021972551963,
+      "final_solution_rel_error": 0.04734222606210349,
+      "billed_shots": 240,
+      "num_optical_jobs": 8
+    },
+    "D_104_block13": {
+      "dimension": 104,
+      "block_size": 13,
+      "num_blocks": 8,
+      "cond_2norm": 7.402,
+      "sweeps_executed": 1,
+      "residual_history": [
+        1.0,
+        0.14325695431228946
+      ],
+      "final_relative_residual": 0.14325695431228946,
+      "final_solution_rel_error": 0.28252597775507576,
+      "billed_shots": 240,
+      "num_optical_jobs": 8
+    }
+  },
+  "paired_statistics": [
+    {
+      "comparison": "Live_Round3_Refined_vs_Live_Round1_Raw",
+      "name_a": "Live_Round3_Refined",
+      "name_b": "Live_Round1_Raw",
+      "metric": "log10_relative_residual",
+      "orientation": "minimize",
+      "n_paired_units": 16,
+      "mean_a": -3.8736016280114125,
+      "sd_a": 1.8645307348779039,
+      "mean_b": -2.054624739845633,
+      "sd_b": 0.4052018463743384,
+      "mean_diff_a_minus_b": -1.8189768881657793,
+      "median_diff_a_minus_b": -1.1491209077188613,
+      "ci_95_low": -2.6705113979114645,
+      "ci_95_high": -1.0772829966783306,
+      "bootstrap_resamples": 10000,
+      "cohens_dz": -1.0632242048321563,
+      "hedges_gz": -1.0091619571288264,
+      "improvement_ratio_b_over_a": 0.5304171510534019,
+      "wilcoxon_stat": 0.0,
+      "wilcoxon_p_raw": 3.0517578125e-05,
+      "wilcoxon_note": "exact_or_asymptotic_two_sided",
+      "favored_by_95ci": "Live_Round3_Refined",
+      "holm_bonferroni_p_adj": 3.0517578125e-05,
+      "significant_holm_005": true
+    },
+    {
+      "comparison": "Model_Round3_Refined_N40_vs_Model_Round1_Raw_N40",
+      "name_a": "Model_Round3_Refined_N40",
+      "name_b": "Model_Round1_Raw_N40",
+      "metric": "log10_relative_residual",
+      "orientation": "minimize",
+      "n_paired_units": 40,
+      "mean_a": -10.551600190702917,
+      "sd_a": 0.745360374440905,
+      "mean_b": -4.020693172054611,
+      "sd_b": 0.20790215070280893,
+      "mean_diff_a_minus_b": -6.530907018648307,
+      "median_diff_a_minus_b": -6.559004670779718,
+      "ci_95_low": -6.757569797346684,
+      "ci_95_high": -6.301868506063322,
+      "bootstrap_resamples": 10000,
+      "cohens_dz": -8.848228522926277,
+      "hedges_gz": -8.676972486998672,
+      "improvement_ratio_b_over_a": 0.3810505609942717,
+      "wilcoxon_stat": 0.0,
+      "wilcoxon_p_raw": 1.8189894035458565e-12,
+      "wilcoxon_note": "exact_or_asymptotic_two_sided",
+      "favored_by_95ci": "Model_Round3_Refined_N40",
+      "holm_bonferroni_p_adj": 3.637978807091713e-12,
+      "significant_holm_005": true
+    }
+  ],
+  "artifacts": {
+    "suite_s3_linear_kappa_sweep.csv": "7b5b77088c903814072d53256fe8a388e39c84087378a12681694e6561b2731d",
+    "suite_s3_subbudget_showdown.csv": "bb41809bad1e3ae9782cd8c0cb33167028a2098384c048b91df9448c422d8760",
+    "suite_s3_block_tiling_52_104.csv": "004cc1123b9c19aba5054359731ffaab6e4a67622b9fad07f466e58bd52f6286"
+  },
+  "block_tiling_hardware_discovery": {
+    "finding": "Dense 26x26 optical blocks exceed live cv_inv convergence envelope (rel_res=2.286 even at iters=8), whereas 13x13 optical blocks converge cleanly in 1 round at iters=3 (rel_res=1.27e-4), enabling live BlockOpticalLinearSolver convergence at D=52 and D=104.",
+    "diag_26x26_iters8_rel_res": 2.2859,
+    "diag_26x26_iters8_job_id": "oj_job_c5edfb27ddb3409f",
+    "diag_13x13_iters3_rel_res": 0.000127,
+    "diag_13x13_iters3_job_id": "oj_job_fea0f9fc776d489f"
+  }
+}

@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "qmemnet"
-version = "1.0.0"
-description = "Tri-modal quantum-memory machine learning and Qiskit-compatible SDK for Ojanvu Planck 2 optical quantum hardware"
+version = "2.0.0"
+description = "PennyLane-class Quantum Deep Learning, Quantum Memory, and Cut-Optimal 336-Qubit SDK for Ojanvu Planck 2 & Multi-Backend QPUs"
 readme = "README.md"
 requires-python = ">=3.10"
 license = "Apache-2.0"
@@ -15,7 +15,10 @@ authors = [
 keywords = [
   "quantum-computing",
   "quantum-machine-learning",
+  "quantum-deep-learning",
   "quantum-memory",
+  "pytorch",
+  "pennylane-compatible",
   "qiskit",
   "ojanvu",
   "planck2",
@@ -37,6 +40,7 @@ classifiers = [
 ]
 dependencies = [
   "numpy>=1.24",
+  "scipy>=1.11",
 ]
 
 [project.optional-dependencies]
@@ -47,12 +51,31 @@ qiskit = [
   "qiskit>=1.1",
   "httpx[http2]>=0.27",
 ]
+torch = [
+  "torch>=2.1",
+]
+sklearn = [
+  "scikit-learn>=1.3",
+]
+viz = [
+  "matplotlib>=3.8",
+]
+all = [
+  "httpx[http2]>=0.27",
+  "qiskit>=1.1",
+  "torch>=2.1",
+  "scikit-learn>=1.3",
+  "matplotlib>=3.8",
+]
 dev = [
   "pytest>=8.0",
   "scipy>=1.11",
   "matplotlib>=3.8",
+  "pymupdf>=1.24",
   "httpx[http2]>=0.27",
   "qiskit>=1.1",
+  "torch>=2.1",
+  "scikit-learn>=1.3",
 ]
 
 [project.urls]

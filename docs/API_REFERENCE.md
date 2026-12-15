@@ -1,100 +1,125 @@
-# QMemNet v1.0 Complete API Reference
+# QMemNet v2.0 Complete API Reference
 
-All public symbols listed below are importable directly from `qmemnet` (or their modular subpackages `qmemnet.core`, `qmemnet.controls`, `qmemnet.circuits`, `qmemnet.solvers`, `qmemnet.tasks`, and `qmemnet.ojanvu`).
-
----
-
-## 1. Mathematical Core (`qmemnet.core`)
-
-### State Construction & Validation
-- **`validate_density(rho, *, tol=1e-8) -> np.ndarray`**
-  Validates Hermiticity, unit trace, and positive semidefiniteness without silent renormalization.
-- **`pure_state(amplitudes) -> np.ndarray`**
-  Constructs $\ket{\psi}\bra{\psi}$ from a statevector of power-of-two dimension.
-- **`bloch_qubit(theta, phi, *, purity=1.0) -> np.ndarray`**
-  Constructs a single-qubit state with spherical Bloch angles $(\theta, \phi)$ and purity $P \in [0.5, 1.0]$.
-- **`purified_bloch_state_spec(theta, phi, *, purity=1.0, label=...) -> StatePrepSpec`**
-  Builds a gate-level `StatePrepSpec` whose reduced density matrix equals `bloch_qubit(theta, phi, purity)` (using `1` wire for pure states and `2` wires with `1` `CX` gate for mixed states so two copies + Destructive-Bell execute within $k_{\mathrm{eff}} \le 3$ cuts on Planck 2).
-- **`maximally_mixed(num_qubits) -> np.ndarray`**, **`random_density(num_qubits, *, rank=None, rng=None) -> np.ndarray`**, **`partial_trace(rho, keep) -> np.ndarray`**.
-- **`StatePrepSpec(num_qubits, gates, label=..., purified_total_qubits=None)`**
-  Pairs a gate-level circuit specification with `.to_density()` for seamless transition between exact simulation and physical gate-model QPUs.
-
-### CPTP Quantum-Memory Encoders
-- **`IdentityEncoder(input_qubits)`**: Retains the full first copy ($k = n$).
-- **`KeepQubitsEncoder(input_qubits, keep)`**: Retains subsystem `keep` and traces out remaining wires ($k = |\text{keep}|$).
-- **`ZZFusedBrickworkEncoder(input_qubits, keep, *, n_layers=1, params=None, seed=0)`**:
-  Trainable CPTP encoder built from single-qubit $R_y, R_z$ layers and canonical `cx(u, v); rz(gamma, v); cx(u, v)` blocks (each fusing into **1 `ZZ` cut** on Planck 2). Exposes `.parameter_shift_gradients(scalar_loss_fn, order=2)` (exact 4-shift rule for quadratic losses and 2-shift rule for linear expectations).
-- **`UnitaryMemoryEncoder(unitary, input_qubits, keep)`**: Dense unitary channel for simulator studies.
-- **`DepolarizingMemoryEncoder(base, noise_prob)`**: Wraps any encoder with $k$-qubit memory depolarizing noise $p \in [0, 1]$.
-
-### Bounded Observables & QWC Grouping
-- **`Observable(matrix, bound=1.0, pauli_terms=None, is_destructive_bell_swap=False, bell_pairs=None, name=...)`**
-  Enforces Hermiticity and spectral-norm bound $\|H\|_\infty \le B$.
-- **`pauli_string(label) -> np.ndarray`**, **`pauli_sum(terms, *, bound=None, name=...) -> Observable`**.
-- **`bell_swap_observable(pair_qubits) -> Observable`**, **`paired_bell_swap_observable(memory_qubits, input_qubits, input_pair_wires=None) -> Observable`**.
-- **`group_qwc_pauli_terms(labels) -> list[tuple[str, list[str]]]`**: Partitions Pauli strings into simultaneous Qubit-Wise Commuting measurement bases.
-- **`ObservableDictionary.build_two_copy_dictionary(memory_qubits, input_qubits, *, max_weight=3, max_candidates=256)`**: Generates candidate two-copy observables for QUBO dictionary selection.
-
-### Neurons, Shared Networks & Resource Accounting
-- **`QuantumMemoryNeuron(encoder, observable, *, bias=0.0, name=...)`**
-  Evaluates $f(\rho) = b + \operatorname{Tr}[H(\mathcal{E}(\rho) \otimes \rho)]$ via `.predict_exact(rho)`, `.predict_shots(rho, shots)`, `.predict_backend(state_prep, backend, shots=256)`, or unified `.predict(rho, shots=..., backend=...)`.
-- **`SharedQuantumMemoryNetwork(neurons: dict[str, QuantumMemoryNeuron])`**
-  Shares one physical quantum memory register across multiple task heads, pooling Destructive-Bell and QWC Pauli circuits on hardware.
-- **`ResourceLedger`** & **`ShotBudgetGuard(max_shots=4500)`** (`ShotBudgetExceededError`).
+`QMemNet v2.0.0` exposes **16 modular subpackages** plus **3 PennyLane-idiomatic top-level modules** (`ops`, `measurements`, `qnode`), exporting **207 top-level symbols** (`import qmemnet as qmn`) and **331 unique public symbols** across the full library. Optional ecosystem subpackages (`qmemnet.torch`, `qmemnet.optim`, `qmemnet.ai`) load automatically when their dependencies are installed and provide actionable installation hints otherwise.
 
 ---
 
-## 2. Scientific Controls (`qmemnet.controls`)
+## Top-Level PennyLane-Style Modules (`ops`, `measurements`, `qnode`)
 
-- **`EntanglementBreakingControl(encoder, observable, *, basis_axes=None, bias=0.0)`**: Projective Pauli measure-and-prepare channel across the temporal memory boundary ($0$ quantum memory qubits, $k$ classical bits).
-- **`ClassicalShadowControl(encoder, observable, *, bias=0.0)`**: Matched-copy ($2 \times S$) paired single-copy local random-Pauli classical shadows (Huang–Kueng–Preskill 2020).
-- **`ClassicalRecordProductControl(first, second, bias=0.0)`**: Separable product estimator $\operatorname{Tr}(A\rho)\operatorname{Tr}(B\rho) + b$.
-- **`CubicDegreeNegativeControl.evaluate_grid(z_grid=None)`**: Verifies the analytical Legendre degree-2 floor $\mathrm{MSE} \ge 4/175 \approx 0.022857$ on $\rho_z = (I + zZ)/2 \mapsto z^3$.
+### 1. Universal Operations & CPTP Channels (`qmemnet.ops`)
+- **Base & Modifiers:** `Operation(name, wires, params=(), *, is_channel=False, is_clifford=False, record=True)`, `adjoint(op)` (`AdjointOperation`), `ctrl(op, control_wire, *, control_values=None)` (`ControlledOperation`), tape context helpers (`active_tape`, `push_tape`, `pop_tape`, `record_op`, `remove_op`, `pause_recording`).
+- **Single-Qubit Gates:** `Identity` (`I`), `PauliX` (`X`), `PauliY` (`Y`), `PauliZ` (`Z`), `Hadamard` (`H`), `S`, `Sdg`, `T`, `Tdg`, `SX`, `SXdg`, `RX(theta, wires)`, `RY(theta, wires)`, `RZ(theta, wires)`, `PhaseShift(phi, wires)`, `Rot(phi, theta, omega, wires)`, `U3(theta, phi, lam, wires)`, `GlobalPhase(phi, wires=0)`.
+- **Two- & Multi-Qubit Gates:** `CNOT` (`CX`), `CY`, `CZ`, `SWAP`, `ISWAP`, `ECR`, `CRX`, `CRY`, `CRZ`, `CPhase`, `IsingXX`, `IsingYY`, `IsingZZ`, `CSWAP`, `Toffoli` (`CCX`), `MultiControlledX`, `QubitUnitary(matrix, wires)`.
+- **Quantum-Memory & Mid-Circuit Ops:** `TwoCopyPrepare(prep_ops, wires_a, wires_b)`, `DestructiveBellMap(wires_a, wires_b)`, `MemoryReset(wires)`, `MidCircuitMeasure(wires, *, reset=False)`.
+- **CPTP Noise Channels:** `DepolarizingChannel(p, wires)`, `AmplitudeDamping(gamma, wires)`, `PhaseDamping(gamma, wires)`, `BitFlip(p, wires)`, `PhaseFlip(p, wires)`, `ThermalRelaxation(t1, t2, time, wires, *, excited_state_population=0.0)`.
 
----
+### 2. Observables & Measurements (`qmemnet.measurements`)
+- **Algebraic Objects:** `PauliWord(paulis, coeff=1.0)` (supports `@` tensor product, `*`, `+`, `-`), `Hamiltonian(coeffs, ops)` (`.bell_frame_groups(pair_wires=..., num_qubits=...)`, `.from_pauli_dict(...)`), `BellFrameGroup`, `MeasurementProcess`, `bell_eigenvalue_from_bits(bits, pauli_label, pair_wires)`.
+- **Measurement Processes (10):** `expval(obs)`, `var(obs)`, `probs(wires=None)`, `counts(wires=None)`, `sample(obs=None, wires=None)`, `state()`, `density_matrix(wires=None)`, `bell_overlap(wires_a, wires_b)`, `purity(wires=None)`, `mutual_info(wires_a, wires_b, *, log_base=None)`.
 
-## 3. Circuit IR, Cut Compiler & Optical Solvers (`qmemnet.circuits`, `qmemnet.solvers`)
-
-- **`QuantumCircuitIR(num_qubits, gates, *, name=...)`**:
-  Exact statevector/unitary/density simulator (`<= 16` qubits), `.to_openqasm2()`, `.from_openqasm()`, `.to_qiskit()`, `.from_qiskit()`.
-- **`count_effective_zz_cuts(circuit) -> CutAnalysis`**:
-  Static Planck 2 cut analyzer predicting `NATIVE_CLIFFORD_MBQC`, `HYBRID_CIRCUIT_CUTTING` ($1 \le k_{\mathrm{eff}} \le 5$), or `NATIVE_BLOCH_FALLBACK` ($k_{\mathrm{eff}} \ge 6$).
-- **`Planck2CutCompiler(*, max_cuts=5, allow_bloch_fallback=False)`**:
-  Compiles two-copy overlap, single neurons, and shared-memory networks into ancilla-free Destructive-Bell and QWC-pooled circuits (`CutBudgetExceededError` on overflow).
-- **`OpticalQUBOSelector(n_select=6, ...)`**:
-  Maps observable subset selection onto dense QUBO (`N <= 512` on `/v1/solve/qubo`) or hybrid BQM (`/v1/solve/qubo/hybrid`).
-- **`OpticalIterativeRefinementSolver(*, max_rounds=3, tol=1e-8, iters_per_round=15)`**:
-  Mixed-precision equilibrated defect-correction solver over `/v1/solve/linear`.
+### 3. Declarative QNode & Tape Engine (`qmemnet.qnode`)
+- **`CircuitTape(ops=(), measurements=(), *, num_wires=None, name="qmemnet_tape")`**: Records gate operations and measurements, supports parameter broadcasting (`.batch_size`, `.unroll_batch()`), `.copy_with_params(...)`, and conversion to `QuantumCircuitIR`.
+- **`QNode(func, device, *, interface="numpy", diff_method="auto", transforms=(), cache=True, max_cuts=5)`** & **`@qmn.qnode(device, ...)`**: Compiles Python quantum functions across `numpy` and `torch` interfaces with automatic differentiator selection and transform pipelines.
+- **`register_diff_method(name, fn)`**: Registers custom Jacobian plugins `fn(tape, device, **kwargs) -> np.ndarray`.
 
 ---
 
-## 4. High-Level Task Families (`qmemnet.tasks`)
+## Subpackages 1–16
 
-Every task factory returns a `BaseTaskModel` implementing **`.fit(X, y)`**, **`.predict(X)`**, **`.evaluate(X, y)`**, **`.resources()`**, and **`.capabilities()`**:
+### 1. Backends & Device Registry (`qmemnet.backends`)
+- **Registry API:** `device(name, *, wires=4, shots=None, **kwargs)`, `register_device(name, cls)`, `list_devices()`, `DeviceRegistry`, `QuantumDevice`.
+- **Built-In Devices (7 registered names):**
+  - `StatevectorDevice` (`"default.statevector"`, `"default.qubit"`): Exact complex128 statevector simulation + finite-shot multinomial sampling.
+  - `MixedStateDevice` (`"default.mixed"`): Full density-matrix Kraus channel simulator with optional `noise_p`.
+  - `CliffordTableauDevice` (`"default.clifford"`) & `CliffordTableau(num_qubits)`: Exact Aaronson–Gottesman CHP stabilizer tableau scaling cleanly to **336+ qubits** in $O(n^2)$ memory/gate time.
+  - `OjanvuDevice` (`"ojanvu.planck2"`) & `OjanvuReplayDevice` (`"ojanvu.replay"`): Cut-guarded, Bell-Frame and 336Q spatial-multiplexing hardware/replay devices.
+  - `QiskitBackendDevice` (`"qiskit.backend"`): Wraps any Qiskit `BackendV2` or Aer simulator as a `QMemNet` device.
+- **Low-Level Kernels:** `apply_matrix_to_state`, `apply_op_to_state`, `apply_kraus_to_density`, `apply_observable_to_state`.
 
-- **Family A (Direct Two-Copy State Estimation):**
-  - `estimate_purity(num_qubits=1, *, shots=None, backend=None)`
-  - `estimate_overlap(num_qubits=1, *, shots=None, backend=None)`
-  - `estimate_subsystem_purity(input_qubits, keep, *, shots=None, backend=None)`
-  - `estimate_renyi2_entropy(input_qubits=1, *, keep=None, shots=None, backend=None)`
-  - `estimate_witness(witness, *, encoder=None, bias=0.0, shots=None, backend=None)`
-  - `estimate_observable_family(observables, *, encoder=None, shots=None, backend=None)`
-- **Family B (Tri-Modal Shared-Memory QML):**
-  - `regress_state_property(...)`
-  - `classify_states(...)`
-  - `multitask_states(...)`
-  *(Supports `selector="ojanvu_qubo"`, `backend=planck2`, and `head_solver="ojanvu_linear_refined"`.)*
-- **Family C (Classical-to-Quantum Adapters with Explicit Encoding Ledger):**
-  - `classify_classical(...)`
-  - `regress_classical(...)`
-  - `quantum_kernel(...)`
+### 2. Circuit Templates & Embeddings (`qmemnet.templates`)
+- **Data Embeddings (6):** `AngleEmbedding`, `AmplitudeEmbedding`, `IQPEmbedding`, `DataReuploadingEmbedding`, `DisplacementPhaseEmbedding`, `BasisEmbedding`.
+- **Variational & Hardware-Aware Layers (8):** `BasicEntanglerLayers`, `StronglyEntanglingLayers`, `HardwareEfficientAnsatz`, `ZZBrickworkLayer` (Planck 2 1-cut fused `IsingZZ` brickwork), `StabilizerCortexLayer` (pure-Clifford `k_eff=0` 336Q feature layer), `SimplifiedTwoDesign`, `TreeTensorLayer`, `MPSLayer`.
+- **Algorithmic Subroutines (5):** `QFT`, `InverseQFT`, `QAOALayer`, `TrotterizedEvolution`, `QuantumAutoencoderBlock`.
 
----
+### 3. Circuit Transforms, Compilation & Error Mitigation (`qmemnet.transforms`)
+- **Planck 2 Cut Optimization & Fusion:** `dag_zz_fuse(circuit, *, atol=1e-12)` (commutation-aware DAG fusion merging interleaved `cx; rz; cx` into canonical 1-cut `ZZ` blocks), `cancel_inverses`, `merge_rotations`.
+- **Measurement Compression:** `bell_frame_diagonalize(tape_or_qnode, *, pair_wires=None)`, `count_bell_frame_groups(hamiltonian, ...)`, `commuting_pauli_group(hamiltonian_or_labels, *, general=False)`.
+- **336Q Spatial Multiplexing & Cut Planning:** `Planck2ExecutionPlanner(max_wires=336, max_cuts=5, fuse_zz=True, allow_bloch_fallback=False)`, `spatial_multiplex(tapes, ...)`, `unpack_multiplexed_counts(...)`, `MultiplexBatch`, `MultiplexSlice`, `cut_circuit_decompose(tape_or_ir, ...)` (`CircuitCuttingReport`).
+- **Quantum Error Mitigation:** `zero_noise_extrapolation` / `zne(tape_or_qnode, *, scale_factors=(1.0, 3.0, 5.0), extrapolator="richardson", poly_order=2)`, `fold_global`, `readout_mitigation(confusion_matrix, ..., project_simplex=True, reg=0.0)`, `project_probability_simplex`.
 
-## 5. Ojanvu Planck 2 SDK & Qiskit V2 Bridge (`qmemnet.ojanvu`)
+### 4. Quantum Differentiation Engines (`qmemnet.gradients`)
+- **6 Differentiators:**
+  - `adjoint_diff(tape, device)` — $O(P)$ reverse-mode statevector Jacobian (`op_param_derivative_matrices`).
+  - `backprop_diff(tape, device)` + `torch_statevector_execute(tape, param_tensors)` — Pure-PyTorch complex128 differentiable engine supporting **`create_graph=True` 2nd-order PDE autograd** (`install_torch_backprop_hook`, batched gate primitives `torch_rx_mat`, `torch_ry_mat`, `torch_rz_mat`, `torch_rot_mat`, `torch_u3_mat`, `torch_phaseshift_mat`, `torch_ising_xx_mat`, `torch_ising_yy_mat`, `torch_ising_zz_mat`, `torch_init_batch_state`, `torch_apply_1q_batch`, `torch_apply_2q_batch`, `torch_expval_z_batch`).
+  - `parameter_shift_diff(tape, device, *, order=1, shift=None, param_groups=None)` & `shift_rules_for_op`.
+  - `cut_packed_parameter_shift(tape, device, *, max_wires=336, max_cuts=5, ...)` & `execute_tapes_cut_packed` — packs shifted circuits into Planck 2's cut/wire envelope.
+  - `spsa_diff(tape, device, *, c=0.1, pack_cuts=True, num_samples=1)` — `2` evaluations per step regardless of parameter count $P$.
+  - `qng_metric_tensor(tape, device, *, approx="block-diag", reg=1e-4)` — Fubini–Study Quantum Natural Gradient metric tensor.
 
-- **`OjanvuProvider(api_key=None, *, base_url="https://api.ojanvu.com", max_session_shots=4500)`**:
-  `.health()`, `.quota()`, `.devices()`, `.queue_status()`, `.backends()`, `.get_backend("planck2" | "planck2_replay")`, `.get_qiskit_backend("planck2" | "planck2_replay")`.
-- **`OjanvuBackend`** & **`RecordedReplayBackend`**:
-  `.run(circuits, shots=256, allow_bloch_fallback=False)`, `.solve_qubo(...)`, `.solve_bqm_hybrid(...)`, `.solve_ising(...)`, `.solve_linear(..., refine=True)`, `.solve_hamiltonian(...)`.
-- **`OjanvuQiskitBackendV2`**, **`OjanvuSamplerV2`**, **`OjanvuEstimatorV2`**.
+### 5. Quantum Optimizers & Sim-to-QPU Training (`qmemnet.optim`)
+- **Optimizers (5):** `QNGOptimizer(stepsize=0.05, *, lam=1e-3, approx="block-diag")`, `RotosolveOptimizer(max_sweeps=5, *, tol=1e-9)`, `ShotAdaptiveAdam(lr=0.02, *, min_shots=32, max_shots=512, ...)`, `BatchedSPSAOptimizer(lr=0.1, *, c=0.1, blocking=False, ...)`, `PyTorchOptimizerBridge(model_or_params, *, lr=0.01, weight_decay=1e-4, t_max=50, max_grad_norm=1.0)`.
+- **Hybrid Sim-to-QPU Orchestration:** `SimToQPUTrainer(model, *, sim_device=None, qpu_device=None, loss_fn=None, lr=0.01, qpu_lr=0.05, ...)` returning `SimToQPUResult`; helpers `swap_model_device`, `collect_model_quantum_devices`, `count_device_shots`.
+
+### 6. PyTorch Quantum Deep Learning Zoo (`qmemnet.torch`)
+- **Generic QNode Bridge (1):** `TorchLayer(qnode, weight_shapes, *, init_method=None, input_arg="inputs")`.
+- **Core & Hybrid Readout Layers (4):** `QuantumLinear`, `QuantumResidualBlock`, `QuantumBilinearLayer` (2nd-order PDE autograd), `OpticalLinearReadout` (`.fit_optical(H, Y, backend=...)`).
+- **Vision & Representation (3):** `QuantumConv1D`, `QuantumConv2D`, `QuantumAutoencoder` (Romero trash-register compression).
+- **Sequence & Coherent Memory (3):** `QuantumMemoryCell`, `QuantumLSTM`, `QuantumGRU`.
+- **Attention & Transformers (2):** `QuantumAttention` (`mode="bell_overlap" | "fidelity"`), `QuantumTransformerBlock`.
+- **Graph & PEFT Adapters (2):** `QuantumGraphConv`, `QuantumLoRA(base_linear, *, rank_qubits=4, alpha=1.0, freeze_base=True)`.
+- **Specialized QDL Losses (5):** `FidelityLoss`, `SwapOverlapLoss`, `KernelAlignmentLoss`, `PhysicsInformedPDELoss`, `MemoryDisturbanceLoss`.
+
+### 7. Quantum Kernels (`qmemnet.kernels`)
+- `FidelityKernel(feature_map=None, n_qubits=4, device=None, shots=None, use_bell_overlap=True, seed=0)`
+- `ProjectedQuantumKernel(n_qubits=4, gamma=1.0, n_layers=1, device=None, *, feature_map=None, seed=0)` (Huang et al. 1-RDM projected kernel)
+- `StabilizerKernel(n_qubits=16, depth=2, gamma=0.5, seed=0, device=None)` (pure-Clifford `k_eff=0` scalable up to 336Q)
+- `kernel_target_alignment(K, y, centered=True)` and `project_psd_gram(K, eps=1e-9)`.
+
+### 8. Quantum Information & Trainability Diagnostics (`qmemnet.qinfo`)
+- `state_fidelity(state_a, state_b)` (exact pure overlap and mixed Uhlmann fidelity), `trace_distance(rho, sigma)`, `von_neumann_entropy(rho, base=2.0)`, `purity(rho)`, `meyer_wallach_entanglement(state)`.
+- `expressibility_kl(circuit_fn, n_qubits, n_params, n_samples=200, n_bins=30, seed=0)` (Sim et al. Haar KL divergence).
+- `barren_plateau_variance(circuit_fn, n_qubits_list, param_shape_fn, n_samples=24, seed=0)` (exponential gradient decay audit).
+
+### 9. High-Level Scikit-Learn Quantum AI Models (`qmemnet.ai`)
+- `QuantumClassifier(n_qubits=4, memory_qubits=1, n_features=12, ridge_alpha=0.01, use_stabilizer_cortex=True, use_qubo_selection=True, use_optical_linear=True, backend=None, shots=64, random_state=0)`
+- `QuantumRegressor(...)` (same Tri-Modal architecture for continuous targets)
+- `QBoostClassifier(n_weak_learners=32, lam_reg=0.05, solver="qubo"|"ising", backend=None, shots=20, max_depth=2, random_state=0)`
+- `QuantumKernelSVM(kernel="fidelity"|"projected"|"stabilizer", n_qubits=4, C=1.0, gamma=1.0, device=None, shots=None, random_state=0)`
+- `QuantumSequenceModel(memory_qubits=1, input_qubits=1, hidden_features=8, ridge_alpha=0.01, use_entanglement_breaking=False, eb_axis="Z", noise_p=0.0, backend=None, shots=64, random_state=0)`
+
+### 10. Circuit Visualization & Resource Telemetry (`qmemnet.viz`)
+- `draw(qnode_or_tape, *, show_params=True, decimals=2)` — crisp ASCII circuit renderer.
+- `draw_mpl(qnode_or_tape, *, style="nature", figsize=None, save_path=None)` — publication-grade 100% pure-vector Matplotlib renderer (Type-42 fonts, zero raster images).
+- `specs(qnode_or_tape)` — returns wire count, gate counts, depth, trainable parameter count, effective `ZZ` cuts, and predicted Planck 2 execution mode.
+
+### 11. Ojanvu Planck 2 SDK & Qiskit Runtime V2 Bridge (`qmemnet.ojanvu`)
+- **Qiskit-IBM-Runtime Drop-In:** `OjanvuRuntimeService`, `Session`, `Batch` (with automatic 336Q spatial multiplexing), `Planck2PassManager`, `generate_planck2_pass_manager`, `BellFrameEstimatorV2`, `RuntimeSamplerV2`.
+- **Qiskit `BackendV2` & Primitives V2:** `OjanvuProvider`, `OjanvuBackend`, `RecordedReplayBackend`, `OjanvuQiskitBackendV2`, `OjanvuSamplerV2`, `OjanvuEstimatorV2`, `OjanvuJob`, `OjanvuResult`, `OjanvuCircuitExperimentResult`, `OjanvuPrimitiveResult`, `OjanvuSamplerPubResult`, `OjanvuEstimatorPubResult`.
+- **Optical Result & Transport Types:** `OjanvuQUBOResult`, `OjanvuIsingResult`, `OjanvuLinearRawResult`, `OjanvuHamiltonianResult`, `OjanvuHTTPTransport`, `OjanvuAPIError`, `DEFAULT_OJANVU_BASE_URL`, `canonical_sha256`, `redact_secret`.
+
+### 12. Coherent Optical Solvers (`qmemnet.solvers`)
+- `OpticalQUBOSelector(n_select=6, ...)` -> `QUBOSelectionResult`
+- `OpticalIsingSolver(shots=20, annealing_steps=30, ...)` -> `OpticalIsingSolverResult`
+- `OpticalIterativeRefinementSolver(max_rounds=3, tol=1e-8, iters_per_round=15, subspace_acceleration=True, equilibrate=True)` -> `OpticalIterativeRefinementResult` (alias `OpticalLinearRefinementResult`)
+- `BlockOpticalLinearSolver(block_size=26, max_sweeps=8, max_inner_rounds=2, iters_per_round=5, tol=1e-6, symmetric_sweep=True, relaxation=1.0)` -> `BlockOpticalLinearResult` *(for live Planck 2 `D > 26`, set `block_size=13, iters_per_round=3`; see `OJANVU_QISKIT_GUIDE.md`)*.
+
+### 13. Mathematical Quantum-Memory Core (`qmemnet.core`)
+- **States:** `validate_density`, `pure_state`, `bloch_qubit`, `purified_bloch_state_spec`, `maximally_mixed`, `random_density`, `partial_trace`, `num_qubits_from_dim`, `StatePrepSpec`.
+- **CPTP Memory Encoders:** `MemoryEncoder`, `IdentityEncoder`, `KeepQubitsEncoder`, `ZZFusedBrickworkEncoder`, `UnitaryMemoryEncoder`, `DepolarizingMemoryEncoder`.
+- **Observables & QWC:** `Observable`, `ObservableDictionary`, `pauli_string`, `pauli_sum`, `swap_operator`, `swap_pauli_terms`, `bell_swap_observable`, `paired_bell_swap_observable`, `qwc_compatible`, `group_qwc_pauli_terms`.
+- **Neurons & Shot Accounting:** `QuantumMemoryNeuron`, `SharedQuantumMemoryNetwork`, `ShotEstimate`, `ResourceLedger`, `ShotBudgetGuard`, `ShotBudgetExceededError`.
+
+### 14. Scientific Falsification Controls (`qmemnet.controls`)
+- `DequantizedClassicalSurrogate(model_or_feature_map, ridge_alpha=0.01, random_state=0)` — exact noiseless float64 classical surrogate with `.compare_against(quantum_model, X_test, y_test)` (95% paired bootstrap CI & explicit falsification verdict).
+- `EntanglementBreakingControl`, `ClassicalShadowControl`, `ClassicalRecordProductControl`, `CubicDegreeNegativeControl` (`CubicDegreeAuditResult`).
+
+### 15. Circuit IR & Static Cut Compiler (`qmemnet.circuits`)
+- `QuantumCircuitIR(num_qubits, gates=(), *, name="qmemnet_circuit")` (OpenQASM 2.0 & Qiskit bidirectional conversion + exact simulator)
+- `count_effective_zz_cuts(circuit)` -> `CutAnalysis`
+- `Planck2CutCompiler(max_cuts=5, allow_bloch_fallback=False)` (`CutBudgetExceededError`)
+- `safe_eval_angle(expr)`.
+
+### 16. High-Level Quantum-Memory Task Factories (`qmemnet.tasks`)
+- **Family A (Direct Two-Copy State Estimation):** `estimate_purity`, `estimate_overlap`, `estimate_subsystem_purity`, `estimate_renyi2_entropy`, `estimate_witness`, `estimate_observable_family`.
+- **Family B (Tri-Modal Shared-Memory QML):** `regress_state_property`, `classify_states`, `multitask_states`.
+- **Family C (Classical-to-Quantum Adapters):** `classify_classical`, `regress_classical`, `quantum_kernel`, `ClassicalAngleEmbedding`, plus `BaseTaskModel` and concrete task classes.

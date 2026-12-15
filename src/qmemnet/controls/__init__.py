@@ -7,11 +7,13 @@ from .baselines import (
     CubicDegreeNegativeControl,
     EntanglementBreakingControl,
 )
+from .dequantized import DequantizedClassicalSurrogate
 
 __all__ = [
     "ClassicalRecordProductControl",
     "ClassicalShadowControl",
     "CubicDegreeAuditResult",
     "CubicDegreeNegativeControl",
+    "DequantizedClassicalSurrogate",
     "EntanglementBreakingControl",
 ]

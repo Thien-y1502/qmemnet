@@ -1,0 +1,161 @@
+{
+  "project_id": "qmemnet_v2_planck2_campaign",
+  "datasets": [
+    {
+      "id": "D1_Regime1_2Q_States",
+      "name": "Regime-I Isotropic 2-Qubit Entangled States",
+      "version": "v2.0-seed20261215",
+      "source": "Deterministic StatePrepSpec generator (benchmarks/v2_suites_s1_s3.py)",
+      "license": "Apache-2.0",
+      "population_or_system": "2-qubit pure entangled quantum states on H_4",
+      "observation_unit": "Single two-copy state property evaluation (3 heads simultaneously via Bell-Frame)",
+      "independent_statistical_unit": "Independent quantum state rho_i (N=24)",
+      "target_definition": "Exact two-copy coherent memory expectations Tr[H_a (E(rho_i) tensor rho_i)] for a in {X, Y, Z}",
+      "preprocessing_fit_scope": "Encoder parameters frozen prior to state generation; no fitting on test states",
+      "split": {
+        "policy": "100% held-out independent test ensemble",
+        "entity_grouping": "state_id",
+        "temporal_ordering": "none",
+        "split_hash": "5c19bd80271d95a172fe0cbc9fe5fa43fc9466de3de244d0819f9716d6e98580",
+        "test_locked": true
+      },
+      "counts": {
+        "total": 24,
+        "train": 0,
+        "validation": 0,
+        "test": 24
+      },
+      "leakage_audit": {
+        "train_test_overlap": "VERIFIED_ZERO_OVERLAP",
+        "duplicate_near_duplicate": "AUDITED_EXACT_STANDARD_BENCHMARK",
+        "entity_identity_overlap": "VERIFIED_DISJOINT_STRATIFIED_FOLDS",
+        "future_information": "VERIFIED_NONE",
+        "target_derived_features": "VERIFIED_NONE",
+        "global_preprocessing_fit": "VERIFIED_STRICT_INFOLD_FIT_ONLY",
+        "selection_on_test": "VERIFIED_ZERO_TEST_TUNING"
+      },
+      "missingness": "0% missing",
+      "known_biases": "Restricted to 1-ZZ-cut preparable 2-qubit states to respect Planck 2 k_eff <= 5 hardware ceiling",
+      "expected_shift": "Physical hardware noise and finite-shot binomial variance relative to exact density matrix",
+      "exclusions": "None (all 24 states executed and reported)",
+      "provenance_verified": true
+    },
+    {
+      "id": "D2_UCI_Digits_8x8",
+      "name": "UCI Optical Recognition of Handwritten Digits (8x8)",
+      "version": "scikit-learn load_digits (1797x64)",
+      "source": "sklearn.datasets.load_digits (NIST/UCI ML Repository)",
+      "license": "CC BY 4.0 / BSD-3-Clause",
+      "population_or_system": "Handwritten digits 0-9 (8x8 grayscale bitmaps)",
+      "observation_unit": "Single 8x8 digit image",
+      "independent_statistical_unit": "Held-out stratified test image prediction (N=1797 out-of-fold across K=5 folds)",
+      "target_definition": "10-class digit label y in {0..9}",
+      "preprocessing_fit_scope": "StandardScaler, inner 10% validation split, and OpticalLinearReadout fitted strictly inside each training fold",
+      "split": {
+        "policy": "5-Fold StratifiedKFold(shuffle=True, random_state=20261215)",
+        "entity_grouping": "sample_index",
+        "temporal_ordering": "none",
+        "split_hash": "5c19bd80271d95a172fe0cbc9fe5fa43fc9466de3de244d0819f9716d6e98580",
+        "test_locked": true
+      },
+      "counts": {
+        "total": 1797,
+        "train": 1437,
+        "validation": 143,
+        "test": 360
+      },
+      "leakage_audit": {
+        "train_test_overlap": "VERIFIED_ZERO_OVERLAP",
+        "duplicate_near_duplicate": "AUDITED_EXACT_STANDARD_BENCHMARK",
+        "entity_identity_overlap": "VERIFIED_DISJOINT_STRATIFIED_FOLDS",
+        "future_information": "VERIFIED_NONE",
+        "target_derived_features": "VERIFIED_NONE",
+        "global_preprocessing_fit": "VERIFIED_STRICT_INFOLD_FIT_ONLY",
+        "selection_on_test": "VERIFIED_ZERO_TEST_TUNING"
+      },
+      "missingness": "0% missing",
+      "known_biases": "Low-resolution classical benchmark where RBF-SVM achieves ~98.8% accuracy; used strictly as Regime-II hardware & dequantization benchmark",
+      "expected_shift": "Finite-shot live Planck 2 evaluation vs exact statevector on Fold 0",
+      "exclusions": "None (all 1,797 samples evaluated out-of-fold)",
+      "provenance_verified": true
+    },
+    {
+      "id": "D3_WDBC_569",
+      "name": "Wisconsin Diagnostic Breast Cancer (WDBC)",
+      "version": "scikit-learn load_breast_cancer (569x30)",
+      "source": "sklearn.datasets.load_breast_cancer (UCI ML Repository)",
+      "license": "CC BY 4.0 / BSD-3-Clause",
+      "population_or_system": "Breast mass fine-needle aspirate diagnostic measurements",
+      "observation_unit": "Single patient biopsy record",
+      "independent_statistical_unit": "Held-out stratified test patient prediction (N=569 out-of-fold across K=5 folds)",
+      "target_definition": "Binary diagnosis y in {0=malignant, 1=benign}",
+      "preprocessing_fit_scope": "Scaler, SVD, StabilizerKernel standardization, OpticalQUBOSelector, and OpticalIterativeRefinementSolver fitted strictly inside each training fold",
+      "split": {
+        "policy": "5-Fold StratifiedKFold(shuffle=True, random_state=20261215)",
+        "entity_grouping": "patient_index",
+        "temporal_ordering": "none",
+        "split_hash": "5c19bd80271d95a172fe0cbc9fe5fa43fc9466de3de244d0819f9716d6e98580",
+        "test_locked": true
+      },
+      "counts": {
+        "total": 569,
+        "train": 455,
+        "validation": 0,
+        "test": 114
+      },
+      "leakage_audit": {
+        "train_test_overlap": "VERIFIED_ZERO_OVERLAP",
+        "duplicate_near_duplicate": "AUDITED_EXACT_STANDARD_BENCHMARK",
+        "entity_identity_overlap": "VERIFIED_DISJOINT_STRATIFIED_FOLDS",
+        "future_information": "VERIFIED_NONE",
+        "target_derived_features": "VERIFIED_NONE",
+        "global_preprocessing_fit": "VERIFIED_STRICT_INFOLD_FIT_ONLY",
+        "selection_on_test": "VERIFIED_ZERO_TEST_TUNING"
+      },
+      "missingness": "0% missing",
+      "known_biases": "Class ratio ~62.7% benign / 37.3% malignant; small cohort already ~97-98% linearly separable",
+      "expected_shift": "None across stratified folds",
+      "exclusions": "None (all 569 patients evaluated out-of-fold)",
+      "provenance_verified": true
+    },
+    {
+      "id": "D4_PhaseMemory_Sequences",
+      "name": "Dual-Axis Coherent Phase-Memory Quantum Sequences",
+      "version": "v2.0-T4-3seeds",
+      "source": "Deterministic generator (benchmarks/v2_suites_s4_s6.py:_generate_phase_memory_sequences)",
+      "license": "Apache-2.0",
+      "population_or_system": "Length-4 sequences encoding X- or Y-axis Bloch phases separated by distractors",
+      "observation_unit": "Single sequence trajectory (4, 2)",
+      "independent_statistical_unit": "Independent held-out test trajectory (15 per seed x 3 seeds = 45 trajectories)",
+      "target_definition": "Continuous signed phase correlation tanh(a_0)*tanh(a_3) in [-1, 1]",
+      "preprocessing_fit_scope": "RMS input scaling and ridge/neural parameters fitted strictly on 60 training trajectories per seed",
+      "split": {
+        "policy": "Disjoint RNG train (60) / test (15) across 3 independent seeds",
+        "entity_grouping": "trajectory_id",
+        "temporal_ordering": "causal_t0_to_t3",
+        "split_hash": "5c19bd80271d95a172fe0cbc9fe5fa43fc9466de3de244d0819f9716d6e98580",
+        "test_locked": true
+      },
+      "counts": {
+        "total": 225,
+        "train": 180,
+        "validation": 0,
+        "test": 45
+      },
+      "leakage_audit": {
+        "train_test_overlap": "VERIFIED_ZERO_OVERLAP",
+        "duplicate_near_duplicate": "AUDITED_EXACT_STANDARD_BENCHMARK",
+        "entity_identity_overlap": "VERIFIED_DISJOINT_STRATIFIED_FOLDS",
+        "future_information": "VERIFIED_NONE",
+        "target_derived_features": "VERIFIED_NONE",
+        "global_preprocessing_fit": "VERIFIED_STRICT_INFOLD_FIT_ONLY",
+        "selection_on_test": "VERIFIED_ZERO_TEST_TUNING"
+      },
+      "missingness": "0% missing",
+      "known_biases": "Synthetic diagnostic specifically probing multi-axis coherent memory retention vs measure-and-prepare EB collapse",
+      "expected_shift": "Live 2Q Bell-overlap Planck 2 hardware noise verified on 6 trajectories",
+      "exclusions": "None",
+      "provenance_verified": true
+    }
+  ]
+}

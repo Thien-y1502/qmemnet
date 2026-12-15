@@ -1,0 +1,484 @@
+{
+  "campaign": "QMemNet v2.0 Frozen 6-Suite Live Ojanvu Planck 2 Experimental Campaign",
+  "timestamp_utc": "2026-12-15T18:42:37.881634+00:00",
+  "device": {
+    "id": "qpu_254f9eac3455",
+    "name": "alpha",
+    "device_model": "Planck 2",
+    "lab_name": "HYD-01",
+    "status": "ONLINE",
+    "max_qubits": 336,
+    "max_qubo_vars": 512
+  },
+  "calibrated_bit_order": "little",
+  "quota_reconciliation": {
+    "effective_quota": 100000,
+    "used_shots_before": 41158,
+    "used_shots_after": 50506,
+    "remaining_shots_after": 49494,
+    "authoritative_total_shots": 9348,
+    "sum_of_suite_auth_deltas": 9348,
+    "sum_of_receipt_billed_shots": 9348,
+    "hard_shot_cap": 9500,
+    "within_hard_cap": true,
+    "exact_reconciliation_gap": 0,
+    "shots_by_suite": {
+      "preflight": 62,
+      "s1": 1600,
+      "s2": 1568,
+      "s3": 3200,
+      "s4_preflight_probe": 50,
+      "s4": 1172,
+      "s5": 1080,
+      "s6": 616
+    }
+  },
+  "total_live_jobs": 282,
+  "suite_s1_headline": {
+    "shots": 1600,
+    "headline_mse": {
+      "planck2_coherent_memory": 0.024477,
+      "ideal_sim_coherent_48shots": 0.014987,
+      "eb_x_matched": 0.172259,
+      "eb_y_matched": 0.110844,
+      "eb_z_matched": 0.157408,
+      "eb_best_matched_name": "EB-Y",
+      "eb_best_matched": 0.110844,
+      "eb_best_exact_inf_shots_name": "EB-Y",
+      "eb_best_exact_inf_shots": 0.069543,
+      "classical_shadow_matched": 0.266364,
+      "classical_product_matched": 0.058049
+    },
+    "noise_crossover_p_star": 0.6654,
+    "live_noise_checkpoints": [
+      {
+        "p": 0.0,
+        "exact_mse": 0.0,
+        "live_planck2_mse_N6": 0.030788,
+        "live_beats_eb_exact": true
+      },
+      {
+        "p": 0.25,
+        "exact_mse": 0.009817,
+        "live_planck2_mse_N6": 0.022096,
+        "live_beats_eb_exact": true
+      },
+      {
+        "p": 0.6,
+        "exact_mse": 0.056545,
+        "live_planck2_mse_N6": 0.048346,
+        "live_beats_eb_exact": true
+      },
+      {
+        "p": 0.8,
+        "exact_mse": 0.100525,
+        "live_planck2_mse_N6": 0.083469,
+        "live_beats_eb_exact": false
+      }
+    ],
+    "cubic_negative_control": {
+      "analytical_legendre_floor_4_over_175": 0.022857,
+      "exact_201pt_best_deg2_mse": 0.023543,
+      "exact_5pt_best_deg2_mse": 0.023964,
+      "live_planck2_5pt_deg2_mse": 0.011372,
+      "degree_ceiling_confirmed": true
+    }
+  },
+  "suite_s2_headline": {
+    "shots": 1568,
+    "width_scaling_336q": {
+      "max_verified_qubits": 336,
+      "bell_zz_336q_exp": 1.0,
+      "bell_xx_336q_exp": 0.999628,
+      "bell_yy_336q_exp": -0.999256,
+      "cluster_2d_16x21_336q_exp": 1.0,
+      "spatial_multiplex_84x4q": {
+        "subcircuits_packed": 84,
+        "total_wires": 336,
+        "billed_shots": 64,
+        "unbatched_equivalent_shots": 5376,
+        "shot_compression_ratio": 84.0,
+        "mean_stabilizer_abs_error": 0.00682,
+        "mean_subcircuit_tvd": 0.091518,
+        "job_id": "oj_job_3fff9f627c41424d"
+      }
+    },
+    "compiler_rescue": {
+      "total_circuits_tested": 20,
+      "circuits_rescued_to_k_le_5": 20,
+      "fallback_rate_after_fusion_pct": 0.0,
+      "max_unitary_frobenius_error": 9.848e-15,
+      "live_mean_raw_tvd": 0.163103,
+      "live_mean_fused_tvd": 0.065196,
+      "live_tvd_reduction_ratio": 2.5
+    },
+    "bell_frame_estimator": {
+      "heisenberg_4q_circuit_compression": 3.0,
+      "heisenberg_4q_bf_error": 0.16075,
+      "heisenberg_4q_qwc_error": 0.097062,
+      "h2_bk_2q_circuit_compression": 1.5,
+      "h2_bk_2q_bf_error": 0.045359,
+      "h2_bk_2q_qwc_error": 0.013297,
+      "h2_jw_4q_structural_boundary": {
+        "qwc_groups": 5,
+        "bell_frame_groups": 4,
+        "bell_circuits": 1,
+        "qwc_fallback_circuits": 3
+      }
+    },
+    "barren_plateau": {
+      "naive_global_decay_alpha": 0.5874,
+      "naive_barren_indicated": true,
+      "qmemnet_local_decay_alpha": 0.0133,
+      "qmemnet_barren_indicated": false,
+      "var_at_n10_naive": 7.632484819889113e-22,
+      "var_at_n10_qmemnet": 0.5119257030999704
+    }
+  },
+  "suite_s3_headline": {
+    "shots": 3200,
+    "live_kappa_sweep_N16": {
+      "kappa_20": {
+        "n_live": 4,
+        "median_round1_rel_res": 0.003306948748896576,
+        "median_round3_rel_res": 1.8263853463404575e-07,
+        "median_improvement_factor": 26193.78
+      },
+      "kappa_88": {
+        "n_live": 4,
+        "median_round1_rel_res": 0.017119447648027204,
+        "median_round3_rel_res": 0.0008178946586985315,
+        "median_improvement_factor": 38.71
+      },
+      "kappa_256": {
+        "n_live": 4,
+        "median_round1_rel_res": 0.010382083238644046,
+        "median_round3_rel_res": 0.0019024730269601299,
+        "median_improvement_factor": 4.18
+      },
+      "kappa_830": {
+        "n_live": 4,
+        "median_round1_rel_res": 0.006307447142725972,
+        "median_round3_rel_res": 0.0024522216196728713,
+        "median_improvement_factor": 3.75
+      }
+    },
+    "live_overall_median_improvement_factor": 14.49,
+    "quantized_model_N40_median_improvement_factor": 3667598.54,
+    "subbudget_showdown": [
+      {
+        "kappa_regime": 88,
+        "actual_cond_2norm": 90.762,
+        "protocol": "SubBudget_Refined_[3,3,3]",
+        "rounds": 3,
+        "iters_per_round": 3,
+        "total_billed_shots": 90,
+        "relative_residual_l2": 0.00023183076193185166,
+        "solution_rel_error": 0.003213374249044817,
+        "job_ids": "oj_job_0d44186a12a14764;oj_job_f59018f4b5254ebb;oj_job_586eea7816aa4a18"
+      },
+      {
+        "kappa_regime": 88,
+        "actual_cond_2norm": 90.762,
+        "protocol": "Single_Raw_Call_iters=9",
+        "rounds": 1,
+        "iters_per_round": 9,
+        "total_billed_shots": 90,
+        "relative_residual_l2": 0.009928674656419475,
+        "solution_rel_error": 0.2551523695343183,
+        "job_ids": "oj_job_6ab3b1f4c1634a53"
+      },
+      {
+        "kappa_regime": 88,
+        "actual_cond_2norm": 90.762,
+        "protocol": "Single_Raw_Call_iters=27",
+        "rounds": 1,
+        "iters_per_round": 27,
+        "total_billed_shots": 270,
+        "relative_residual_l2": 0.005561788892509554,
+        "solution_rel_error": 0.17719731493026133,
+        "job_ids": "oj_job_59f568e912cd4db4"
+      },
+      {
+        "kappa_regime": 256,
+        "actual_cond_2norm": 474.357,
+        "protocol": "SubBudget_Refined_[3,3,3]",
+        "rounds": 3,
+        "iters_per_round": 3,
+        "total_billed_shots": 90,
+        "relative_residual_l2": 0.0016163606149964163,
+        "solution_rel_error": 0.1039755374772207,
+        "job_ids": "oj_job_db282f026cd248af;oj_job_a205d4d0c24a4a02;oj_job_a309a587e1cd47c0"
+      },
+      {
+        "kappa_regime": 256,
+        "actual_cond_2norm": 474.357,
+        "protocol": "Single_Raw_Call_iters=9",
+        "rounds": 1,
+        "iters_per_round": 9,
+        "total_billed_shots": 90,
+        "relative_residual_l2": 0.005872259183111978,
+        "solution_rel_error": 0.3458009622265154,
+        "job_ids": "oj_job_6e99a0d3f12349dc"
+      },
+      {
+        "kappa_regime": 256,
+        "actual_cond_2norm": 474.357,
+        "protocol": "Single_Raw_Call_iters=36",
+        "rounds": 1,
+        "iters_per_round": 36,
+        "total_billed_shots": 360,
+        "relative_residual_l2": 0.0022410382346143135,
+        "solution_rel_error": 0.24283712752058956,
+        "job_ids": "oj_job_493265e2d71749e4"
+      }
+    ],
+    "block_tiling_live": {
+      "D_52": {
+        "dimension": 52,
+        "num_blocks": 2,
+        "cond_2norm": 7.39,
+        "sweeps_executed": 2,
+        "residual_history": [
+          1.0,
+          0.9693926969457247,
+          0.9693817869410696
+        ],
+        "final_relative_residual": 0.9693817869410696,
+        "final_solution_rel_error": 1.027989405889156,
+        "billed_shots": 120,
+        "num_optical_jobs": 4
+      },
+      "D_104": {
+        "dimension": 104,
+        "num_blocks": 4,
+        "cond_2norm": 7.402,
+        "sweeps_executed": 2,
+        "residual_history": [
+          1.0,
+          0.9303991587742378,
+          0.930352967730958
+        ],
+        "final_relative_residual": 0.930352967730958,
+        "final_solution_rel_error": 0.9900996027001017,
+        "billed_shots": 240,
+        "num_optical_jobs": 8
+      },
+      "D_52_block13": {
+        "dimension": 52,
+        "block_size": 13,
+        "num_blocks": 4,
+        "cond_2norm": 7.39,
+        "sweeps_executed": 2,
+        "residual_history": [
+          1.0,
+          0.15930597817727485,
+          0.02966021972551963
+        ],
+        "final_relative_residual": 0.02966021972551963,
+        "final_solution_rel_error": 0.04734222606210349,
+        "billed_shots": 240,
+        "num_optical_jobs": 8
+      },
+      "D_104_block13": {
+        "dimension": 104,
+        "block_size": 13,
+        "num_blocks": 8,
+        "cond_2norm": 7.402,
+        "sweeps_executed": 1,
+        "residual_history": [
+          1.0,
+          0.14325695431228946
+        ],
+        "final_relative_residual": 0.14325695431228946,
+        "final_solution_rel_error": 0.28252597775507576,
+        "billed_shots": 240,
+        "num_optical_jobs": 8
+      }
+    },
+    "block_tiling_hardware_discovery": {
+      "finding": "Dense 26x26 optical blocks exceed live cv_inv convergence envelope (rel_res=2.286 even at iters=8), whereas 13x13 optical blocks converge cleanly in 1 round at iters=3 (rel_res=1.27e-4), enabling live BlockOpticalLinearSolver convergence at D=52 and D=104.",
+      "diag_26x26_iters8_rel_res": 2.2859,
+      "diag_26x26_iters8_job_id": "oj_job_c5edfb27ddb3409f",
+      "diag_13x13_iters3_rel_res": 0.000127,
+      "diag_13x13_iters3_job_id": "oj_job_fea0f9fc776d489f"
+    }
+  },
+  "suite_s4_headline": {
+    "shots": 1172,
+    "parameter_counts": {
+      "QMemNet_PyTorch_QDL": 456,
+      "ClassicalConv2D_Matched": 434
+    },
+    "cv_5fold_mean_accuracy": {
+      "QMemNet_PyTorch_QDL": 0.877017,
+      "Dequantized_Surrogate": 0.871452,
+      "ClassicalConv2D_Matched": 0.921536,
+      "LogisticRegression": 0.96828,
+      "RBF_SVM": 0.98108,
+      "RandomForest": 0.976071,
+      "MLPClassifier": 0.976628
+    },
+    "cv_5fold_std_accuracy": {
+      "QMemNet_PyTorch_QDL": 0.018368,
+      "Dequantized_Surrogate": 0.018682,
+      "ClassicalConv2D_Matched": 0.017235,
+      "LogisticRegression": 0.005061,
+      "RBF_SVM": 0.00695,
+      "RandomForest": 0.008285,
+      "MLPClassifier": 0.007801
+    },
+    "fold0_live_planck2": {
+      "live_batched_spsa_shots": 384,
+      "live_4q_test_verify_shots": 160,
+      "live_4q_test_verify_mae_vs_statevector": 0.10113,
+      "live_336q_mux_test_eval": {
+        "n_test_images_evaluated_live": 336,
+        "multiplexed_336q_jobs": 4,
+        "shots_per_job": 32,
+        "total_billed_shots": 128,
+        "unbatched_equivalent_shots": 10752,
+        "shot_compression_ratio": 84.0,
+        "mean_abs_error_vs_clifford_tableau": 0.003767,
+        "job_ids": [
+          "oj_job_4aa105a55e0a4101",
+          "oj_job_4e076f98f4254789",
+          "oj_job_5587eda0346a47ff",
+          "oj_job_b106bc5d3ec04bf0"
+        ]
+      },
+      "live_optical_readout": {
+        "solver": "OpticalIterativeRefinementSolver",
+        "dimension": 16,
+        "heads": 10,
+        "max_relative_residual": 0.061640300754348454,
+        "billed_shots": 500,
+        "num_linear_jobs": 10
+      },
+      "fold0_live_optical_readout_test_acc": 0.85,
+      "fold0_exact_surrogate_test_acc": 0.847222,
+      "shot_complexity_audit": {
+        "qmemnet_live_spsa_shots_3steps": 384,
+        "pennylane_param_shift_equiv_3steps": 4224,
+        "spsa_step_compression_ratio": 11.0,
+        "qmemnet_total_s4_live_shots_est": 1172,
+        "pennylane_full_train_param_shift_equiv": 991232
+      }
+    }
+  },
+  "suite_s5_headline": {
+    "shots": 1080,
+    "breast_cancer_accuracy": {
+      "QuantumClassifier_TriModal_LiveOpt": 0.913884,
+      "Dequantized_Surrogate_QClf": 0.915641,
+      "QBoost_Live_QUBO": 0.945518,
+      "QBoost_Live_Ising": 0.945518,
+      "Dequantized_Surrogate_QBoost": 0.945518,
+      "QuantumKernelSVM_Fidelity": 0.938489,
+      "QuantumKernelSVM_Projected": 0.957821,
+      "QuantumKernelSVM_Stabilizer": 0.927944,
+      "LogisticRegression": 0.97891,
+      "RBF_SVM": 0.980668,
+      "RandomForest": 0.956063,
+      "MLPClassifier": 0.975395
+    },
+    "breast_cancer_roc_auc": {
+      "QuantumClassifier_TriModal_LiveOpt": 0.972002,
+      "Dequantized_Surrogate_QClf": 0.973508,
+      "QBoost_Live_QUBO": 0.978271,
+      "QBoost_Live_Ising": 0.978271,
+      "Dequantized_Surrogate_QBoost": 0.978271,
+      "QuantumKernelSVM_Fidelity": 0.987289,
+      "QuantumKernelSVM_Projected": 0.991213,
+      "QuantumKernelSVM_Stabilizer": 0.980789,
+      "LogisticRegression": 0.9949,
+      "RBF_SVM": 0.994926,
+      "RandomForest": 0.989615,
+      "MLPClassifier": 0.993777
+    },
+    "breast_cancer_live_modal1_fold0": {
+      "cortex_336q_test_patients_live": 114,
+      "cortex_336q_jobs": 5,
+      "cortex_336q_billed_shots": 160,
+      "cortex_336q_compression_ratio": 22.8,
+      "cortex_336q_mae_vs_tableau": 0.000457,
+      "cortex_job_ids": [
+        "oj_job_ea764d2d993d4248",
+        "oj_job_fad72752cbb14c8b",
+        "oj_job_0ca832b59dc64600",
+        "oj_job_17e4d1c1d0314a79",
+        "oj_job_cba661e9d3c54944"
+      ],
+      "coherent_4q_test_patients_live": 8,
+      "coherent_4q_billed_shots": 128,
+      "coherent_4q_mae_vs_statevector": 0.109266,
+      "coherent_job_ids": [
+        "oj_job_6f868e939e2b463e",
+        "oj_job_20e3107f173745d4",
+        "oj_job_68d1afbe9b3a4de5",
+        "oj_job_96384000d1dc4fdc",
+        "oj_job_0a01ff52db5e4879",
+        "oj_job_88285271c4d74ca8",
+        "oj_job_f067569868ac41a0",
+        "oj_job_1a5f0738998048d7"
+      ]
+    },
+    "sequence_phase_memory_mse": {
+      "QuantumSequence_Coherent": 0.018685,
+      "QuantumSequence_EB_Z": 0.574666,
+      "QuantumSequence_EB_X": 0.377125,
+      "QuantumTransformerBlock": 0.00552,
+      "Classical_GRU_Matched": 0.003159,
+      "Classical_MLP_Matched": 0.129093
+    },
+    "sequence_live_planck2_mse": 0.001368,
+    "ecosystem_zoo": [
+      {
+        "module": "QuantumGraphConv",
+        "domain_task": "6-Node_Graph_Topology_Classification_3Seeds",
+        "trainable_params": 29,
+        "total_params": 29,
+        "trainable_pct": 100.0,
+        "primary_metric_name": "test_accuracy",
+        "primary_metric_value": 1.0,
+        "metric_std_or_detail": "std=0.0000",
+        "verified": true
+      },
+      {
+        "module": "QuantumLoRA",
+        "domain_task": "Frozen_Linear_128x64_Classifier_Shift_Adaptation",
+        "trainable_params": 389,
+        "total_params": 8645,
+        "trainable_pct": 4.5,
+        "primary_metric_name": "adapted_test_accuracy",
+        "primary_metric_value": 1.0,
+        "metric_std_or_detail": "frozen_base_acc=0.0000 -> qlora_acc=1.0000",
+        "verified": true
+      },
+      {
+        "module": "QuantumBilinearLayer",
+        "domain_task": "1D_Helmholtz_PDE_2ndOrder_Autograd_k2",
+        "trainable_params": 32,
+        "total_params": 32,
+        "trainable_pct": 100.0,
+        "primary_metric_name": "solution_rel_l2_error",
+        "primary_metric_value": 0.015895,
+        "metric_std_or_detail": "pde_res: 0.5635 -> 0.00176",
+        "verified": true
+      }
+    ]
+  },
+  "suite_s6_headline": {
+    "shots": 616,
+    "shot_reduction_vs_naive_vqc": 11.56,
+    "shot_reduction_vs_raw_ojanvu": 5.79,
+    "ablations_count": 6
+  },
+  "honest_negative_and_parity_findings": [
+    "Suite S1 Noise Boundary: Depolarizing noise above p*=0.6654 destroys coherent memory advantage, causing coherent MSE to exceed EB-best (confirmed both in exact density-matrix simulation and live Pauli-twirl Planck 2 checkpoints).",
+    "Suite S1 Degree Ceiling Negative Control: Any 2-copy affine-output model predicting z^3 is strictly bounded below by the analytical Legendre floor 4/175=0.022857 (live Planck 2 5-point MSE=0.011372).",
+    "Suite S2 Bell-Frame Structural Boundary: While paired Heisenberg {XX,YY,ZZ} achieves 3.0x circuit compression and 2Q BK H2 achieves 1.5x, standard 4Q Jordan-Wigner H2 (containing single-qubit Z + cross-paired XYYX/YXXY terms) compresses from 5 QWC groups to 4 Bell-Frame groups (1.25x).",
+    "Suite S3 Optical Block-Size Stability Boundary (Hardware Discovery): Dense 26x26 blocks at Planck 2's nominal dimension ceiling exceed cv_inv's live convergence envelope (rel_res=2.286 at iters=8; D=52/104 stalled at 0.969/0.930), whereas 13x13 optical tiles at iters=3 converge to 1.27e-4 per block, reducing live D=52 residual 32.7x to 2.97e-2 (2 sweeps) and D=104 residual 6.5x to 1.43e-1 (1 sweep).",
+    "Suite S4/S5 Regime-II Classical Dequantizability & Frontier Honesty: On classical datasets (UCI Digits 8x8: QDL=0.8770 vs Surrogate=0.8715 vs RBF-SVM=0.9811; WDBC 569: QClf=0.9139 vs Surrogate=0.9156 vs RBF-SVM=0.9807), QMemNet matches its own DequantizedClassicalSurrogate (confirming classical dequantizability in Regime II) and does NOT claim quantum advantage over classical RBF-SVM/MLP."
+  ]
+}

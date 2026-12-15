@@ -1,0 +1,84 @@
+{
+  "suite": "s2",
+  "timestamp_utc": "2026-12-15T18:28:07.216631+00:00",
+  "elapsed_s": 50.815,
+  "authoritative_billed_shots": 1568,
+  "width_scaling_336q": {
+    "max_verified_qubits": 336,
+    "bell_zz_336q_exp": 1.0,
+    "bell_xx_336q_exp": 0.999628,
+    "bell_yy_336q_exp": -0.999256,
+    "cluster_2d_16x21_336q_exp": 1.0,
+    "spatial_multiplex_84x4q": {
+      "subcircuits_packed": 84,
+      "total_wires": 336,
+      "billed_shots": 64,
+      "unbatched_equivalent_shots": 5376,
+      "shot_compression_ratio": 84.0,
+      "mean_stabilizer_abs_error": 0.00682,
+      "mean_subcircuit_tvd": 0.091518,
+      "job_id": "oj_job_3fff9f627c41424d"
+    }
+  },
+  "compiler_rescue": {
+    "total_circuits_tested": 20,
+    "circuits_rescued_to_k_le_5": 20,
+    "fallback_rate_after_fusion_pct": 0.0,
+    "max_unitary_frobenius_error": 9.848e-15,
+    "live_mean_raw_tvd": 0.163103,
+    "live_mean_fused_tvd": 0.065196,
+    "live_tvd_reduction_ratio": 2.5,
+    "live_paired_stat": {
+      "comparison": "dag_zz_fuse_HYBRID_vs_unfused_BLOCH_FALLBACK",
+      "name_a": "dag_zz_fuse_HYBRID",
+      "name_b": "unfused_BLOCH_FALLBACK",
+      "metric": "live_tvd",
+      "orientation": "minimize",
+      "n_paired_units": 4,
+      "mean_a": 0.06519575,
+      "sd_a": 0.036103766676761025,
+      "mean_b": 0.16310275,
+      "sd_b": 0.10644086537721309,
+      "mean_diff_a_minus_b": -0.09790700000000001,
+      "median_diff_a_minus_b": -0.0933235,
+      "ci_95_low": -0.16215475000000001,
+      "ci_95_high": -0.038242750000000006,
+      "bootstrap_resamples": 10000,
+      "cohens_dz": -1.376025312359558,
+      "hedges_gz": -1.0007456817160423,
+      "improvement_ratio_b_over_a": 2.5017389937227503,
+      "wilcoxon_stat": 0.0,
+      "wilcoxon_p_raw": 0.125,
+      "wilcoxon_note": "exact_or_asymptotic_two_sided",
+      "favored_by_95ci": "dag_zz_fuse_HYBRID"
+    }
+  },
+  "bell_frame_estimator": {
+    "heisenberg_4q_circuit_compression": 3.0,
+    "heisenberg_4q_bf_error": 0.16075,
+    "heisenberg_4q_qwc_error": 0.097062,
+    "h2_bk_2q_circuit_compression": 1.5,
+    "h2_bk_2q_bf_error": 0.045359,
+    "h2_bk_2q_qwc_error": 0.013297,
+    "h2_jw_4q_structural_boundary": {
+      "qwc_groups": 5,
+      "bell_frame_groups": 4,
+      "bell_circuits": 1,
+      "qwc_fallback_circuits": 3
+    }
+  },
+  "barren_plateau": {
+    "naive_global_decay_alpha": 0.5874,
+    "naive_barren_indicated": true,
+    "qmemnet_local_decay_alpha": 0.0133,
+    "qmemnet_barren_indicated": false,
+    "var_at_n10_naive": 7.632484819889113e-22,
+    "var_at_n10_qmemnet": 0.5119257030999704
+  },
+  "artifacts": {
+    "suite_s2_width_scaling_336q.csv": "76542df81b076defa78da2cb27e56e5c526bf9253c3225df9bd9ab58745533b5",
+    "suite_s2_compiler_rescue.csv": "eab9a042055287ef761a5fa4d664dab44fe6dac81561dd4cc1cb11791b47510a",
+    "suite_s2_bell_estimator.csv": "e8a3ac8b4b45101061b0557c69468a08eefd09add26649da25a0b69769b4c019",
+    "suite_s2_barren_plateau.csv": "c16c334e8d7ff7082634a646bd1a37f14f204c72ceb28ab5b9334693c3a4d8cb"
+  }
+}

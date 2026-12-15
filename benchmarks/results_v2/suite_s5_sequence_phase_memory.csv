@@ -1,0 +1,4 @@
+seed,n_test_trajectories,mse_QuantumSequence_Coherent,r2_QuantumSequence_Coherent,mse_QuantumSequence_EB_Z,r2_QuantumSequence_EB_Z,mse_QuantumSequence_EB_X,r2_QuantumSequence_EB_X,mse_QuantumTransformerBlock,r2_QuantumTransformerBlock,mse_Classical_GRU_Matched,r2_Classical_GRU_Matched,mse_Classical_MLP_Matched,r2_Classical_MLP_Matched
+20261715,15,0.019388,0.943121,0.524337,-0.538277,0.409755,-0.202122,0.00765,0.977557,0.002076,0.993908,0.201435,0.409038
+20261716,15,0.013479,0.96764,0.505263,-0.21304,0.393724,0.054743,0.003216,0.99228,0.003689,0.991143,0.020061,0.951836
+20261717,15,0.023189,0.923956,0.694398,-1.27716,0.327896,-0.075279,0.005695,0.981325,0.003711,0.98783,0.165781,0.456349

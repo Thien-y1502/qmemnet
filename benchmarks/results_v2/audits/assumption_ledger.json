@@ -1,0 +1,60 @@
+{
+  "project_id": "qmemnet_v2_planck2_campaign",
+  "assumptions": [
+    {
+      "id": "A1_CutBudgetCeiling",
+      "statement": "Compiled non-Clifford circuits satisfy k_eff <= 5 effective ZZ cuts to remain inside Planck 2 HYBRID_CIRCUIT_CUTTING.",
+      "proof_role": "Necessary hardware boundary condition preventing fallback to mean-field NATIVE_BLOCH_FALLBACK.",
+      "domain_meaning": "Each non-Clifford two-qubit cut doubles hybrid cutting branches (2^k_eff); k_eff > 5 exceeds firmware cutting limit.",
+      "testable": true,
+      "plausibility_evidence": "Verified on all 20 rescued circuits in S2 and all live S1/S4/S5/S6 receipts (0% fallback when guard enabled).",
+      "violation_consequence": "Planck 2 degrades to NATIVE_BLOCH_FALLBACK with large TVD error (measured live in S2/S6).",
+      "stress_test": "Suite S2 Part 2B & Suite S6 Ablation A2 intentionally submit unfused k_raw=8..16 circuits with allow_bloch_fallback=True to measure exact TVD collapse.",
+      "relaxation_path": "Apply dag_zz_fuse commutation contraction or route wide features through k_eff=0 336Q Stabilizer Cortex."
+    },
+    {
+      "id": "A2_NoiseBelowPStar",
+      "statement": "Effective memory depolarizing probability p lies strictly below the physical crossover threshold p*.",
+      "proof_role": "Necessary and sufficient condition for Regime-I coherent quantum memory to beat optimal entanglement-breaking channels.",
+      "domain_meaning": "Hardware gate/readout decoherence must not shrink the memory Bloch vector past the fixed-axis EB bias floor.",
+      "testable": true,
+      "plausibility_evidence": "Analytical p*=0.6654; live Planck 2 at p=0 achieves MSE=0.0245 << EB-best=0.1108.",
+      "violation_consequence": "For p > p*, coherent memory underperforms fixed-basis EB control.",
+      "stress_test": "Suite S1 Part 1B 11-level depolarizing sweep p in [0, 1] + live Pauli-twirl hardware checkpoints at p=0.0, 0.25, 0.60, 0.80.",
+      "relaxation_path": "Apply QEC / error mitigation or fall back to classical memory channel when calibrated hardware noise exceeds p*."
+    },
+    {
+      "id": "A3_LinearContraction",
+      "statement": "Equilibrated optical linear solver error satisfies contraction condition rho = ||I - M_opt A_eq||_2 < 1 under %.4f serialization.",
+      "proof_role": "Guarantees geometric residual decay across Theorem 2 iterative refinement rounds.",
+      "domain_meaning": "Optical cv_inv returns an approximate inverse accurate enough after diagonal equilibration to reduce the float64 defect each round.",
+      "testable": true,
+      "plausibility_evidence": "Confirmed live across 16 SPD matrices up to kappa=830 (median improvement 14.49x) and D=52, 104 tiled systems.",
+      "violation_consequence": "Refinement stalls or requires Krylov subspace acceleration to guarantee monotonic non-increasing residual.",
+      "stress_test": "Suite S3 kappa sweep up to kappa=830 and strict sub-budget 3-iteration live probe.",
+      "relaxation_path": "Increase iters_per_round, enable subspace_acceleration=True (GMRES-style projection), or switch to float64 classical preconditioner."
+    },
+    {
+      "id": "A4_BitOrderCalibration",
+      "statement": "Ojanvu Planck 2 measurement bitstring endianness is invariant and calibrated across narrow (2Q) and full-register (336Q) jobs.",
+      "proof_role": "Required for unbiased Pauli expectation decoding and exact spatial-multiplexing slice extraction.",
+      "domain_meaning": "Bit index mismatch between c[0]..c[n-1] and c[n-1]..c[0] would scramble wire-specific observables.",
+      "testable": true,
+      "plausibility_evidence": "Pre-flight 2Q (oj_job_0b772e6192f44e0a) and 336Q (oj_job_0cd78760135646d7) canaries both verified 'little' endianness.",
+      "violation_consequence": "Silent expectation sign/wire corruption on asymmetric observables.",
+      "stress_test": "Asymmetric X q[0] (2Q) and X q[0]; X q[1]; X q[5] (336Q) live pre-flight canaries + 84x4Q distinct bit-mask multiplexing test in S2.",
+      "relaxation_path": "Re-run calibrate_bit_order() upon any firmware update."
+    },
+    {
+      "id": "A5_RegimeIIDequantizabilityBoundary",
+      "statement": "Low-magic (k_eff <= 5) and pure-Clifford (k_eff = 0) circuits on classical inputs are classically simulable in polynomial time.",
+      "proof_role": "Prevents scientifically invalid quantum-advantage claims in Regime II.",
+      "domain_meaning": "Classical-data accuracy must be benchmarked against DequantizedClassicalSurrogate and strong classical ML.",
+      "testable": true,
+      "plausibility_evidence": "Audited directly via DequantizedClassicalSurrogate on both UCI Digits (S4) and WDBC (S5).",
+      "violation_consequence": "Overclaiming quantum advantage where classical dequantization matches accuracy at 0 QPU shots.",
+      "stress_test": "Suite S4 and Suite S5 paired bootstrap falsification tests against DequantizedClassicalSurrogate and RBF-SVM.",
+      "relaxation_path": "Restrict quantum-advantage framing strictly to Regime-I quantum-native state inputs; frame Regime II as hardware-compiler/solver systems validation."
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+depolarizing_p,exact_coherent_mse_N24,eb_best_exact_mse_N24,coherent_beats_eb_exact,live_planck2_pauli_twirl_mse_N6,live_planck2_beats_eb_exact
+0.0,0.0,0.069543,True,0.030788,True
+0.05,0.000393,0.069543,True,,
+0.1,0.001571,0.069543,True,,
+0.15,0.003534,0.069543,True,,
+0.2,0.006283,0.069543,True,,
+0.25,0.009817,0.069543,True,0.022096,True
+0.3,0.014136,0.069543,True,,
+0.4,0.025131,0.069543,True,,
+0.5,0.039268,0.069543,True,,
+0.6,0.056545,0.069543,True,0.048346,True
+0.65,0.066362,0.069543,True,,
+0.8,0.100525,0.069543,False,0.083469,False
+1.0,0.157071,0.069543,False,,

@@ -1,0 +1,139 @@
+{
+  "suite": "s6",
+  "timestamp_utc": "2026-12-15T18:39:48.087977+00:00",
+  "elapsed_s": 62.586,
+  "authoritative_billed_shots": 616,
+  "ablations": [
+    {
+      "ablation_id": "A1_minus_BellFrame",
+      "removed_component": "BellFrame_Measurement_Diagonalization",
+      "task": "4Q_Heisenberg_XX_YY_ZZ_Expectation",
+      "full_metric_name": "shots_and_abs_error",
+      "full_value": 0.296329,
+      "ablated_value": 0.140079,
+      "full_shots": 32,
+      "ablated_shots": 96,
+      "shot_overhead_factor": 3.0,
+      "full_mode": "HYBRID_CIRCUIT_CUTTING_1circ",
+      "ablated_mode": "HYBRID_CIRCUIT_CUTTING_3circ",
+      "job_ids": "oj_job_80ffd05606ef4b6e;oj_job_aa2fe3c1b4ba4ca1;oj_job_8f7a616438e74d3f;oj_job_1483db84e3b24123"
+    },
+    {
+      "ablation_id": "A2_minus_dag_zz_fuse",
+      "removed_component": "dag_zz_fuse_Compiler",
+      "task": "4Q_QAOA_kraw9_vs_kfused3_TVD",
+      "full_metric_name": "live_tvd_to_exact",
+      "full_value": 0.020833,
+      "ablated_value": 0.208333,
+      "full_shots": 48,
+      "ablated_shots": 48,
+      "shot_overhead_factor": 10.0,
+      "full_mode": "HYBRID_CIRCUIT_CUTTING",
+      "ablated_mode": "NATIVE_BLOCH_FALLBACK",
+      "job_ids": "oj_job_3aaceeeb6dcf495a;oj_job_90f8c24fb3364c97"
+    },
+    {
+      "ablation_id": "A3_minus_336Q_SpatialMultiplex",
+      "removed_component": "336Q_Spatial_Multiplexer",
+      "task": "84x4Q_GHZ_Batch_Execution",
+      "full_metric_name": "ghz_fidelity_and_batch_shots",
+      "full_value": 0.995536,
+      "ablated_value": 0.984375,
+      "full_shots": 32,
+      "ablated_shots": 2688,
+      "shot_overhead_factor": 84.0,
+      "full_mode": "NATIVE_CLIFFORD_MBQC",
+      "ablated_mode": "UNBATCHED_84_JOBS (NATIVE_CLIFFORD_MBQC)",
+      "job_ids": "oj_job_7cb77da52e3c45df;oj_job_e44e60cf3af946dc;oj_job_b9476fb0af54453d"
+    },
+    {
+      "ablation_id": "A4_minus_CutBinPacker",
+      "removed_component": "CutBinPacker_NonClifford_FFD",
+      "task": "2x2Q_NonClifford_sum_k4_Batch",
+      "full_metric_name": "mean_zz_abs_error",
+      "full_value": 0.129367,
+      "ablated_value": 0.035617,
+      "full_shots": 32,
+      "ablated_shots": 64,
+      "shot_overhead_factor": 2.0,
+      "full_mode": "HYBRID_CIRCUIT_CUTTING",
+      "ablated_mode": "UNPACKED_2_JOBS (HYBRID_CIRCUIT_CUTTING)",
+      "job_ids": "oj_job_15114c1883c54b59;oj_job_ff567e3026a9461f;oj_job_6a801e50e9204eb1"
+    },
+    {
+      "ablation_id": "A5_minus_OpticalQUBO",
+      "removed_component": "OpticalQUBOSelector",
+      "task": "WDBC_8of30_Feature_Selection_Accuracy",
+      "full_metric_name": "heldout_accuracy",
+      "full_value": 0.964912,
+      "ablated_value": 0.944298,
+      "full_shots": 20,
+      "ablated_shots": 0,
+      "shot_overhead_factor": 1.59,
+      "full_mode": "OJANVU_OPTICAL_QUBO (E=-223.76)",
+      "ablated_mode": "RANDOM_SUBSET_MEAN20 (E=-217.43)",
+      "job_ids": "oj_job_5054dd43d9af4880"
+    },
+    {
+      "ablation_id": "A6_minus_SubBudgetRefinement",
+      "removed_component": "SubBudget_Optical_Iterative_Refinement",
+      "task": "10x10_SPD_kappa120_Matched90Shots",
+      "full_metric_name": "relative_residual_l2",
+      "full_value": 0.009950868020353831,
+      "ablated_value": 0.02942073003183459,
+      "full_shots": 90,
+      "ablated_shots": 90,
+      "shot_overhead_factor": 2.96,
+      "full_mode": "OPTICAL_REFINED_[3,3,3]",
+      "ablated_mode": "OPTICAL_SINGLE_RAW_iters9",
+      "job_ids": "oj_job_3a79879118724253;oj_job_c9d67a72e4f24b42;oj_job_77916a429a2e4c5d;oj_job_45070c5cbe574a52"
+    }
+  ],
+  "pareto_frontier": [
+    {
+      "stack": "1_Naive_PennyLane_Qiskit_VQC",
+      "C_encode_note": "AngleEncoding_4Q_unfused_no_ZZ_fusion",
+      "C_quantum_shots": 7008,
+      "C_qubo_shots": 0,
+      "C_linear_shots": 0,
+      "C_classical_wall_s_est": 2.4,
+      "C_IO_cloud_jobs": 351,
+      "C_total_billed_shots": 7008,
+      "fallback_rate_pct": 100.0,
+      "linear_rel_residual": "N/A_classical_only",
+      "notes": "2*P parameter-shift + unbatched 1-circuit/job + QWC 3x + k_raw>5 fallback on Planck 2"
+    },
+    {
+      "stack": "2_Raw_Ojanvu_API_No_QMemNet",
+      "C_encode_note": "Direct_OpenQASM2_unfused_single_raw_solvers",
+      "C_quantum_shots": 3216,
+      "C_qubo_shots": 20,
+      "C_linear_shots": 270,
+      "C_classical_wall_s_est": 0.6,
+      "C_IO_cloud_jobs": 114,
+      "C_total_billed_shots": 3506,
+      "fallback_rate_pct": 100.0,
+      "linear_rel_residual": "2.942e-02",
+      "notes": "Unfused k>5 triggers NATIVE_BLOCH_FALLBACK; single raw linear stalls at %.4f quantization floor"
+    },
+    {
+      "stack": "3_QMemNet_v2_Full_Stack",
+      "C_encode_note": "dag_zz_fuse + BellFrame + 336Q_Mux + CutBinPacker + SimToQPU + OpticalRefinement",
+      "C_quantum_shots": 496,
+      "C_qubo_shots": 20,
+      "C_linear_shots": 90,
+      "C_classical_wall_s_est": 0.45,
+      "C_IO_cloud_jobs": 31,
+      "C_total_billed_shots": 606,
+      "fallback_rate_pct": 0.0,
+      "linear_rel_residual": "9.951e-03",
+      "notes": "0% fallback, 84x Clifford mux, 3x Bell-Frame, sub-budget iterative linear beats 3x-shot raw call"
+    }
+  ],
+  "shot_reduction_vs_naive_vqc": 11.56,
+  "shot_reduction_vs_raw_ojanvu": 5.79,
+  "artifacts": {
+    "suite_s6_ablations.csv": "8f8b1ffc96f235e6c7fc4008025b4a1862e648f2f324ca0d166d490d1d9b0b12",
+    "suite_s6_pareto_cost.csv": "4a18190ac391b2a40116db082247692e9c782996632d5a570de9aab93da6f45e"
+  }
+}

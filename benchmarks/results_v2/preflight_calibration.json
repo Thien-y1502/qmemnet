@@ -1,0 +1,179 @@
+{
+  "timestamp_utc": "2026-12-15T17:45:38.491548+00:00",
+  "health": {
+    "status": "ok",
+    "service": "api.ojanvu.com",
+    "timestamp": 1797356736.5784206
+  },
+  "devices": [
+    {
+      "id": "qpu_254f9eac3455",
+      "name": "alpha",
+      "device_model": "Planck 2",
+      "lab_name": "HYD-01",
+      "status": "ONLINE",
+      "max_qubits": 336,
+      "max_qubo_vars": 512
+    }
+  ],
+  "auth_me_before": {
+    "effective_quota": 100000,
+    "used_shots": 41158,
+    "remaining_shots": 58842
+  },
+  "auth_me_after_preflight": {
+    "effective_quota": 100000,
+    "used_shots": 41220,
+    "remaining_shots": 58780
+  },
+  "preflight_total_billed_shots": 62,
+  "canary_2q": {
+    "job_id": "oj_job_0b772e6192f44e0a",
+    "num_qubits": 2,
+    "requested_shots": 16,
+    "reported_billed_shots": 16,
+    "execution_mode": "NATIVE_OPTICAL_1Q",
+    "auth_me_delta_shots": 16,
+    "endian_analysis": {
+      "detected_bit_order": "little",
+      "flipped_wires": [
+        0
+      ],
+      "count_matching_little": 16,
+      "count_matching_big": 0,
+      "total_counts": 16,
+      "top_keys_summary": [
+        {
+          "bitstring_len": 2,
+          "count": 16,
+          "ones_from_left_idx": [
+            1
+          ],
+          "ones_from_right_idx": [
+            0
+          ]
+        }
+      ]
+    }
+  },
+  "canary_2q_raw_counts": {
+    "01": 16
+  },
+  "canary_336q": {
+    "job_id": "oj_job_0cd78760135646d7",
+    "num_qubits": 336,
+    "requested_shots": 16,
+    "reported_billed_shots": 16,
+    "execution_mode": "NATIVE_OPTICAL_1Q",
+    "auth_me_delta_shots": 16,
+    "endian_analysis": {
+      "detected_bit_order": "little",
+      "flipped_wires": [
+        0,
+        1,
+        5
+      ],
+      "count_matching_little": 11,
+      "count_matching_big": 0,
+      "total_counts": 16,
+      "top_keys_summary": [
+        {
+          "bitstring_len": 336,
+          "count": 11,
+          "ones_from_left_idx": [
+            330,
+            334,
+            335
+          ],
+          "ones_from_right_idx": [
+            5,
+            1,
+            0
+          ]
+        },
+        {
+          "bitstring_len": 336,
+          "count": 1,
+          "ones_from_left_idx": [
+            26,
+            187,
+            202,
+            330,
+            334,
+            335
+          ],
+          "ones_from_right_idx": [
+            309,
+            148,
+            133,
+            5,
+            1,
+            0
+          ]
+        },
+        {
+          "bitstring_len": 336,
+          "count": 1,
+          "ones_from_left_idx": [
+            53,
+            330,
+            334,
+            335
+          ],
+          "ones_from_right_idx": [
+            282,
+            5,
+            1,
+            0
+          ]
+        },
+        {
+          "bitstring_len": 336,
+          "count": 1,
+          "ones_from_left_idx": [
+            63,
+            252,
+            330,
+            334,
+            335
+          ],
+          "ones_from_right_idx": [
+            272,
+            83,
+            5,
+            1,
+            0
+          ]
+        },
+        {
+          "bitstring_len": 336,
+          "count": 1,
+          "ones_from_left_idx": [
+            84,
+            319,
+            330,
+            334,
+            335
+          ],
+          "ones_from_right_idx": [
+            251,
+            16,
+            5,
+            1,
+            0
+          ]
+        }
+      ]
+    }
+  },
+  "linear_probe": {
+    "accepted_iterations": 3,
+    "job_id": "oj_job_c21acb88165b4df2",
+    "reported_billed_shots": 30,
+    "auth_me_delta_shots": 30,
+    "shots_per_iteration": 10.0,
+    "relative_residual": 0.019358775708483,
+    "solution_rel_error": 0.1562678226774818,
+    "execution_time_s": 0.044
+  }
+}

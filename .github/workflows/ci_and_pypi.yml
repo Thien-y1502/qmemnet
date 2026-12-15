@@ -29,12 +29,13 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
-      - name: Install QMemNet with Qiskit & Ojanvu extras
+      - name: Install QMemNet with CPU PyTorch, Qiskit, scikit-learn & Dev Extras
         run: |
           python -m pip install --upgrade pip setuptools wheel
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu "torch>=2.1"
           python -m pip install -e ".[dev]"
 
-      - name: Run unit, Qiskit BackendV2, and RecordedReplayBackend tests (0 API keys required)
+      - name: Run full 88-test suite (PyTorch QDL, 336Q Clifford, Qiskit Runtime & Replay — 0 API keys required)
         run: pytest -v
 
       - name: Run fail-closed secret & clean-room hygiene audit

@@ -1,0 +1,5 @@
+hamiltonian,num_qubits,estimator,measurement_circuits,shots_per_circuit,total_billed_shots,exact_energy,hardware_energy,abs_energy_error,reported_se,job_ids
+Heisenberg_4Q_9terms,4,BellFrameEstimatorV2,1,64,64,0.433,0.59375,0.16075,0.128365,oj_job_af311c1ba8514b46
+Heisenberg_4Q_9terms,4,QWC_Standard,3,64,192,0.433,0.335938,0.097062,0.157408,oj_job_b397e3319cd54d2b;oj_job_072e429ceba6445a;oj_job_d8ad56ba5d4040dc
+Molecular_H2_BK_2Q_6terms,2,BellFrameEstimatorV2,2,32,64,-1.827648,-1.873008,0.045359,0.061544,oj_job_19f17f17d0ce4a8d;oj_job_121e41fd354845bb
+Molecular_H2_BK_2Q_6terms,2,QWC_Standard,3,32,96,-1.827648,-1.814351,0.013297,0.045867,oj_job_cbe0dfead21c4af3;oj_job_55433a66afa646cd;oj_job_b003abee6d8f4fbc

@@ -264,10 +264,35 @@ class QuantumCircuitIR:
                 lowered.extend([("sdg", v), ("cx", u, v), ("s", v)])
             elif g in ("p", "u1"):
                 q, th = int(op[1]), float(op[2])  # type: ignore[arg-type]
-                lowered.append(("rz", q, th))
+                if abs((th + 2.0 * math.pi) % (4.0 * math.pi) - 2.0 * math.pi) > 1e-12:
+                    lowered.append(("rz", q, th))
+            elif g in ("rx", "ry", "rz"):
+                q, th = int(op[1]), float(op[2])  # type: ignore[arg-type]
+                if abs((th + 2.0 * math.pi) % (4.0 * math.pi) - 2.0 * math.pi) > 1e-12:
+                    lowered.append((g, q, th))
             else:
                 lowered.append(op)
-        return QuantumCircuitIR(self.num_qubits, lowered, name=self.name)
+        # Merge consecutive same-wire rz rotations and cancel adjacent self-inverse CX/CZ pairs
+        # exposed by zero-angle stripping (preserves canonical ZZ sandwiches identically).
+        cleaned: list[tuple[object, ...]] = []
+        n_l = len(lowered)
+        idx = 0
+        while idx < n_l:
+            cur = lowered[idx]
+            if cleaned and str(cur[0]) == "rz" and str(cleaned[-1][0]) == "rz" and cleaned[-1][1] == cur[1]:
+                merged = float(cleaned[-1][2]) + float(cur[2])  # type: ignore[arg-type]
+                cleaned.pop()
+                if abs((merged + 2.0 * math.pi) % (4.0 * math.pi) - 2.0 * math.pi) > 1e-12:
+                    cleaned.append(("rz", int(cur[1]), merged))  # type: ignore[arg-type]
+                idx += 1
+                continue
+            if cleaned and str(cur[0]) in ("cx", "cz") and cleaned[-1] == cur:
+                cleaned.pop()
+                idx += 1
+                continue
+            cleaned.append(cur)
+            idx += 1
+        return QuantumCircuitIR(self.num_qubits, cleaned, name=self.name)
 
     def _expanded_1q_2q_ops(self) -> list[tuple[object, ...]]:
         ops: list[tuple[object, ...]] = []
@@ -522,18 +547,66 @@ class CutAnalysis:
     fused_zz_blocks: int
     effective_cuts: int
     predicted_execution_mode: str
+    max_connected_component_size: int = 0
+    effective_cut_limit: int = 5
+
+
+def _component_cut_summary(
+    gates: Sequence[tuple[object, ...]],
+    cut_edges: Sequence[tuple[int, int, int]],
+) -> tuple[int, int]:
+    """Return ``(max_connected_component_size, max_cuts_in_any_4plus_component)``."""
+    adj: dict[int, set[int]] = {}
+    for op in gates:
+        g = str(op[0])
+        if g in ("cx", "cz", "cy", "swap"):
+            u, v = int(op[1]), int(op[2])  # type: ignore[arg-type]
+            adj.setdefault(u, set()).add(v)
+            adj.setdefault(v, set()).add(u)
+    visited: set[int] = set()
+    comp_of: dict[int, int] = {}
+    comp_sizes: dict[int, int] = {}
+    cid = 0
+    for node in adj:
+        if node in visited:
+            continue
+        stack = [node]
+        size = 0
+        while stack:
+            cur = stack.pop()
+            if cur in visited:
+                continue
+            visited.add(cur)
+            comp_of[cur] = cid
+            size += 1
+            for nxt in adj[cur]:
+                if nxt not in visited:
+                    stack.append(nxt)
+        comp_sizes[cid] = size
+        cid += 1
+
+    max_comp = max(comp_sizes.values(), default=0)
+    comp_cuts: dict[int, int] = {}
+    for u, _v, w_cuts in cut_edges:
+        c = comp_of.get(u)
+        if c is not None:
+            comp_cuts[c] = comp_cuts.get(c, 0) + int(w_cuts)
+    max_4plus_cuts = max((comp_cuts.get(c, 0) for c, sz in comp_sizes.items() if sz >= 4), default=0)
+    return max_comp, max_4plus_cuts
 
 
 def count_effective_zz_cuts(circuit: QuantumCircuitIR | str | Any) -> CutAnalysis:
     """Analyze a circuit's effective non-Clifford cut count on Ojanvu Planck 2.
 
-    Rules matching Planck 2's compiler:
+    Rules matching Planck 2's compiler (calibrated live on HYD-01):
     - Pure Clifford circuits execute natively via ``NATIVE_CLIFFORD_MBQC`` (0 cuts).
     - In non-Clifford circuits, each canonical ``cx(u, v); rz(theta, v); cx(u, v)`` sandwich
       fuses into **1 single ZZ cut** (0 cuts if ``theta`` is a Clifford multiple of pi/2).
     - Remaining unfused two-qubit entangling gates (``cx``, ``cz``, ``swap``=3) contribute
-      cuts when combined with non-Clifford rotations; ``1 <= k_eff <= 5`` executes in
-      ``HYBRID_CIRCUIT_CUTTING``, while ``k_eff >= 6`` triggers ``NATIVE_BLOCH_FALLBACK``.
+      cuts when combined with non-Clifford rotations.
+    - Globally ``1 <= k_eff <= 5`` executes in ``HYBRID_CIRCUIT_CUTTING``, while any single
+      connected 4-qubit (or larger) non-Clifford component enforces the empirically calibrated
+      ceiling ``k_component <= 4`` before degrading into ``NATIVE_BLOCH_FALLBACK``.
     """
     if isinstance(circuit, QuantumCircuitIR):
         ir = circuit.lower_to_planck2_basis()
@@ -547,6 +620,7 @@ def count_effective_zz_cuts(circuit: QuantumCircuitIR | str | Any) -> CutAnalysi
     two_q_total = 0
     fused_zz = 0
     unfused_2q_cuts = 0
+    cut_edges: list[tuple[int, int, int]] = []
 
     i = 0
     n_ops = len(gates)
@@ -568,6 +642,7 @@ def count_effective_zz_cuts(circuit: QuantumCircuitIR | str | Any) -> CutAnalysi
             if not _is_clifford_angle(theta):
                 non_cliff_1q += 1
                 fused_zz += 1
+                cut_edges.append((int(gates[i][1]), int(gates[i][2]), 1))  # type: ignore[arg-type]
             i += 3
             continue
 
@@ -579,16 +654,21 @@ def count_effective_zz_cuts(circuit: QuantumCircuitIR | str | Any) -> CutAnalysi
         elif g in ("cx", "cz"):
             two_q_total += 1
             unfused_2q_cuts += 1
+            cut_edges.append((int(op[1]), int(op[2]), 1))  # type: ignore[arg-type]
         elif g == "swap":
             two_q_total += 3
             unfused_2q_cuts += 3
+            cut_edges.append((int(op[1]), int(op[2]), 3))  # type: ignore[arg-type]
         i += 1
 
     pure_clifford = (non_cliff_1q == 0)
     eff_cuts = 0 if pure_clifford else (fused_zz + unfused_2q_cuts)
+    max_comp, max_4plus_cuts = _component_cut_summary(gates, cut_edges)
+    breaches_4q = (not pure_clifford) and (max_4plus_cuts > 4)
+    cut_limit = 4 if breaches_4q else 5
     if pure_clifford:
         mode = "NATIVE_CLIFFORD_MBQC"
-    elif eff_cuts <= 5:
+    elif (not breaches_4q) and eff_cuts <= 5:
         mode = "HYBRID_CIRCUIT_CUTTING"
     else:
         mode = "NATIVE_BLOCH_FALLBACK"
@@ -601,6 +681,8 @@ def count_effective_zz_cuts(circuit: QuantumCircuitIR | str | Any) -> CutAnalysi
         fused_zz_blocks=fused_zz,
         effective_cuts=eff_cuts,
         predicted_execution_mode=mode,
+        max_connected_component_size=max_comp,
+        effective_cut_limit=cut_limit,
     )
 
 
@@ -640,11 +722,13 @@ class Planck2CutCompiler:
 
     def _validate_cut_budget(self, ir: QuantumCircuitIR) -> CutAnalysis:
         analysis = count_effective_zz_cuts(ir)
-        if not self.allow_bloch_fallback and analysis.effective_cuts > self.max_cuts:
+        eff_limit = min(self.max_cuts, analysis.effective_cut_limit)
+        if not self.allow_bloch_fallback and analysis.effective_cuts > eff_limit:
             raise CutBudgetExceededError(
-                f"Circuit {ir.name!r} requires k_eff={analysis.effective_cuts} cuts (> max_cuts={self.max_cuts}), "
+                f"Circuit {ir.name!r} requires k_eff={analysis.effective_cuts} cuts (> limit={eff_limit}; "
+                f"max_connected_component={analysis.max_connected_component_size}), "
                 f"which would degrade into NATIVE_BLOCH_FALLBACK on Planck 2. Use Destructive-Bell readout, "
-                f"ZZFusedBrickworkEncoder, or set allow_bloch_fallback=True explicitly."
+                f"ZZFusedBrickworkEncoder, dag_zz_fuse, or set allow_bloch_fallback=True explicitly."
             )
         return analysis
 

@@ -1,17 +1,18 @@
 # QMemNet v3.0 — Universal Native Quantum Deep Learning, 64Q MPS, Quantum Algorithms & 336Q Ojanvu Planck 2 Platform
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
-[![Release v3.0.0](https://img.shields.io/badge/Release-v3.0.0-0072B2.svg)](https://github.com/Thien-y1502/qmemnet/releases/tag/v3.0.0)
+[![PyPI v3.0.1](https://img.shields.io/pypi/v/qmemnet.svg?color=0072B2)](https://pypi.org/project/qmemnet/)
+[![Release v3.0.1](https://img.shields.io/badge/Release-v3.0.1-0072B2.svg)](https://github.com/Thien-y1502/qmemnet/releases/tag/v3.0.1)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
-[![Tests 203/203](https://img.shields.io/badge/Tests-203%2F203_Passing-009E73.svg)](https://github.com/Thien-y1502/qmemnet/actions)
+[![Tests 206/206](https://img.shields.io/badge/Tests-206%2F206_Passing-009E73.svg)](https://github.com/Thien-y1502/qmemnet/actions)
 [![Native QDL](https://img.shields.io/badge/Native_QDL-0_nn.Linear_Pure_Quantum-D55E00.svg)](https://github.com/Thien-y1502/qmemnet/blob/main/docs/NATIVE_QDL_GUIDE.md)
 [![64Q MPS](https://img.shields.io/badge/default.mps-64Q_in_0.303s-56B4E9.svg)](https://github.com/Thien-y1502/qmemnet/blob/main/docs/NATIVE_QDL_GUIDE.md#6-64-qubit-non-clifford-mps-simulation--low-shot-local-to-qpu-workflow)
 [![Qiskit Runtime Drop-In](https://img.shields.io/badge/Qiskit-BackendV2_%7C_Runtime_V2-6929C4.svg)](https://github.com/Thien-y1502/qmemnet/blob/main/docs/OJANVU_QISKIT_GUIDE.md)
 [![Planck 2 336Q Verified](https://img.shields.io/badge/Ojanvu_Planck_2-322_Live_Jobs_%7C_0_Gap-009E73.svg)](https://github.com/Thien-y1502/qmemnet/blob/main/docs/BENCHMARKS_PLANCK2.md)
 
-**`QMemNet` (`qmemnet` v3.0.0)** is an open-source (`Apache-2.0`), **4-layer Universal Quantum Computing & Native Quantum Deep Learning Platform** engineered for **Ojanvu Quantum Labs' 336-mode `Planck 2`** optical quantum processor (`https://api.ojanvu.com`), **64-qubit non-Clifford Matrix Product State (`default.mps`)** local simulation, **336-qubit Aaronson–Gottesman Clifford Tableau (`default.clifford`)**, **OpenQASM 3.0**, and multi-vendor cloud interoperability (**Qiskit**, **PennyLane**, **Amazon Braket**, **Azure Quantum**).
+**`QMemNet` (`qmemnet` v3.0.1)** is an open-source (`Apache-2.0`), **4-layer Universal Quantum Computing & Native Quantum Deep Learning Platform** engineered for **Ojanvu Quantum Labs' 336-mode `Planck 2`** optical quantum processor (`https://api.ojanvu.com`), **64-qubit non-Clifford Matrix Product State (`default.mps`)** local simulation, **336-qubit Aaronson–Gottesman Clifford Tableau (`default.clifford`)**, **OpenQASM 3.0**, and multi-vendor cloud interoperability (**Qiskit**, **PennyLane**, **Amazon Braket**, **Azure Quantum**).
 
-Across **20 modular subpackages** plus **3 PennyLane-idiomatic top-level modules** (`ops`, `measurements`, `qnode`) exporting **230 top-level symbols** (**456 unique public symbols**, **11 registered devices**, **203/203** offline-reproducible tests), `QMemNet v3.0.0` unifies four complete layers:
+Across **20 modular subpackages** plus **3 PennyLane-idiomatic top-level modules** (`ops`, `measurements`, `qnode`) exporting **230 top-level symbols** (**456 unique public symbols**, **11 registered devices**, **206/206** offline-reproducible tests), `QMemNet v3.0.1` unifies four complete layers:
 
 1. **Layer 1 — Universal Core, 64Q Non-Clifford MPS, 336Q Clifford & Multi-Vendor Interop (`ops`, `measurements`, `qnode`, `backends`, `templates`, `transforms`, `viz`):**
    - `45+` universal gates, CPTP noise channels, `adjoint`/`ctrl` modifiers, `10` measurement processes, `19` circuit templates, `18` composable transforms (`dag_zz_fuse`, `bell_frame_diagonalize`, `spatial_multiplex`, `zero_noise_extrapolation`, `readout_mitigation`, `cut_circuit_decompose`), and pure-vector circuit plotting (`draw`, `draw_mpl`, `specs`).

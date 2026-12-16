@@ -142,7 +142,7 @@ class OjanvuHTTPTransport:
         hdrs = {
             "Accept": "application/json",
             "Content-Type": "application/json",
-            "User-Agent": "qmemnet-ojanvu-sdk/1.0.0",
+            "User-Agent": "qmemnet-ojanvu-sdk/3.0.1",
         }
         if require_auth:
             if not self._api_key:
@@ -248,6 +248,7 @@ class OjanvuBackend:
         budget_guard: ShotBudgetGuard | None = None,
         max_shots: int = 4500,
         raw_provider_bit_order: str = "little",
+        ising_energy_convention: str = "negated",
         enable_cache: bool = False,
         poll_interval_s: float = 0.35,
         timeout_s: float = 90.0,
@@ -255,6 +256,9 @@ class OjanvuBackend:
     ) -> None:
         if raw_provider_bit_order not in ("little", "big"):
             raise ValueError("raw_provider_bit_order must be 'little' or 'big'")
+        conv = str(ising_energy_convention).strip().lower()
+        if conv not in ("negated", "minimize"):
+            raise ValueError("ising_energy_convention must be 'negated' or 'minimize'")
         self.transport = (
             OjanvuHTTPTransport(base_url=base_url, api_key=api_key, timeout_s=timeout_s)
             if transport is None
@@ -263,6 +267,7 @@ class OjanvuBackend:
         self.device_id = device_id
         self.budget_guard = ShotBudgetGuard(max_shots=max_shots) if budget_guard is None else budget_guard
         self.raw_provider_bit_order = raw_provider_bit_order
+        self.ising_energy_convention = conv
         self.enable_cache = bool(enable_cache)
         self.poll_interval_s = float(poll_interval_s)
         self.timeout_s = float(timeout_s)
@@ -339,9 +344,11 @@ class OjanvuBackend:
         timeout_s: float,
     ) -> OjanvuCircuitExperimentResult:
         analysis = count_effective_zz_cuts(ir)
-        if not allow_bloch_fallback and analysis.effective_cuts > 5:
+        if not allow_bloch_fallback and analysis.effective_cuts > analysis.effective_cut_limit:
             raise CutBudgetExceededError(
-                f"Circuit {ir.name!r} requires k_eff={analysis.effective_cuts} cuts (> 5) while allow_bloch_fallback=False"
+                f"Circuit {ir.name!r} requires k_eff={analysis.effective_cuts} cuts "
+                f"(> limit={analysis.effective_cut_limit}; connected_component={analysis.max_connected_component_size}) "
+                f"while allow_bloch_fallback=False"
             )
         qasm2 = ir.to_openqasm2(include_measurements=True)
         qasm_hash = canonical_sha256({"qasm2": qasm2})
@@ -593,20 +600,32 @@ class OjanvuBackend:
         shots: int = 20,
         annealing_steps: int = 30,
         algo_type: str = "coherent",
+        hardware_convention: str | None = None,
         name: str = "qmemnet_ising",
     ) -> OjanvuIsingResult:
-        """Minimize ``H(s) = s^T J s + h^T s`` (``s_i in {-1, +1}``) on ``POST /v1/solve/ising``."""
+        """Minimize ``H(s) = s^T J s + h^T s`` (``s_i in {-1, +1}``) on ``POST /v1/solve/ising``.
+
+        When ``hardware_convention`` (defaulting to ``self.ising_energy_convention``, ``'negated'``)
+        is ``'negated'``, the wire payload sends ``(-J, -h)`` to compensate for Planck 2's
+        ``-s^T J s - h^T s`` endpoint sign convention while always returning ``energy = s^T J s + h^T s``.
+        Set ``hardware_convention='minimize'`` (or ``ising_energy_convention='minimize'``) if the
+        server endpoint natively minimizes ``+s^T J s + h^T s``.
+        """
         j_mat = np.asarray(J, dtype=np.float64)
         h_vec = np.asarray(h, dtype=np.float64).reshape(-1)
         n_spins = int(h_vec.size)
         if j_mat.shape != (n_spins, n_spins):
             raise ValueError("J must have shape (len(h), len(h))")
+        hw_conv = self.ising_energy_convention if hardware_convention is None else str(hardware_convention).strip().lower()
+        if hw_conv not in ("negated", "minimize"):
+            raise ValueError(f"hardware_convention must be 'negated' or 'minimize', got {hardware_convention!r}")
+        wire_sign = -1.0 if hw_conv == "negated" else 1.0
         eff_shots = max(10, int(shots))
         self.budget_guard.check_available(eff_shots, endpoint="/v1/solve/ising")
         payload = {
             "name": name,
-            "J": np.round(j_mat, 6).tolist(),
-            "h": np.round(h_vec, 6).tolist(),
+            "J": np.round(wire_sign * j_mat, 6).tolist(),
+            "h": np.round(wire_sign * h_vec, 6).tolist(),
             "shots": eff_shots,
             "annealing_steps": int(annealing_steps),
             "algo_type": str(algo_type),
@@ -713,10 +732,10 @@ class OjanvuBackend:
         refine: bool = True,
         max_rounds: int = 3,
         tol: float = 1e-8,
-        iterations: int = 15,
+        iterations: int = 3,
         name: str = "qmemnet_linear",
     ) -> OpticalLinearRefinementResult | OjanvuLinearRawResult:
-        """Solve ``A x = b`` on Planck 2, applying mixed-precision iterative refinement by default."""
+        """Solve ``A x = b`` on Planck 2, applying sub-budget [3,3,3] mixed-precision refinement by default."""
         if not refine:
             return self.solve_linear_raw(A, b, iterations=iterations, name=name)
         solver = OpticalIterativeRefinementSolver(
@@ -818,6 +837,7 @@ class RecordedReplayBackend:
 
     name: str = "planck2_replay"
     max_qubits: int = 336
+    ising_energy_convention: str = "minimize"
 
     def __init__(
         self,
@@ -857,9 +877,11 @@ class RecordedReplayBackend:
         exps: list[OjanvuCircuitExperimentResult] = []
         for ir in irs:
             analysis = count_effective_zz_cuts(ir)
-            if not allow_bloch_fallback and analysis.effective_cuts > 5:
+            if not allow_bloch_fallback and analysis.effective_cuts > analysis.effective_cut_limit:
                 raise CutBudgetExceededError(
-                    f"Circuit {ir.name!r} requires k_eff={analysis.effective_cuts} cuts (> 5) while allow_bloch_fallback=False"
+                    f"Circuit {ir.name!r} requires k_eff={analysis.effective_cuts} cuts "
+                    f"(> limit={analysis.effective_cut_limit}; connected_component={analysis.max_connected_component_size}) "
+                    f"while allow_bloch_fallback=False"
                 )
             qasm2 = ir.to_openqasm2(include_measurements=True)
             qhash = canonical_sha256({"qasm2": qasm2})
@@ -1064,7 +1086,7 @@ class RecordedReplayBackend:
         refine: bool = True,
         max_rounds: int = 3,
         tol: float = 1e-8,
-        iterations: int = 15,
+        iterations: int = 3,
         name: str = "replay_linear",
     ) -> OpticalLinearRefinementResult | OjanvuLinearRawResult:
         if not refine:

@@ -607,12 +607,12 @@ class BlockOpticalLinearSolver:
     def __init__(
         self,
         *,
-        block_size: int = 26,
+        block_size: int = 13,
         max_sweeps: int = 8,
         max_inner_rounds: int = 2,
-        iters_per_round: int = 5,
+        iters_per_round: int = 3,
         tol: float = 1e-6,
-        symmetric_sweep: bool = True,
+        symmetric_sweep: bool = False,
         relaxation: float = 1.0,
     ) -> None:
         bs = int(block_size)

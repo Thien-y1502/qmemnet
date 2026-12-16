@@ -11,7 +11,7 @@ import qmemnet as qmn
 
 
 def test_version_and_all_subpackages_exported() -> None:
-    assert qmn.__version__ == "3.0.0"
+    assert qmn.__version__ == "3.0.1"
     for sub in (
         "ops",
         "measurements",

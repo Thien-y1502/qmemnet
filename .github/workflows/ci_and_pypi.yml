@@ -35,7 +35,7 @@ jobs:
           python -m pip install --index-url https://download.pytorch.org/whl/cpu "torch>=2.1"
           python -m pip install -e ".[dev]"
 
-      - name: Run full 88-test suite (PyTorch QDL, 336Q Clifford, Qiskit Runtime & Replay — 0 API keys required)
+      - name: Run full 203-test suite (Native QDL, 64Q MPS, 336Q Clifford, 17 Algorithms, 6-Domain Apps, PyTorch QDL, Qiskit Runtime & Replay — 0 API keys required)
         run: pytest -v
 
       - name: Run fail-closed secret & clean-room hygiene audit

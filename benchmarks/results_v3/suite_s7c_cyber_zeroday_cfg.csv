@@ -1,0 +1,10 @@
+subtask,case_id,class_label,true_y,effective_cuts,execution_mode,billed_shots,live_score_or_obj,surrogate_or_exact,abs_diff_vs_surrogate,raw_hw_detail,polished_detail,job_id,execution_time_s
+QuantumZeroDayDetector_4Q_2Q,window_00,benign,0,4,HYBRID_CIRCUIT_CUTTING,24,0.0,0.003832,0.003832,F_trash=1.0000,pred=0,oj_job_196c08b9feac4a37,14.936
+QuantumZeroDayDetector_4Q_2Q,window_05,benign,0,4,HYBRID_CIRCUIT_CUTTING,24,0.0,0.001724,0.001724,F_trash=1.0000,pred=0,oj_job_fd7792d50ca74d3e,14.621
+QuantumZeroDayDetector_4Q_2Q,window_10,benign,0,4,HYBRID_CIRCUIT_CUTTING,24,0.0,0.002994,0.002994,F_trash=1.0000,pred=0,oj_job_a67f728214394d07,15.116
+QuantumZeroDayDetector_4Q_2Q,window_15,benign,0,4,HYBRID_CIRCUIT_CUTTING,24,0.0,0.011885,0.011885,F_trash=1.0000,pred=0,oj_job_a267a6209eb94024,15.416
+QuantumZeroDayDetector_4Q_2Q,window_20,zeroday_type0,1,4,HYBRID_CIRCUIT_CUTTING,24,0.625,0.708702,0.083702,F_trash=0.3750,pred=1,oj_job_b5b8d38f282c4b94,15.077
+QuantumZeroDayDetector_4Q_2Q,window_21,zeroday_type1,1,4,HYBRID_CIRCUIT_CUTTING,24,0.75,0.553982,0.196018,F_trash=0.2500,pred=1,oj_job_5081a29c39284b3d,15.191
+QuantumZeroDayDetector_4Q_2Q,window_22,zeroday_type2,1,4,HYBRID_CIRCUIT_CUTTING,24,0.875,0.903657,0.028657,F_trash=0.1250,pred=1,oj_job_c90f601b14764a79,13.577
+QuantumZeroDayDetector_4Q_2Q,window_26,zeroday_type0,1,4,HYBRID_CIRCUIT_CUTTING,24,0.458333,0.472907,0.014574,F_trash=0.5417,pred=1,oj_job_bd96610337bc4927,14.756
+QuantumGraphMotifSelector_12Node_CFG,cfg_12n_k4_live_qubo,"implanted=[2, 3, 4, 5]",4,0,OPTICAL_QUBO,20,10.905598,10.905598,0.0,"raw_nodes=[2, 3, 4, 5];raw_E=-10.906;raw_P=1.000;raw_R=1.000","pol_nodes=[2, 3, 4, 5];pol_E=-10.906;pol_P=1.000;pol_R=1.000",oj_job_7521af7f8bcf483f,0.45

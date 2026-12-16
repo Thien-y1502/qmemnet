@@ -11,7 +11,7 @@ import qmemnet as qmn
 
 
 def test_version_and_all_subpackages_exported() -> None:
-    assert qmn.__version__ == "2.0.0"
+    assert qmn.__version__ == "3.0.0"
     for sub in (
         "ops",
         "measurements",
@@ -21,6 +21,10 @@ def test_version_and_all_subpackages_exported() -> None:
         "gradients",
         "optim",
         "torch",
+        "native",
+        "algorithms",
+        "apps",
+        "hub",
         "kernels",
         "qinfo",
         "viz",
@@ -33,6 +37,10 @@ def test_version_and_all_subpackages_exported() -> None:
         "tasks",
     ):
         assert hasattr(qmn, sub), f"Missing top-level subpackage: {sub}"
+    assert "default.mps" in qmn.list_devices()
+    assert len(qmn.list_apps()) >= 18
+    assert len(qmn.list_algorithms()) >= 15
+    assert len(qmn.list_native_layers()) >= 14
 
 
 def test_top_level_device_registry_and_custom_device_plugin() -> None:

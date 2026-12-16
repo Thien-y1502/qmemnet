@@ -1,0 +1,11 @@
+subtask,case_id,phase_or_stage,true_label,classical_linear_params,quantum_params,prep_fidelity,effective_cuts,execution_mode,billed_shots,exact_metric_primary,live_metric_primary,ablation_metric_primary,live_abs_error_vs_exact,live_secondary_metric,exact_secondary_metric,job_id,execution_time_s
+NativeQCNN_ClusterIsing_4Q,h=0.10,SPT,0,0,38,1.0,4,HYBRID_CIRCUIT_CUTTING,24,0.57597,0.583333,0.583205,0.007363,1,1,oj_job_faa2b64f182c44b1,12.539
+NativeQCNN_ClusterIsing_4Q,h=0.25,SPT,0,0,38,1.0,4,HYBRID_CIRCUIT_CUTTING,24,0.451531,0.666667,0.533958,0.215136,1,1,oj_job_9cd42fe8c32943f1,12.468
+NativeQCNN_ClusterIsing_4Q,h=0.45,SPT,0,0,38,1.0,4,HYBRID_CIRCUIT_CUTTING,24,0.286532,0.166667,0.468792,0.119865,1,1,oj_job_d2b0b10f50c44b6b,12.153
+NativeQCNN_ClusterIsing_4Q,h=0.65,SPT,0,0,38,1.0,4,HYBRID_CIRCUIT_CUTTING,24,0.136655,0.083333,0.410409,0.053322,1,1,oj_job_2da0a5a1de1a4bb2,12.514
+NativeQCNN_ClusterIsing_4Q,h=1.35,Paramagnetic,1,0,38,1.0,4,HYBRID_CIRCUIT_CUTTING,24,-0.218023,0.083333,0.28109,0.301357,0,1,oj_job_a09597036e284a32,12.598
+NativeQCNN_ClusterIsing_4Q,h=1.55,Paramagnetic,1,0,38,1.0,4,HYBRID_CIRCUIT_CUTTING,24,-0.280554,0.0,0.260638,0.280554,0,1,oj_job_2df033de26c04448,12.634
+NativeQCNN_ClusterIsing_4Q,h=1.75,Paramagnetic,1,0,38,1.0,4,HYBRID_CIRCUIT_CUTTING,24,-0.331781,-0.166667,0.244692,0.165115,1,1,oj_job_47dd3a8a13bd47db,12.663
+NativeQCNN_ClusterIsing_4Q,h=1.95,Paramagnetic,1,0,38,1.0,4,HYBRID_CIRCUIT_CUTTING,24,-0.374155,-0.333333,0.232142,0.040822,1,1,oj_job_31a9bfdda4e74c29,12.019
+QuantumBornMachine_BAS_4Q,qcbm_untrained,untrained,-1,0,15,1.0,3,HYBRID_CIRCUIT_CUTTING,40,0.068427,0.067032,0.375,0.086204,0.375,0.358453,oj_job_41110a3cc1f9419d,13.506
+QuantumBornMachine_BAS_4Q,qcbm_trained,trained,-1,0,15,1.0,3,HYBRID_CIRCUIT_CUTTING,40,0.015895,0.019121,0.525,0.092786,0.525,0.55517,oj_job_fec690ea68aa427b,11.214

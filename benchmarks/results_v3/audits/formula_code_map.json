@@ -1,0 +1,91 @@
+{
+  "project_id": "qmemnet_v3_planck2_suite_s7",
+  "objects": [
+    {
+      "id": "F7_NativeQCNN_and_Theorem4Ablation",
+      "origin": "ADAPTED",
+      "source": "Cong, Choi, Lukin, Nature Physics 2019 (QCNN) adapted to Planck 2 1-cut zz_brickwork/zz_pool with reverse-mode adjoint",
+      "scientific_role": "Hierarchical 4Q->2Q->1Q coherent quantum phase classifier (0 nn.Linear) vs inter-layer Z-collapse ablation",
+      "algorithm_step": "Build single coherent CircuitTape -> exact H-cancel & CZ/ZZ fusion to k_eff=4 (6 CX) -> measure <Z_out> -> compare against measure_and_reencode_ablation",
+      "code_location": "src/qmemnet/native/qcnn.py:NativeQCNN",
+      "inputs": "4-qubit Cluster-Ising ground state |psi(h)>, gate angles theta",
+      "outputs": "<Z_out> in [-1, 1] and binary phase class in {0, 1}",
+      "unit_or_range": "[-1, +1] expectation; [0, 1] accuracy",
+      "approximation_or_stabilization": "24-shot live sampling on Planck 2; fail-closed k_eff<=4 guard",
+      "tests": "tests/test_native_qdl.py",
+      "experiment_refs": [
+        "results_v3/suite_s7a_native_qdl.csv"
+      ],
+      "known_deviations": []
+    },
+    {
+      "id": "F8_QuantumBornMachine_MMDLoss",
+      "origin": "ADAPTED",
+      "source": "Liu & Wang, Phys. Rev. A 2018 (QCBM + analytic MMD parameter-shift)",
+      "scientific_role": "Pure-quantum Born generator p_theta(x) = |<x|psi(theta)>|^2 trained via multi-bandwidth Gaussian Hamming MMDLoss",
+      "algorithm_step": "Parameter-shift MMD gradient via NativeQuantumTrainer -> live 40-shot Born sampling on Planck 2",
+      "code_location": "src/qmemnet/native/generative.py:QuantumBornMachine; src/qmemnet/native/losses.py:MMDLoss",
+      "inputs": "Target discrete distribution q_BAS on {0,1}^4",
+      "outputs": "Bitstring samples, live MMDLoss >= 0, and 1 - TVD in [0, 1]",
+      "unit_or_range": "MMD >= 0; 1-TVD in [0, 1]",
+      "approximation_or_stabilization": "1-layer zz_brickwork keeps k_eff=3<=4 for 100% HYBRID_CIRCUIT_CUTTING",
+      "tests": "tests/test_native_qdl.py",
+      "experiment_refs": [
+        "results_v3/suite_s7a_native_qdl.csv"
+      ],
+      "known_deviations": []
+    },
+    {
+      "id": "F9_MixedCanonicalMPS_FerrisVidal",
+      "origin": "ADAPTED",
+      "source": "Schollwock 2011 (mixed-canonical MPS) & Ferris-Vidal 2012 (exact conditional MPS sampling)",
+      "scientific_role": "O(n * chi^3) non-Clifford tensor-network simulation and O(shots * n * chi^2) sampling up to 64+ qubits",
+      "algorithm_step": "Move orthogonality center -> adjacent SVD truncation -> SWAP routing for long-range 2Q gates -> right-canonical Ferris-Vidal sampling",
+      "code_location": "src/qmemnet/backends/mps.py:MPSState,MPSDevice",
+      "inputs": "Arbitrary non-Clifford CircuitTape up to 64+ wires, chi_max in {16, 32, 64}",
+      "outputs": "Exact/truncated Pauli expectations, cumulative truncation error, and conditional bitstring samples",
+      "unit_or_range": "truncation_error >= 0; wall_time_s > 0; memory_mb > 0",
+      "approximation_or_stabilization": "SVD singular value cutoff 1e-10 and bond cap chi_max with cumulative error tracking",
+      "tests": "tests/test_mps_backend.py",
+      "experiment_refs": [
+        "results_v3/suite_s7b_mps64_and_native_bench.csv"
+      ],
+      "known_deviations": []
+    },
+    {
+      "id": "F10_PureQuantumAutoencoder_ZeroDay",
+      "origin": "ADAPTED",
+      "source": "Romero, Olson, Aspuru-Guzik QST 2017 (Quantum Autoencoder) + QMemNet benign-only anomaly scoring",
+      "scientific_role": "Unsupervised benign-only zero-day anomaly detector scoring trash infidelity 1 - F_trash(rho) with 0 nn.Linear weights",
+      "algorithm_step": "Benign-only angle_phase encoding -> 4Q->2Q encoder constrained to k_eff=4 (4 cross latent-trash ZZ cuts) -> live trash-qubit probs on Planck 2",
+      "code_location": "src/qmemnet/apps/cyber.py:QuantumZeroDayDetector; src/qmemnet/native/generative.py:PureQuantumStateAutoencoder",
+      "inputs": "16-feature telemetry windows (40 benign train, 40 mixed test, 8 live test)",
+      "outputs": "Anomaly score 1 - F_trash in [0, 1], ROC-AUC, PR-AUC",
+      "unit_or_range": "[0, 1]",
+      "approximation_or_stabilization": "Latent-latent ZZ(0,1) and trash-trash ZZ(2,3) constrained to 0 during training so total k_eff=4<=4",
+      "tests": "tests/test_apps_cyber_chem_bio.py",
+      "experiment_refs": [
+        "results_v3/suite_s7c_cyber_zeroday_cfg.csv"
+      ],
+      "known_deviations": []
+    },
+    {
+      "id": "F11_QUBO_Factor_Decode_SVP_Opt_Finance_and_H2VQE",
+      "origin": "ADAPTED",
+      "source": "Rosenberg binary-multiplication QUBO, binary slack syndrome QUBO, symmetry-broken SVP sector QUBO, STO-3G Bravyi-Kitaev H2 tapering, Markowitz/MaxCut QUBO/Ising",
+      "scientific_role": "End-to-end multi-domain Planck 2 execution with raw hardware vs deterministic polish reporting",
+      "algorithm_step": "Build exact symmetric QUBO/Ising or 2Q tapered BK H2 -> dispatch live to /v1/solve/qubo, /v1/solve/ising, or BellFrameEstimatorV2 -> log raw and polished metrics",
+      "code_location": "src/qmemnet/algorithms/factorization_and_decoding.py; src/qmemnet/apps/chemistry.py; src/qmemnet/apps/optimization.py; src/qmemnet/apps/finance.py",
+      "inputs": "Semiprimes 15..143, Hamming(7,4) syndromes, 3D lattice basis, H2 geometries, 64-node graph, 20-asset covariance",
+      "outputs": "Verified factors/errors/lattice vector/energies/cuts/portfolios with raw vs polished transparency",
+      "unit_or_range": "Hartree (H2), dimensionless energy/cut/Sharpe/norm",
+      "approximation_or_stabilization": "Raw 20-shot hardware solutions reported explicitly alongside 1-flip and cluster/SA polish",
+      "tests": "tests/test_algorithms_v3.py; tests/test_apps_opt_finance_physics.py",
+      "experiment_refs": [
+        "results_v3/suite_s7d_factor_decode_svp.csv",
+        "results_v3/suite_s7e_chem_opt_finance.csv"
+      ],
+      "known_deviations": []
+    }
+  ]
+}

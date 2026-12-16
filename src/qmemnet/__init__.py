@@ -1,4 +1,4 @@
-"""QMemNet v2.0: PennyLane-Class Quantum Deep Learning, Quantum Memory & Ojanvu Planck 2 Framework."""
+"""QMemNet v3.0: Universal Native Quantum Deep Learning, 64Q MPS, 336Q Optical Compiler & Multi-Domain Quantum Platform."""
 
 from __future__ import annotations
 
@@ -6,13 +6,16 @@ import importlib
 from typing import Any
 
 from . import (
+    algorithms,
     backends,
     circuits,
     controls,
     core,
     gradients,
+    hub,
     kernels,
     measurements,
+    native,
     ojanvu,
     ops,
     qinfo,
@@ -24,18 +27,39 @@ from . import (
     viz,
 )
 from .backends import (
+    AzureQuantumDeviceAdapter,
+    BraketDeviceAdapter,
     CliffordTableau,
     CliffordTableauDevice,
     DeviceRegistry,
+    MPSDevice,
+    MPSState,
     MixedStateDevice,
     OjanvuDevice,
     OjanvuReplayDevice,
+    PennyLaneDeviceAdapter,
     QiskitBackendDevice,
     QuantumDevice,
     StatevectorDevice,
     device,
     list_devices,
+    openqasm3_to_tape,
     register_device,
+    tape_to_openqasm3,
+)
+from .hub import (
+    BenchmarkHarness,
+    DomainApplication,
+    LowShotWorkflowAudit,
+    get_algorithm,
+    get_app,
+    get_native_layer,
+    list_algorithms,
+    list_apps,
+    list_native_layers,
+    register_algorithm,
+    register_app,
+    register_native_layer,
 )
 from .circuits import (
     CutAnalysis,
@@ -242,10 +266,60 @@ try:
 except ImportError:  # pragma: no cover
     pass
 
+try:
+    from . import apps  # noqa: F401
+except ImportError:  # pragma: no cover
+    pass
+
+# Auto-register core algorithms and native layers in qmemnet.hub
+for _alg_name in (
+    "VQE",
+    "ExcitedStateVQD",
+    "QAOA",
+    "RecursiveQAOA",
+    "QITE",
+    "VQLS",
+    "VariationalQuantumSVD",
+    "QuantumSignalProcessing",
+    "QSVT",
+    "QuantumPhaseEstimation",
+    "IterativeQAE",
+    "GroverSearch",
+    "QuantumWalk",
+    "QUBOFactorizer",
+    "QuantumOrderFinder",
+    "QuantumSyndromeDecoder",
+    "QuantumLatticeSVPSolver",
+):
+    if hasattr(algorithms, _alg_name):
+        register_algorithm(_alg_name, getattr(algorithms, _alg_name))
+
+for _nat_name in (
+    "QuantumCircuitSequential",
+    "QuantumChannelSequential",
+    "QuantumConvLayer",
+    "QuantumPoolLayer",
+    "NativeQCNN",
+    "DissipativeQNNLayer",
+    "DissipativeQNN",
+    "PureQuantumMemoryStack",
+    "PureQuantumSwapAttention",
+    "QuantumBornMachine",
+    "PureQuantumStateAutoencoder",
+    "QuantumBoltzmannMachine",
+    "QuantumDiffusionModel",
+    "QuantumEquivariantLayer",
+    "QuantumReservoirComputer",
+    "TensorNetworkNativeLayer",
+):
+    if hasattr(native, _nat_name):
+        register_native_layer(_nat_name, getattr(native, _nat_name))
+
 _OPTIONAL_SUBPACKAGES = {
     "torch": ("qmemnet.torch", 'pip install "qmemnet[torch]"'),
     "optim": ("qmemnet.optim", 'pip install "qmemnet[torch]"'),
     "ai": ("qmemnet.ai", 'pip install "qmemnet[sklearn]"'),
+    "apps": ("qmemnet.apps", 'pip install "qmemnet[all]"'),
 }
 
 
@@ -263,19 +337,23 @@ def __getattr__(name: str) -> Any:
     raise AttributeError(f"module 'qmemnet' has no attribute {name!r}")
 
 
-__version__ = "2.0.0"
+__version__ = "3.0.0"
 
 __all__ = [
     "__version__",
     # Subpackages
     "ai",
+    "algorithms",
+    "apps",
     "backends",
     "circuits",
     "controls",
     "core",
     "gradients",
+    "hub",
     "kernels",
     "measurements",
+    "native",
     "ojanvu",
     "ops",
     "optim",
@@ -287,6 +365,26 @@ __all__ = [
     "torch",
     "transforms",
     "viz",
+    # v3.0 MPS, OpenQASM 3.0, Multi-Vendor Interop & Plugin Hub
+    "MPSState",
+    "MPSDevice",
+    "tape_to_openqasm3",
+    "openqasm3_to_tape",
+    "PennyLaneDeviceAdapter",
+    "BraketDeviceAdapter",
+    "AzureQuantumDeviceAdapter",
+    "DomainApplication",
+    "BenchmarkHarness",
+    "LowShotWorkflowAudit",
+    "register_app",
+    "get_app",
+    "list_apps",
+    "register_algorithm",
+    "get_algorithm",
+    "list_algorithms",
+    "register_native_layer",
+    "get_native_layer",
+    "list_native_layers",
     # PennyLane-style Core API
     "CircuitTape",
     "QNode",

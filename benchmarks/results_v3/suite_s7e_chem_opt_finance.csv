@@ -1,0 +1,8 @@
+subtask,case_id,endpoint,problem_size,billed_shots,raw_live_metric,polished_or_se_metric,exact_or_fci_metric,classical_baseline_metric,gap_or_ratio,extra_detail,job_ids
+MolecularVQESolver_H2_2Q_BK_BellFrame,R=0.500A,/v1/jobs (BellFrameEstimatorV2),2,48,-1.071141,0.034719,-1.05516,-1.042996,0.015982,BF_circs=2_vs_QWC=3(1.5x);modes=HYBRID_CIRCUIT_CUTTING;HYBRID_CIRCUIT_CUTTING;within_2SE=True,oj_job_1bfeed950b3a41b0;oj_job_d2b5f10b5aa44393
+MolecularVQESolver_H2_2Q_BK_BellFrame,R=0.735A,/v1/jobs (BellFrameEstimatorV2),2,48,-0.965931,0.086131,-1.137306,-1.116999,0.171375,BF_circs=2_vs_QWC=3(1.5x);modes=HYBRID_CIRCUIT_CUTTING;HYBRID_CIRCUIT_CUTTING;within_2SE=True,oj_job_5c3f77bacb844f27;oj_job_a572a2a870264473
+MolecularVQESolver_H2_2Q_BK_BellFrame,R=1.500A,/v1/jobs (BellFrameEstimatorV2),2,48,-0.845105,0.058665,-0.998149,-0.910874,0.153044,BF_circs=2_vs_QWC=3(1.5x);modes=HYBRID_CIRCUIT_CUTTING;HYBRID_CIRCUIT_CUTTING;within_2SE=False,oj_job_9fc13bfad0db4054;oj_job_b311e0dd97e44229
+MaxCutSolver_64Node,maxcut64_qubo,/v1/solve/qubo,64,20,623.548,623.548,573.219,599.777,1.0396,1flip_cut=623.548;raw_vs_greedy=1.0396,oj_job_df32c8eb93984b56
+MaxCutSolver_64Node,maxcut64_ising,/v1/solve/ising,64,20,0.0,623.548,573.219,599.777,1.0396,1flip_cut=605.546;raw_vs_greedy=0.0,oj_job_1da0e3c11dc84c59
+PortfolioQUBOSolver_20Asset_B5,portfolio20_qubo,/v1/solve/qubo,20,20,-0.613862,-0.723089,-0.723089,-0.709825,0.0,raw_k=5;pol_Sharpe=1.6505;exact_Sharpe=1.6505;exact_match=True,oj_job_4854dfb4e75c4181
+PortfolioQUBOSolver_20Asset_B5,portfolio20_ising,/v1/solve/ising,20,20,-1.638963,-0.723089,-0.723089,-0.709825,0.0,raw_k=20;pol_Sharpe=1.6505;exact_Sharpe=1.6505;exact_match=True,oj_job_c9b92aec53954615

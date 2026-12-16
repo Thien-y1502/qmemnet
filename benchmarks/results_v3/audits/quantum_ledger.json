@@ -1,0 +1,74 @@
+{
+  "quantum_track": "quantum-native-learning",
+  "evidence_level": "E2_HARDWARE_POC",
+  "advantage_claim": false,
+  "advantage_type": null,
+  "quality_target": "NativeQCNN phase accuracy & MAE, QCBM MMD/1-TVD, MPS 64Q truncation error, ZeroDay ROC-AUC, QUBO/Ising optimality, and H2 BellFrame energy accuracy",
+  "task": "QMemNet v3.0.0 Suite S7: Native QDL (0 nn.Linear), 64Q MPS scaling, Cybersecurity, Factoring/Decoding/SVP, Chemistry/Optimization/Finance",
+  "data_type": "4Q Cluster-Ising ground states, 4Q Bars-and-Stripes, 64Q non-Clifford circuits, synthetic telemetry & CFG, semiprimes, Hamming(7,4), 3D lattice, STO-3G H2, MaxCut-64, Markowitz-20",
+  "access_model": {
+    "input_access": "exact_3cut_quantum_state_prep_and_zero_cut_angle_phase_encoding_and_optical_qubo_ising",
+    "state_copies": "1 copy per shot for NativeQCNN/QCBM/QAE/VQE; 20 optical shots per QUBO/Ising solve",
+    "oracle_access": "No QRAM or black-box oracle assumed; explicit gate-level circuits and symmetric QUBO/Ising matrices",
+    "quantum_memory": "Coherent inter-layer state passing across NativeQCNN pooling (4Q->2Q->1Q) and 1Q recurrent memory in PureQuantumMemoryStack",
+    "coherent_access": "Single coherent CircuitTape execution (k_eff <= 4 HYBRID_CIRCUIT_CUTTING on connected 4Q) and Bell-frame joint diagonalization",
+    "access_assumptions": "After 2 diagnostic 24-shot probes identified Planck 2's connected-4Q cutting ceiling at k_eff<=4, 24/24 (100%) production non-Clifford circuits executed in HYBRID_CIRCUIT_CUTTING"
+  },
+  "encoding_state_preparation": {
+    "encoding": "Exact 3-cut periodic Cluster-Ising prep (S7a), angle_phase spectral encoding (S7c), Givens/ZZ 2Q VQE ansatz (S7e)",
+    "state_preparation_method": "Explicit OpenQASM 2.0 circuits compiled via dag_zz_fuse",
+    "preprocessing": "Benign-only standardization for ZeroDayDetector; zero test leakage across all sub-suites",
+    "loading_cost_included": true,
+    "unrealistic_oracle_or_qram_assumptions": false
+  },
+  "resources": {
+    "physical_qubits": "2 to 4 (live non-Clifford HYBRID_CIRCUIT_CUTTING); up to 64 (default.mps); up to 64 optical QUBO/Ising vars (combined S1-S7 up to 336Q)",
+    "logical_qubits": "2 to 64",
+    "circuit_depth": "4 to 24 native OpenQASM 2.0 layers (live); up to 1146 gates at 64Q MPS (6L ZZBrickwork; 758 for NativeQCNN)",
+    "two_qubit_gates": "2 to 8 CX/CZ gates live on production circuits (k_eff <= 4); up to 378 IsingZZ gates at 64Q MPS",
+    "parameters": "0 classical nn.Linear params across all S7a/S7b/S7c native models; 5-38 quantum gate angles",
+    "shots_per_observable": "24 shots/circuit (S7a QCNN, S7c QAE, S7e H2 BellFrame); 40 shots/job (S7a QCBM); 20 shots/call (S7c/S7d/S7e QUBO/Ising)",
+    "total_shots": 10284,
+    "measurement_bases": "Pauli Z, full computational basis (Born), trash-register computational basis, Bell-frame diagonalization",
+    "noise_model": "Live Ojanvu Planck 2 hardware noise + finite-shot binomial variance",
+    "mitigation": "Fail-closed k_eff<=4 cut compilation via dag_zz_fuse + zero-angle stripping (100% HYBRID_CIRCUIT_CUTTING across 24/24 production non-Clifford jobs), BellFrameEstimatorV2 1.5x circuit compression, transparent raw+polished QUBO reporting",
+    "qec": "Native Planck 2 MBQC/cutting execution telemetry captured per receipt",
+    "backend": "Ojanvu Planck 2 (HYD-01, alpha, 336Q firmware, 512-var QUBO/Ising)",
+    "backend_date": "2026-12-16",
+    "transpilation": "qmemnet.transforms.dag_zz_fuse",
+    "gradient_method": "Exact reverse-mode adjoint (NativeQCNN, QAE, DQNN, MemoryStack), Liu-Wang analytic MMD shift (QCBM), Duhamel spectral (QBM)",
+    "gradient_variance_diagnostics": "Verified exact analytical gradients (<1e-7 vs finite-diff) and zero classical linear weights",
+    "quantum_calls": 322
+  },
+  "cost_components": {
+    "encode": "Exact 3-cut state prep included directly inside every submitted S7a OpenQASM circuit; 0-cut angle_phase prep in S7c",
+    "state_prep": "Included directly inside live OpenQASM 2.0 circuits",
+    "quantum": "656 live /v1/jobs shots in S7",
+    "shots": "936 live S7 shots (<= 950 cap); 10284 combined S1-S7 shots",
+    "mitigation_or_qec": "0 extra mitigation circuits for dag_zz_fuse",
+    "classical": "Local exact pretraining, 1-flip/SA/cluster QUBO polish (reported separately from raw hardware), and classical/dequantized baselines",
+    "io": "40 live S7 cloud jobs (322 combined S1-S7)",
+    "units": "authoritative_provider_billed_shots, cloud_jobs, wall_seconds, memory_mb"
+  },
+  "classical_frontier": {
+    "comparators": [
+      "MeasureAndReencodeAblation",
+      "LocalMagnetization_LogisticRegression",
+      "DequantizedClassicalSurrogate",
+      "IsolationForest",
+      "OneClassSVM",
+      "Exact_ML_SyndromeDecoder",
+      "LLL_LatticeReduction",
+      "Exact_FCI_and_HartreeFock",
+      "Greedy_and_SpectralGW_MaxCut",
+      "Exact_Markowitz_Enumeration"
+    ],
+    "best_known_comparator": "Measure-and-reencode/Local-XZ (S7a); IsolationForest/OneClassSVM/Surrogate (S7c); Exact FCI/LLL/ML/Markowitz/Greedy (S7d/S7e)",
+    "same_task_comparator": true,
+    "same_information_access": true,
+    "dequantization_checked": true,
+    "tensor_network_checked": true,
+    "end_to_end_cost_included": true
+  },
+  "claim_boundaries": "No asymptotic quantum advantage is claimed on classical telemetry, QUBO factoring, or low-magic circuits; coherent separation is strictly bounded to quantum-state inputs (Cluster-Ising NativeQCNN vs measure-and-reencode ablation, PureQuantumMemoryStack vs EB controls) and hardware-compiler/solver systems validation."
+}

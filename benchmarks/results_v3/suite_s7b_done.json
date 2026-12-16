@@ -1,0 +1,192 @@
+{
+  "suite": "s7b",
+  "timestamp_utc": "2026-12-16T10:07:39.681584+00:00",
+  "elapsed_s": 94.183,
+  "authoritative_billed_shots": 0,
+  "exact_mps_vs_statevector_checks": [
+    {
+      "n_qubits": 8,
+      "chi_max": 64,
+      "max_bond_dim": 8,
+      "max_abs_statevector_diff": 9.94856067863706e-16,
+      "expval_abs_diff": 1.4432899320127035e-15,
+      "agreement_lt_1e12": true
+    },
+    {
+      "n_qubits": 10,
+      "chi_max": 64,
+      "max_bond_dim": 8,
+      "max_abs_statevector_diff": 4.9758643203274344e-15,
+      "expval_abs_diff": 2.220446049250313e-15,
+      "agreement_lt_1e12": true
+    }
+  ],
+  "mps_64q_headline": {
+    "zz_brickwork_64q_chi16": {
+      "section": "mps_scaling",
+      "model_or_family": "ZZBrickwork_6L_NonClifford",
+      "n_qubits": 64,
+      "chi_max": 16,
+      "num_gates": 1146,
+      "wall_time_s": 0.199346,
+      "max_bond_dim": 16,
+      "truncation_error": "1.872e-16",
+      "mps_memory_mb": 0.426624,
+      "dense_statevector_gb": "2.9515e+11",
+      "ferris_vidal_sample_256_s": 0.032054,
+      "primary_metric_name": "expval_z_center",
+      "primary_metric_value": 0.599989,
+      "secondary_metric_name": "mem_compression_ratio",
+      "secondary_metric_value": "6.918e+14"
+    },
+    "zz_brickwork_64q_chi32": {
+      "section": "mps_scaling",
+      "model_or_family": "ZZBrickwork_6L_NonClifford",
+      "n_qubits": 64,
+      "chi_max": 32,
+      "num_gates": 1146,
+      "wall_time_s": 0.303242,
+      "max_bond_dim": 22,
+      "truncation_error": "5.790e-19",
+      "mps_memory_mb": 0.536832,
+      "dense_statevector_gb": "2.9515e+11",
+      "ferris_vidal_sample_256_s": 0.043002,
+      "primary_metric_name": "expval_z_center",
+      "primary_metric_value": 0.599989,
+      "secondary_metric_name": "mem_compression_ratio",
+      "secondary_metric_value": "5.498e+14"
+    },
+    "native_qcnn_64q_chi16": {
+      "section": "mps_scaling",
+      "model_or_family": "NativeQCNN_Hierarchical",
+      "n_qubits": 64,
+      "chi_max": 16,
+      "num_gates": 758,
+      "wall_time_s": 0.276433,
+      "max_bond_dim": 16,
+      "truncation_error": "8.247e-04",
+      "mps_memory_mb": 0.28736,
+      "dense_statevector_gb": "2.9515e+11",
+      "ferris_vidal_sample_256_s": 0.021021,
+      "primary_metric_name": "expval_z_out",
+      "primary_metric_value": 0.48736,
+      "secondary_metric_name": "mem_compression_ratio",
+      "secondary_metric_value": "1.027e+15"
+    },
+    "native_qcnn_64q_chi32": {
+      "section": "mps_scaling",
+      "model_or_family": "NativeQCNN_Hierarchical",
+      "n_qubits": 64,
+      "chi_max": 32,
+      "num_gates": 758,
+      "wall_time_s": 0.37727,
+      "max_bond_dim": 32,
+      "truncation_error": "5.852e-06",
+      "mps_memory_mb": 0.578176,
+      "dense_statevector_gb": "2.9515e+11",
+      "ferris_vidal_sample_256_s": 0.021098,
+      "primary_metric_name": "expval_z_out",
+      "primary_metric_value": 0.486924,
+      "secondary_metric_name": "mem_compression_ratio",
+      "secondary_metric_value": "5.105e+14"
+    }
+  },
+  "native_architecture_audit": {
+    "DissipativeQNN_1_2_1": {
+      "classical_linear_params": 0,
+      "quantum_params": 42,
+      "train_fidelity": 0.917912,
+      "test_fidelity_N12_unseen_Haar": 0.657137,
+      "wall_time_s": 19.5059
+    },
+    "PureQuantumMemoryStack_Theorem4": {
+      "classical_linear_params": 0,
+      "variants": {
+        "Coherent": {
+          "test_mse_N32": 0.043459,
+          "train_loss": 0.011794,
+          "wall_time_s": 17.2727
+        },
+        "EB_Z": {
+          "test_mse_N32": 0.136407,
+          "train_loss": 0.067573,
+          "wall_time_s": 16.3615
+        },
+        "EB_X": {
+          "test_mse_N32": 0.17572,
+          "train_loss": 0.191972,
+          "wall_time_s": 17.6858
+        },
+        "EB_Y": {
+          "test_mse_N32": 0.229967,
+          "train_loss": 0.153552,
+          "wall_time_s": 17.8531
+        }
+      },
+      "best_eb_variant": "EB_Z",
+      "paired_stat_coherent_vs_best_eb": {
+        "comparison": "PureQuantumMemoryStack_Coherent_vs_PureQuantumMemoryStack_EB_Z",
+        "name_a": "PureQuantumMemoryStack_Coherent",
+        "name_b": "PureQuantumMemoryStack_EB_Z",
+        "metric": "bell_overlap_test_mse_N32",
+        "orientation": "minimize",
+        "n_paired_units": 32,
+        "mean_a": 0.04345910474442752,
+        "sd_a": 0.027362013605050615,
+        "mean_b": 0.13640692688122463,
+        "sd_b": 0.09635418426501,
+        "mean_diff_a_minus_b": -0.09294782213679711,
+        "median_diff_a_minus_b": -0.08294397204757889,
+        "ci_95_low": -0.1173893704278014,
+        "ci_95_high": -0.06849292793115215,
+        "bootstrap_resamples": 10000,
+        "cohens_dz": -1.2989129965871213,
+        "hedges_gz": -1.2672321917923135,
+        "improvement_ratio_b_over_a": 3.1387422194589782,
+        "wilcoxon_stat": 0.0,
+        "wilcoxon_p_raw": 4.656612873077393e-10,
+        "wilcoxon_note": "exact_or_asymptotic_two_sided",
+        "favored_by_95ci": "PureQuantumMemoryStack_Coherent"
+      }
+    },
+    "QuantumEquivariantLayer_4Q": {
+      "Z2": {
+        "num_params": 20,
+        "max_commutator_frobenius_error": 0.0,
+        "exact_lt_1e12": true,
+        "wall_time_s": 0.0027
+      },
+      "SU2": {
+        "num_params": 8,
+        "max_commutator_frobenius_error": 1.820359278131469e-15,
+        "exact_lt_1e12": true,
+        "wall_time_s": 0.0051
+      },
+      "permutation": {
+        "num_params": 10,
+        "max_commutator_frobenius_error": 2.431164048085382e-15,
+        "exact_lt_1e12": true,
+        "wall_time_s": 0.0041
+      }
+    },
+    "QuantumBoltzmannMachine_3Q": {
+      "classical_linear_params": 0,
+      "quantum_params": 9,
+      "init_relative_entropy": 1.595203,
+      "final_relative_entropy": 0.002287,
+      "final_gibbs_fidelity": 0.998988,
+      "wall_time_s": 0.0741
+    },
+    "QuantumDiffusionModel_2Q": {
+      "classical_linear_params": 0,
+      "quantum_params": 38,
+      "diffused_noisy_fidelity": 0.43,
+      "denoised_fidelity": 0.618031,
+      "fidelity_gain": 0.188031,
+      "wall_time_s": 0.9313
+    }
+  },
+  "artifacts": {
+    "suite_s7b_mps64_and_native_bench.csv": "2b30476f124c204ca45f2826356cf3d239caad015c06f7d8103487961294ea01"
+  }
+}

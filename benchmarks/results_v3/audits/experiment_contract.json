@@ -1,0 +1,232 @@
+{
+  "experiment_id": "qmemnet_v3_planck2_suite_s7_campaign_20261216",
+  "scientific_version": "3.0.0",
+  "timestamp_frozen_utc": "2026-12-16T09:58:39.407004+00:00",
+  "frozen_before_final_test": true,
+  "deviations_require_log": true,
+  "test_set_reuse_policy": "Strict zero-leakage single-evaluation lock: NativeQCNN, QCBM, PureQuantumStateAutoencoder, and H2 VQE parameters are fitted strictly on training states/benign windows/local Hamiltonians; held-out quantum phase test states (N=20 sim, N=8 live), zero-day test windows (N=40 sim, N=8 live), and QUBO/Ising instances are evaluated once without test-set tuning.",
+  "hardware_preflight_calibration": {
+    "processor": "Ojanvu Planck 2 (HYD-01, alpha, 336Q firmware, 512-var QUBO)",
+    "calibrated_bit_order": "little",
+    "auth_me_used_before_s7": 79446,
+    "hard_shot_cap_s7": 950,
+    "v2_frozen_baseline_shots": 9348,
+    "v2_frozen_baseline_jobs": 282
+  },
+  "research_questions": [
+    {
+      "id": "RQ_S7A",
+      "question": "Can pure quantum-to-quantum architectures (NativeQCNN 4Q->2Q->1Q and QCBM 4Q BAS with 0 nn.Linear weights) compile within Planck 2 HYBRID_CIRCUIT_CUTTING (empirically verified k_eff<=4 on connected 4Q circuits) and outperform Theorem-4 measure-and-reencode ablation?",
+      "claim_ids": [
+        "C8"
+      ],
+      "supporting_result": "results_v3/suite_s7a_native_qdl.csv",
+      "falsifier": "Claim C8 is falsified if NativeQCNN fails to exceed measure-and-reencode ablation on N=20 held-out Cluster-Ising states, fails HYBRID_CIRCUIT_CUTTING on production circuits, or QCBM fails to lower live MMD vs untrained initialization."
+    },
+    {
+      "id": "RQ_S7B",
+      "question": "Does QMemNet v3.0 default.mps agree with default.statevector to <1e-12 at n=8,10 and scale non-Clifford ZZBrickwork and NativeQCNN cleanly to 64 qubits with controlled truncation error and exact Ferris-Vidal sampling?",
+      "claim_ids": [
+        "C9"
+      ],
+      "supporting_result": "results_v3/suite_s7b_mps64_and_native_bench.csv",
+      "falsifier": "Claim C9 is falsified if MPS deviates >1e-12 from dense statevector at n=8,10, fails to execute 64Q non-Clifford circuits, or if QuantumEquivariantLayer commutator error exceeds 1e-12."
+    },
+    {
+      "id": "RQ_S7C",
+      "question": "Can unsupervised benign-only QuantumZeroDayDetector (0 nn.Linear, k_eff=4) and 12-node CFG QuantumGraphMotifSelector execute live on Planck 2, and how do they compare against IsolationForest, OneClassSVM, exact exhaustive search, and DequantizedClassicalSurrogate?",
+      "claim_ids": [
+        "C10"
+      ],
+      "supporting_result": "results_v3/suite_s7c_cyber_zeroday_cfg.csv",
+      "falsifier": "Any classical-data quantum advantage claim is falsified whenever IsolationForest, OneClassSVM, or DequantizedClassicalSurrogate matches or exceeds QuantumZeroDayDetector; hardware noise gaps and parity are reported honestly."
+    },
+    {
+      "id": "RQ_S7DE",
+      "question": "How accurately do Planck 2 /v1/solve/qubo, /v1/solve/ising, and BellFrameEstimatorV2 solve multi-domain tasks (QUBO factoring N=15..143, Hamming(7,4) decoding, 3D SVP, H2 2Q BK VQE, MaxCut-64, Portfolio-20) in both RAW hardware output and deterministically polished modes?",
+      "claim_ids": [
+        "C11",
+        "C12"
+      ],
+      "supporting_result": "results_v3/suite_s7d_factor_decode_svp.csv; results_v3/suite_s7e_chem_opt_finance.csv",
+      "falsifier": "Claims C11/C12 are falsified if raw hardware outcomes are concealed behind classical polish, if shot cap <=950 is exceeded, or if BellFrame fails to reduce H2 circuits 1.5x vs QWC."
+    }
+  ],
+  "datasets": [
+    {
+      "name": "4Q Periodic Cluster-Ising Ground-State Phase Dataset",
+      "version": "v3.0-seed20261216",
+      "provenance": "Exact diagonalization of H = -sum Z_{i-1}X_iZ_{i+1} - h sum X_i + exact 3-cut circuit prep",
+      "license": "Apache-2.0",
+      "population_or_system": "4-qubit quantum spin chain ground states across SPT (h<1) and paramagnetic (h>1) phases",
+      "statistical_unit": "Independent held-out ground state (N=20 exact sim; N=8 live Planck 2)",
+      "split_policy": "Disjoint h-field grids: train N=16, test_sim N=20, test_live N=8",
+      "split_hash": "adfd71c033c74ac96a05e53f04ae4f8d1e1c3bb5d8aacbe14f9cb4398e0ebb01",
+      "leakage_checks": [
+        "Disjoint h-grid between train and test",
+        "Parameters frozen before test evaluation"
+      ],
+      "known_biases": "Small 4-qubit ring allows exact 3-cut state preparation; larger chains require deeper state prep"
+    },
+    {
+      "name": "Synthetic Zero-Day Telemetry Windows & 12-Node CFG Malicious Motif Graph",
+      "version": "v3.0-seed20261216",
+      "provenance": "qmemnet.apps.cyber._synthetic_zero_day_dataset & _synthetic_suspicious_graph",
+      "license": "Apache-2.0",
+      "population_or_system": "16-channel benign vs polymorphic zero-day telemetry windows; 12-node CFG with implanted 4-clique",
+      "statistical_unit": "Held-out telemetry window (N=40 sim; N=8 live Planck 2)",
+      "split_policy": "Benign-only train (N=40, 0 malware labels); disjoint test (20 benign + 20 anomaly)",
+      "split_hash": "adfd71c033c74ac96a05e53f04ae4f8d1e1c3bb5d8aacbe14f9cb4398e0ebb01",
+      "leakage_checks": [
+        "Zero malware labels during encoder fit and autoencoder training",
+        "Threshold calibrated strictly on benign training p95"
+      ],
+      "known_biases": "Clean synthetic benchmark where classical IsolationForest/OneClassSVM also reach 1.00 ROC-AUC; framed strictly as hardware/dequantization parity"
+    },
+    {
+      "name": "Multi-Domain QUBO/Ising & Molecular H2 STO-3G Benchmarks",
+      "version": "v3.0-seed20261216",
+      "provenance": "Ab initio STO-3G H2 integrals (Bravyi-Kitaev 2Q tapered), semiprimes 15..143, Hamming(7,4), 3D skewed lattice, 64-node MaxCut, 20-asset Markowitz",
+      "license": "Apache-2.0",
+      "population_or_system": "Quantum chemistry, integer factoring, error correction, lattice SVP, MaxCut, and portfolio optimization",
+      "statistical_unit": "Individual problem instance evaluated live on Planck 2",
+      "split_policy": "Fixed deterministic benchmark suite (no train/test optimization leakage)",
+      "split_hash": "adfd71c033c74ac96a05e53f04ae4f8d1e1c3bb5d8aacbe14f9cb4398e0ebb01",
+      "leakage_checks": [
+        "VQE angles optimized locally on Hamiltonian before live hardware readout",
+        "Raw hardware bitstrings recorded prior to any classical polish"
+      ],
+      "known_biases": "Small-scale hardware demonstration instances; QUBO factoring does not imply Shor polynomial scaling"
+    }
+  ],
+  "method": {
+    "name": "QMemNet v3.0.0",
+    "scientific_identity": "Unified native quantum-to-quantum deep learning, 64Q MPS tensor-network simulation, and multi-domain Planck 2 hardware framework.",
+    "config": {
+      "max_cuts_connected_4q": 4,
+      "hard_shot_cap_s7": 950,
+      "bit_order": "little"
+    },
+    "information_access": "Pure quantum state inputs (S7a/S7b), benign-only angle-phase encoded telemetry (S7c), optical QUBO/Ising formulations (S7c/S7d/S7e), and Bell-frame Pauli readout (S7e)."
+  },
+  "baselines": [
+    {
+      "name": "MeasureAndReencodeAblation & Local-Magnetization LogisticRegression",
+      "role": "ablation",
+      "source": "NativeQCNN.measure_and_reencode_ablation; sklearn LogisticRegression",
+      "tuning_budget": "Identical trained QCNN parameters / training set",
+      "compute_budget": "Exact statevector / CPU float64",
+      "information_access": "Identical 4Q Cluster-Ising ground states",
+      "fairness_notes": "Directly isolates Theorem 4 coherent state-passing gain"
+    },
+    {
+      "name": "DequantizedClassicalSurrogate, IsolationForest, OneClassSVM",
+      "role": "strong-recent",
+      "source": "qmemnet.controls.DequantizedClassicalSurrogate; scikit-learn",
+      "tuning_budget": "Benign-only training on identical 40 benign windows",
+      "compute_budget": "0 QPU shots; CPU float64",
+      "information_access": "Identical 16-feature classical telemetry windows",
+      "fairness_notes": "Falsifies classical-data advantage claims transparently"
+    },
+    {
+      "name": "Exact Exhaustive / FCI / Hartree-Fock / ML Decoder / LLL / Greedy & Spectral GW",
+      "role": "best-known",
+      "source": "Exact FCI, Hartree-Fock, brute-force ML syndrome decoder, exact LLL, C(20,5) Markowitz enumeration, Greedy + GW MaxCut",
+      "tuning_budget": "Exact or matched heuristic classical baselines",
+      "compute_budget": "CPU float64",
+      "information_access": "Identical Hamiltonians, QUBOs, graphs, and lattices",
+      "fairness_notes": "Provides exact ground-truth error bars for every live QPU call"
+    }
+  ],
+  "metrics": {
+    "primary": [
+      "native_qcnn_phase_accuracy_and_expval_mae",
+      "qcbm_live_mmd_and_one_minus_tvd",
+      "mps_64q_runtime_memory_and_truncation_error",
+      "zeroday_roc_auc_and_live_surrogate_mae",
+      "raw_vs_polished_qubo_verification_and_h2_energy_error"
+    ],
+    "secondary": [
+      "equivariance_commutator_error",
+      "bell_frame_circuit_compression",
+      "authoritative_billed_shots_s7"
+    ],
+    "exploratory": [
+      "wall_clock_execution_time_s",
+      "ferris_vidal_sampling_latency_s"
+    ],
+    "direction": {
+      "native_qcnn_phase_accuracy_and_expval_mae": "maximize_acc_minimize_mae",
+      "qcbm_live_mmd_and_one_minus_tvd": "minimize_mmd_maximize_one_minus_tvd",
+      "mps_64q_runtime_memory_and_truncation_error": "minimize",
+      "zeroday_roc_auc_and_live_surrogate_mae": "maximize_auc_minimize_mae",
+      "raw_vs_polished_qubo_verification_and_h2_energy_error": "maximize_verified_minimize_energy_error"
+    }
+  },
+  "statistical_unit": "Independent quantum ground states (N=20 sim, N=8 live), independent memory-stack sequences (N=32), independent telemetry windows (N=40 sim, N=8 live), and individual live hardware problem instances.",
+  "replication_plan": {
+    "seeds_or_repetitions": [
+      20261216,
+      7,
+      42,
+      99
+    ],
+    "paired_across_methods": true,
+    "justification": "All comparative models evaluated on identical held-out quantum states, sequences, telemetry windows, and QUBO/Hamiltonian instances."
+  },
+  "statistical_plan": {
+    "estimand": "Paired mean difference on primary metrics",
+    "uncertainty": "95% percentile paired bootstrap CI with 10,000 resamples (seed=20261216)",
+    "tests": "Two-sided Wilcoxon signed-rank test",
+    "effect_sizes": "Paired Cohen's d_z and small-sample Hedges' g_z",
+    "multiplicity": "Step-down Holm-Bonferroni adjusted p-values across Suite S7 headline family",
+    "resampling_unit": "Held-out quantum state (S7a), sequence (S7b), or telemetry window (S7c)"
+  },
+  "ablations": [
+    "MeasureAndReencodeAblation (S7a)",
+    "EntanglementBreaking X/Y/Z MemoryStack (S7b)",
+    "Untrained vs Trained QCBM (S7a)",
+    "RAW Hardware QUBO vs 1-Flip Polish vs Cluster/SA Polish (S7c/S7d/S7e)"
+  ],
+  "negative_controls": [
+    "DequantizedClassicalSurrogate + IsolationForest/OneClassSVM parity on classical zero-day telemetry (S7c)",
+    "Raw 20-shot hardware QUBO noise/excitations reported honestly alongside polish (S7d/S7e)",
+    "Finite-shot (24 shots/group) H2 VQE hardware error vs chemical accuracy threshold 1.6e-3 Ha (S7e)"
+  ],
+  "robustness": [
+    "MPS scaling across 7 widths 8Q..64Q at chi_max in {16, 32}",
+    "3 bond lengths R in {0.5, 0.735, 1.5} A for H2",
+    "5 semiprimes N=15..143",
+    "Dual /v1/solve/qubo + /v1/solve/ising endpoints on MaxCut-64 & Portfolio-20"
+  ],
+  "cost_measurements": [
+    "Authoritative GET /v1/auth/me shot delta <= 950",
+    "Exact SHA-256 receipt ledger with 0 reconciliation gap"
+  ],
+  "falsifiers": [
+    "If authoritative S7 shots > 950 or internal reconciliation_gap != 0, campaign fails",
+    "If any production non-Clifford circuit (post cut-ceiling calibration) triggers NATIVE_BLOCH_FALLBACK, fail closed",
+    "If results_v2/ is altered or any secret leaks, fail hygiene gate"
+  ],
+  "success_failure_rules": {
+    "pass_criteria": "All S7a-S7e sub-suites complete within <=950 shots, 100% HYBRID_CIRCUIT_CUTTING across production non-Clifford jobs, 0 internal reconciliation gap, 0 hygiene issues, and 7/7 q1-research-os validators pass.",
+    "failure_policy": "Report every diagnostic fallback, raw hardware imperfection, noise gap, and classical parity honestly without hiding or retuning on test data."
+  },
+  "claim_map": {
+    "C8": [
+      "RQ_S7A"
+    ],
+    "C9": [
+      "RQ_S7B"
+    ],
+    "C10": [
+      "RQ_S7C"
+    ],
+    "C11": [
+      "RQ_S7DE"
+    ],
+    "C12": [
+      "RQ_S7DE"
+    ]
+  }
+}

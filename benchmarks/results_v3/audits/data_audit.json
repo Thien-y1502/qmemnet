@@ -1,0 +1,122 @@
+{
+  "project_id": "qmemnet_v3_planck2_suite_s7",
+  "datasets": [
+    {
+      "id": "D5_ClusterIsing_4Q_Phases",
+      "name": "4Q Periodic Cluster-Ising Ground States (SPT vs Paramagnetic)",
+      "version": "v3.0-seed20261216",
+      "source": "qmemnet.apps.physics.spin_chain_hamiltonian('cluster_ising', n_qubits=4)",
+      "license": "Apache-2.0",
+      "population_or_system": "Exact ground states across h_c = 1.0",
+      "observation_unit": "Single 4-qubit quantum ground state",
+      "independent_statistical_unit": "Independent held-out ground state (N=20 exact; N=8 live Planck 2)",
+      "target_definition": "Binary quantum phase label y=0 (SPT, h<1) vs y=1 (Paramagnetic, h>1)",
+      "preprocessing_fit_scope": "NativeQCNN trained strictly on 16 disjoint training h-values",
+      "split": {
+        "policy": "Disjoint h-value grids (16 train / 20 exact test / 8 live test)",
+        "entity_grouping": "h_field",
+        "temporal_ordering": "none",
+        "split_hash": "adfd71c033c74ac96a05e53f04ae4f8d1e1c3bb5d8aacbe14f9cb4398e0ebb01",
+        "test_locked": true
+      },
+      "counts": {
+        "total": 44,
+        "train": 16,
+        "validation": 0,
+        "test": 28
+      },
+      "leakage_audit": {
+        "train_test_overlap": "VERIFIED_ZERO_OVERLAP",
+        "duplicate_near_duplicate": "VERIFIED_DISJOINT_GRIDS_AND_SEEDS",
+        "entity_identity_overlap": "VERIFIED_DISJOINT",
+        "future_information": "VERIFIED_NONE",
+        "target_derived_features": "VERIFIED_NONE",
+        "global_preprocessing_fit": "VERIFIED_TRAIN_OR_BENIGN_ONLY_FIT",
+        "selection_on_test": "VERIFIED_ZERO_TEST_TUNING"
+      },
+      "missingness": "0% missing",
+      "known_biases": "4Q periodic ring permits exact 3-cut state prep; deeper chains require more cuts",
+      "expected_shift": "24-shot binomial variance and Planck 2 hardware noise on N=8 live states",
+      "exclusions": "None",
+      "provenance_verified": true
+    },
+    {
+      "id": "D6_Cyber_ZeroDay_And_CFG",
+      "name": "Synthetic Zero-Day Telemetry Windows & 12-Node CFG Graph",
+      "version": "v3.0-seed20261216",
+      "source": "qmemnet.apps.cyber._synthetic_zero_day_dataset & _synthetic_suspicious_graph",
+      "license": "Apache-2.0",
+      "population_or_system": "Benign structured opcode/traffic windows vs 3 polymorphic zero-day classes; 12-node CFG",
+      "observation_unit": "Single 16-feature telemetry window",
+      "independent_statistical_unit": "Independent held-out test window (N=40 sim; N=8 live Planck 2)",
+      "target_definition": "Binary anomaly label y in {0=benign, 1=zero-day} (unobserved during training!)",
+      "preprocessing_fit_scope": "QuantumEntropySpectralEncoder, PureQuantumStateAutoencoder, and p95 threshold fitted strictly on 40 benign windows",
+      "split": {
+        "policy": "40 benign train / 40 disjoint test (20 benign + 20 zero-day); 8 live test subset",
+        "entity_grouping": "window_id",
+        "temporal_ordering": "none",
+        "split_hash": "adfd71c033c74ac96a05e53f04ae4f8d1e1c3bb5d8aacbe14f9cb4398e0ebb01",
+        "test_locked": true
+      },
+      "counts": {
+        "total": 80,
+        "train": 40,
+        "validation": 0,
+        "test": 40
+      },
+      "leakage_audit": {
+        "train_test_overlap": "VERIFIED_ZERO_OVERLAP",
+        "duplicate_near_duplicate": "VERIFIED_DISJOINT_GRIDS_AND_SEEDS",
+        "entity_identity_overlap": "VERIFIED_DISJOINT",
+        "future_information": "VERIFIED_NONE",
+        "target_derived_features": "VERIFIED_NONE",
+        "global_preprocessing_fit": "VERIFIED_TRAIN_OR_BENIGN_ONLY_FIT",
+        "selection_on_test": "VERIFIED_ZERO_TEST_TUNING"
+      },
+      "missingness": "0% missing",
+      "known_biases": "Clean synthetic anomaly modes well-separated for both quantum and classical one-class models",
+      "expected_shift": "24-shot trash-register variance on live Planck 2",
+      "exclusions": "None",
+      "provenance_verified": true
+    },
+    {
+      "id": "D7_MultiDomain_QUBO_Ising_H2",
+      "name": "Multi-Domain Factoring, Decoding, Lattice SVP, H2 VQE, MaxCut-64 & Markowitz-20",
+      "version": "v3.0-seed20261216",
+      "source": "qmemnet.algorithms & qmemnet.apps deterministic benchmark generators",
+      "license": "Apache-2.0",
+      "population_or_system": "Discrete optimization, coding, cryptanalysis, and STO-3G electronic structure",
+      "observation_unit": "Single benchmark instance",
+      "independent_statistical_unit": "Instance-level exact vs live hardware comparison",
+      "target_definition": "Exact factors / ML error vector / shortest lattice norm / FCI energy / MaxCut / Markowitz objective",
+      "preprocessing_fit_scope": "VQE parameters optimized on local Hamiltonian; zero test leakage",
+      "split": {
+        "policy": "Fixed canonical benchmark suite",
+        "entity_grouping": "instance_id",
+        "temporal_ordering": "none",
+        "split_hash": "adfd71c033c74ac96a05e53f04ae4f8d1e1c3bb5d8aacbe14f9cb4398e0ebb01",
+        "test_locked": true
+      },
+      "counts": {
+        "total": 14,
+        "train": 0,
+        "validation": 0,
+        "test": 14
+      },
+      "leakage_audit": {
+        "train_test_overlap": "VERIFIED_ZERO_OVERLAP",
+        "duplicate_near_duplicate": "VERIFIED_DISJOINT_GRIDS_AND_SEEDS",
+        "entity_identity_overlap": "VERIFIED_DISJOINT",
+        "future_information": "VERIFIED_NONE",
+        "target_derived_features": "VERIFIED_NONE",
+        "global_preprocessing_fit": "VERIFIED_TRAIN_OR_BENIGN_ONLY_FIT",
+        "selection_on_test": "VERIFIED_ZERO_TEST_TUNING"
+      },
+      "missingness": "0% missing",
+      "known_biases": "Small-scale hardware demonstration sizes; raw hardware outcomes preserved alongside polish",
+      "expected_shift": "20-shot optical annealing excitations and 24-shot H2 VQE finite-shot variance",
+      "exclusions": "None",
+      "provenance_verified": true
+    }
+  ]
+}

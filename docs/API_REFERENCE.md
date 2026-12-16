@@ -1,6 +1,6 @@
-# QMemNet v2.0 Complete API Reference
+# QMemNet v3.0 Complete API Reference
 
-`QMemNet v2.0.0` exposes **16 modular subpackages** plus **3 PennyLane-idiomatic top-level modules** (`ops`, `measurements`, `qnode`), exporting **207 top-level symbols** (`import qmemnet as qmn`) and **331 unique public symbols** across the full library. Optional ecosystem subpackages (`qmemnet.torch`, `qmemnet.optim`, `qmemnet.ai`) load automatically when their dependencies are installed and provide actionable installation hints otherwise.
+`QMemNet v3.0.0` exposes **20 modular subpackages** plus **3 PennyLane-idiomatic top-level modules** (`ops`, `measurements`, `qnode`), exporting **230 top-level symbols** (`import qmemnet as qmn`), **456 unique public symbols** across the full library, and **11 registered devices**. Optional ecosystem subpackages (`qmemnet.torch`, `qmemnet.optim`, `qmemnet.ai`, `qmemnet.apps`) load automatically when their dependencies are installed and provide actionable installation hints otherwise.
 
 ---
 
@@ -24,16 +24,19 @@
 
 ---
 
-## Subpackages 1–16
+## Subpackages 1–20
 
-### 1. Backends & Device Registry (`qmemnet.backends`)
+### 1. Backends, 64Q MPS, OpenQASM 3.0 & Multi-Vendor Interop (`qmemnet.backends`)
 - **Registry API:** `device(name, *, wires=4, shots=None, **kwargs)`, `register_device(name, cls)`, `list_devices()`, `DeviceRegistry`, `QuantumDevice`.
-- **Built-In Devices (7 registered names):**
+- **Built-In & Interop Devices (11 registered names):**
   - `StatevectorDevice` (`"default.statevector"`, `"default.qubit"`): Exact complex128 statevector simulation + finite-shot multinomial sampling.
   - `MixedStateDevice` (`"default.mixed"`): Full density-matrix Kraus channel simulator with optional `noise_p`.
+  - `MPSDevice` (`"default.mps"`) & `MPSState(num_qubits, *, chi_max=32, cutoff=1e-10)`: Mixed-canonical SVD Matrix Product State simulator scaling to **64+ non-Clifford qubits** (`0.303 s` / `0.537 MB` in Suite S7b) with exact transfer-matrix expectations, bipartite `entanglement_entropy()`, and vectorized Ferris–Vidal conditional sampling (`sample_bit_array`, `sample_bitstrings`).
   - `CliffordTableauDevice` (`"default.clifford"`) & `CliffordTableau(num_qubits)`: Exact Aaronson–Gottesman CHP stabilizer tableau scaling cleanly to **336+ qubits** in $O(n^2)$ memory/gate time.
   - `OjanvuDevice` (`"ojanvu.planck2"`) & `OjanvuReplayDevice` (`"ojanvu.replay"`): Cut-guarded, Bell-Frame and 336Q spatial-multiplexing hardware/replay devices.
   - `QiskitBackendDevice` (`"qiskit.backend"`): Wraps any Qiskit `BackendV2` or Aer simulator as a `QMemNet` device.
+  - `PennyLaneDeviceAdapter` (`"pennylane.device"`), `BraketDeviceAdapter` (`"braket.device"`), `AzureQuantumDeviceAdapter` (`"azure.device"`): Zero-hard-dependency multi-vendor cloud adapters with `ShotBudgetGuard` and Bell-Frame measurement grouping (`TranslatedPennyLaneCircuit`).
+- **Bidirectional OpenQASM 3.0 Compiler:** `tape_to_openqasm3(tape, *, include_measurements=True)`, `openqasm3_to_tape(qasm3_str, *, name="qasm3_tape")`, `safe_eval_qasm3_angle(expr)`.
 - **Low-Level Kernels:** `apply_matrix_to_state`, `apply_op_to_state`, `apply_kraus_to_density`, `apply_observable_to_state`.
 
 ### 2. Circuit Templates & Embeddings (`qmemnet.templates`)
@@ -123,3 +126,26 @@
 - **Family A (Direct Two-Copy State Estimation):** `estimate_purity`, `estimate_overlap`, `estimate_subsystem_purity`, `estimate_renyi2_entropy`, `estimate_witness`, `estimate_observable_family`.
 - **Family B (Tri-Modal Shared-Memory QML):** `regress_state_property`, `classify_states`, `multitask_states`.
 - **Family C (Classical-to-Quantum Adapters):** `classify_classical`, `regress_classical`, `quantum_kernel`, `ClassicalAngleEmbedding`, plus `BaseTaskModel` and concrete task classes.
+
+### 17. Native Quantum-to-Quantum Deep Learning (`qmemnet.native`, 0 `nn.Linear` Weights, Pure NumPy/SciPy)
+- **State Passing & Containers:** `QuantumStateTensor`, `coerce_state_tensor`, `NativeQuantumLayer`, `QuantumCircuitSequential`, `QuantumChannelSequential`.
+- **Pure-Quantum Architectures (14 layers/models):** `QuantumConvLayer`, `QuantumPoolLayer`, `NativeQCNN`, `DissipativeQNNLayer`, `DissipativeQNN`, `PureQuantumMemoryStack`, `PureQuantumSwapAttention`, `QuantumBornMachine`, `PureQuantumStateAutoencoder`, `QuantumBoltzmannMachine`, `QuantumDiffusionModel`, `QuantumEquivariantLayer` (`Z2`/`SU2`/`permutation`), `QuantumReservoirComputer`, `TensorNetworkNativeLayer` (`mps`/`ttn`/`mera`).
+- **Native Losses (5):** `PureStateFidelityLoss`, `TraceDistanceLoss`, `BuresDistanceLoss`, `QuantumRelativeEntropyLoss`, `MMDLoss`.
+- **Training & Preflight:** `NativeQuantumTrainer`, `preflight_low_shot_audit`, `LowShotPreflightReport`.
+
+### 18. Foundational Quantum Algorithms Suite (`qmemnet.algorithms` — 17 Algorithms)
+- **Variational & Linear Algebra (6):** `VQE` (`VQEResult`), `ExcitedStateVQD` (`VQDResult`), `QAOA` (`QAOAResult`), `RecursiveQAOA` / `RQAOA` (`RQAOAResult`), `QITE` (`QITEResult`), `VQLS` (`VQLSResult`), plus helpers `maxcut_qubo`, `maxcut_hamiltonian`, `qubo_to_hamiltonian`.
+- **Spectral, Signal Processing, Amplitude Estimation & Search (7):** `VariationalQuantumSVD` / `VQSVD` (`VQSVDResult`), `QuantumSignalProcessing` / `QSP` (`QSPResult`), `QSVT` (`QSVTResult`), `QuantumPhaseEstimation` / `QPE` (`QPEResult`), `IterativeQAE` / `IQAE` / `QuantumAmplitudeEstimation` (`IQAEResult`), `GroverSearch` (`GroverResult`), `QuantumWalk` (`QuantumWalkResult`).
+- **Factoring, Order Finding, Syndrome Decoding & Lattice SVP (4):** `QUBOFactorizer` (`QUBOFactorizationResult`), `QuantumOrderFinder` (`OrderFindingResult`), `QuantumSyndromeDecoder` (`SyndromeDecodingResult`), `QuantumLatticeSVPSolver` (`LatticeSVPResult`), plus exact `lll_reduce`.
+
+### 19. Six Research-Grade Domain Application Verticals (`qmemnet.apps` — 18 `DomainApplication` Classes)
+- **Cybersecurity (`cyber`):** `QuantumZeroDayDetector`, `QuantumGraphMotifSelector`, `CyberCryptoBenchmark`, plus `QuantumEntropySpectralEncoder`.
+- **Chemistry & Bio (`chemistry`):** `MolecularVQESolver`, `LatticeProteinFolderQUBO`, plus `JordanWignerMapper`, `BravyiKitaevMapper`, `molecular_hamiltonian`, `fock_space_hamiltonian_matrix`.
+- **Physics & Metrology (`physics`):** `QuantumPhaseRecognizer`, `QuantumPDESolver`, `QuantumMetrologyProbe`, plus `SpinChainHamiltonian`, `spin_chain_hamiltonian`.
+- **Optimization (`optimization`):** `MaxCutSolver`, `TSPSolver`, `GraphColoringSolver`, `JobShopScheduler`.
+- **Quantitative Finance (`finance`):** `PortfolioQUBOSolver`, `QuantumOptionPricer`, `QuantumVaREstimator`, plus `black_scholes_price`.
+- **Bio, Vision & NLP (`bio_vision_nlp`):** `MedicalImageQCNN`, `MolecularGraphClassifier`, `QuantumLoRAFineTuner`.
+
+### 20. Extensible Plugin Hub & Benchmark Harness (`qmemnet.hub`)
+- **Base Contract & Auditing:** `DomainApplication`, `BenchmarkHarness` (tamper-evident SHA-256 JSON reports + `.verify_report_integrity()`), `LowShotWorkflowAudit`.
+- **Universal Registries:** `register_app`, `get_app`, `list_apps`, `register_algorithm`, `get_algorithm`, `list_algorithms`, `register_native_layer`, `get_native_layer`, `list_native_layers`.

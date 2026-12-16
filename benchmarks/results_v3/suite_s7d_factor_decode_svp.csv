@@ -1,0 +1,10 @@
+subtask,instance,n_qubo_vars,billed_shots,raw_solution_summary,raw_verified,raw_energy_or_metric,polish1flip_summary,polish1flip_verified,final_polished_summary,final_verified,classical_baseline_summary,job_id,execution_time_s
+QUBOFactorizer_Live_Planck2,N=15,5,20,"p=3,q=5,prod=15",True,0.0,"p=3,q=5,resE=0.000",True,"p=3,q=5,resE=0.000",True,exact_factors=3x5,oj_job_bc90d308153a4cf3,0.449
+QUBOFactorizer_Live_Planck2,N=21,11,20,"p=3,q=7,prod=21",True,0.0,"p=3,q=7,resE=0.000",True,"p=3,q=7,resE=0.000",True,exact_factors=3x7,oj_job_59bc2fb8daa74c2a,0.451
+QUBOFactorizer_Live_Planck2,N=35,15,20,"p=5,q=7,prod=35",True,0.0,"p=5,q=7,resE=0.000",True,"p=5,q=7,resE=0.000",True,exact_factors=5x7,oj_job_39fbe76dd9a5434a,0.451
+QUBOFactorizer_Live_Planck2,N=77,25,20,"p=7,q=11,prod=77",True,0.0,"p=7,q=11,resE=0.000",True,"p=7,q=11,resE=0.000",True,exact_factors=7x11,oj_job_f817fd32f3334634,0.454
+QUBOFactorizer_Live_Planck2,N=143,30,20,"p=11,q=13,prod=143",True,0.0,"p=11,q=13,resE=0.000",True,"p=11,q=13,resE=0.000",True,exact_factors=11x13,oj_job_0cf62644eff54565,0.455
+QuantumSyndromeDecoder_Hamming74,s=100,12,20,"e=1000000,wt=1",True,1.0,"e=1000000,wt=1",True,"e=1000000,wt=1,ML=True",True,"ML_e=1000000,wt=1",oj_job_d4e94eb1068045da,0.45
+QuantumSyndromeDecoder_Hamming74,s=110,11,20,"e=0010000,wt=1",True,1.0,"e=0010000,wt=1",True,"e=0010000,wt=1,ML=True",True,"ML_e=0010000,wt=1",oj_job_39ac4eab414b423d,0.451
+QuantumSyndromeDecoder_Hamming74,s=111,10,20,"e=0000001,wt=1",True,1.0,"e=0000001,wt=1",True,"e=0000001,wt=1,ML=True",True,"ML_e=0000001,wt=1",oj_job_d4b175537ecc409a,0.45
+QuantumLatticeSVPSolver_3D_Skewed,B_3D_skewed_sector0,8,20,"z=[3, 1, -2],norm=1.0000",True,1.0,"z=[3, 1, -2],norm=1.0000",True,"z=[3, 1, -2],norm=1.0000",True,"LLL_norm=1.0000,min_input_col=6.481",oj_job_c85dd0aa32f44d20,0.45

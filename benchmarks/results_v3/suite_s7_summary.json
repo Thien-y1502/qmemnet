@@ -1,0 +1,1253 @@
+{
+  "campaign": "QMemNet v3.0.0 Suite S7 Live Ojanvu Planck 2 Experimental Campaign",
+  "timestamp_utc": "2026-12-16T10:34:49.388101+00:00",
+  "device": {
+    "id": "qpu_254f9eac3455",
+    "name": "alpha",
+    "lab_id": "lab_46c009ed17e8",
+    "lab_name": "HYD-01",
+    "serial_port": "COM3",
+    "os_type": "windows",
+    "device_model": "Planck 2",
+    "max_qubits": 336,
+    "max_qubo_vars": 512,
+    "max_hybrid_qubo_vars": 1000000,
+    "max_hybrid_blocks": 30,
+    "queue_paused": false,
+    "qubits": 336,
+    "status": "ONLINE",
+    "optical_status": "PASS",
+    "total_jobs": 14080,
+    "last_heartbeat": "2026-12-16T09:58:44Z",
+    "is_physically_present": true
+  },
+  "calibrated_bit_order": "little",
+  "quota_reconciliation": {
+    "effective_quota": 100000,
+    "used_shots_before": 79446,
+    "used_shots_after": 83440,
+    "remaining_shots_after": 16560,
+    "account_auth_me_delta": 3994,
+    "concurrent_external_account_shots": 3058,
+    "authoritative_total_shots": 936,
+    "sum_of_suite_auth_deltas": 936,
+    "sum_of_receipt_billed_shots": 936,
+    "hard_shot_cap": 950,
+    "within_hard_cap": true,
+    "exact_reconciliation_gap": 0,
+    "shots_by_subsuite": {
+      "s7a_cut_compiler_diagnostic": 48,
+      "s7a": 272,
+      "s7b": 0,
+      "s7c": 212,
+      "s7d": 180,
+      "s7e": 224
+    }
+  },
+  "total_live_jobs": 40,
+  "s7a_native_qdl": {
+    "suite": "s7a",
+    "timestamp_utc": "2026-12-16T10:25:49.400457+00:00",
+    "elapsed_s": 239.447,
+    "authoritative_billed_shots": 272,
+    "account_auth_me_delta": 322,
+    "native_qcnn": {
+      "architecture": "4Q->2Q->1Q zz_brickwork + zz_pool (exact 3-cut ring prep fused into Stage-1 ZZ -> total k_eff=4, 6 CX)",
+      "classical_linear_params": 0,
+      "quantum_params": 38,
+      "best_train_seed": 99,
+      "train_bce": 0.447799,
+      "heldout_N20_exact_accuracy": {
+        "NativeQCNN_Coherent": 0.95,
+        "MeasureAndReencode_Ablation": 0.5,
+        "Local_Z_LogisticRegression": 0.5,
+        "Local_XZ_LogisticRegression": 0.95
+      },
+      "live_planck2_N8": {
+        "n_states": 8,
+        "shots_per_state": 24,
+        "live_accuracy": 0.75,
+        "exact_accuracy": 1.0,
+        "ablation_accuracy": 0.5,
+        "live_correct_count": 6,
+        "mean_abs_expval_error_vs_exact": 0.147942,
+        "max_abs_expval_error_vs_exact": 0.301357,
+        "all_hybrid_circuit_cutting": true
+      },
+      "paired_statistics": [
+        {
+          "comparison": "NativeQCNN_Coherent_vs_MeasureAndReencode_Ablation",
+          "name_a": "NativeQCNN_Coherent",
+          "name_b": "MeasureAndReencode_Ablation",
+          "metric": "phase_classification_accuracy_N20",
+          "orientation": "maximize",
+          "n_paired_units": 20,
+          "mean_a": 0.95,
+          "sd_a": 0.22360679774997902,
+          "mean_b": 0.5,
+          "sd_b": 0.512989176042577,
+          "mean_diff_a_minus_b": 0.45,
+          "median_diff_a_minus_b": 0.5,
+          "ci_95_low": 0.2,
+          "ci_95_high": 0.7,
+          "bootstrap_resamples": 10000,
+          "cohens_dz": 0.7440410756820878,
+          "hedges_gz": 0.7142794326548042,
+          "improvement_ratio_b_over_a": null,
+          "wilcoxon_stat": 6.0,
+          "wilcoxon_p_raw": 0.006655605482949377,
+          "wilcoxon_note": "exact_or_asymptotic_two_sided",
+          "favored_by_95ci": "NativeQCNN_Coherent"
+        },
+        {
+          "comparison": "NativeQCNN_Coherent_vs_MeasureAndReencode_Ablation",
+          "name_a": "NativeQCNN_Coherent",
+          "name_b": "MeasureAndReencode_Ablation",
+          "metric": "phase_expectation_sq_error_N20",
+          "orientation": "minimize",
+          "n_paired_units": 20,
+          "mean_a": 0.5625974557001324,
+          "sd_a": 0.21358409322475827,
+          "mean_b": 0.9503280922179878,
+          "sd_b": 0.6732419271345698,
+          "mean_diff_a_minus_b": -0.38773063651785544,
+          "median_diff_a_minus_b": -0.4732910419500087,
+          "ci_95_low": -0.6822929222502063,
+          "ci_95_high": -0.08366118359690715,
+          "bootstrap_resamples": 10000,
+          "cohens_dz": -0.5505151767849713,
+          "hedges_gz": -0.5284945697135724,
+          "improvement_ratio_b_over_a": 1.689179505860613,
+          "wilcoxon_stat": 55.0,
+          "wilcoxon_p_raw": 0.06372261047363281,
+          "wilcoxon_note": "exact_or_asymptotic_two_sided",
+          "favored_by_95ci": "NativeQCNN_Coherent"
+        },
+        {
+          "comparison": "Live_Planck2_NativeQCNN_vs_MeasureAndReencode_Ablation",
+          "name_a": "Live_Planck2_NativeQCNN",
+          "name_b": "MeasureAndReencode_Ablation",
+          "metric": "phase_expectation_sq_error_live_N8",
+          "orientation": "minimize",
+          "n_paired_units": 8,
+          "mean_a": 0.6414930555555556,
+          "sd_a": 0.37717873657935896,
+          "mean_b": 0.9148179040474039,
+          "sd_b": 0.7077959613571915,
+          "mean_diff_a_minus_b": -0.2733248484918483,
+          "median_diff_a_minus_b": -0.28683236295649556,
+          "ci_95_low": -0.6384898132470238,
+          "ci_95_high": 0.11020962318382097,
+          "bootstrap_resamples": 10000,
+          "cohens_dz": -0.47937224446506144,
+          "hedges_gz": -0.42610866174672124,
+          "improvement_ratio_b_over_a": 1.426076083169972,
+          "wilcoxon_stat": 8.0,
+          "wilcoxon_p_raw": 0.1953125,
+          "wilcoxon_note": "exact_or_asymptotic_two_sided",
+          "favored_by_95ci": "INDISTINGUISHABLE_95CI"
+        }
+      ]
+    },
+    "quantum_born_machine": {
+      "n_qubits": 4,
+      "n_layers": 1,
+      "ansatz": "zz_brickwork",
+      "classical_linear_params": 0,
+      "quantum_params": 15,
+      "mmd_sigmas": [
+        0.5,
+        1.0,
+        2.0
+      ],
+      "shots_per_job": 40,
+      "untrained": {
+        "job_id": "oj_job_41110a3cc1f9419d",
+        "execution_mode": "HYBRID_CIRCUIT_CUTTING",
+        "effective_cuts": 3,
+        "billed_shots": 40,
+        "execution_time_s": 13.506,
+        "exact_mmd_loss": 0.068427,
+        "live_mmd_loss": 0.067032,
+        "exact_one_minus_tvd": 0.358453,
+        "live_one_minus_tvd": 0.375,
+        "exact_bas_valid_mass": 0.358453,
+        "live_bas_valid_mass": 0.375,
+        "live_vs_exact_tvd": 0.086204
+      },
+      "trained": {
+        "job_id": "oj_job_fec690ea68aa427b",
+        "execution_mode": "HYBRID_CIRCUIT_CUTTING",
+        "effective_cuts": 3,
+        "billed_shots": 40,
+        "execution_time_s": 11.214,
+        "exact_mmd_loss": 0.015895,
+        "live_mmd_loss": 0.019121,
+        "exact_one_minus_tvd": 0.55517,
+        "live_one_minus_tvd": 0.525,
+        "exact_bas_valid_mass": 0.55517,
+        "live_bas_valid_mass": 0.525,
+        "live_vs_exact_tvd": 0.092786
+      },
+      "live_mmd_reduction_factor": 3.506,
+      "live_one_minus_tvd_gain": 0.15
+    },
+    "artifacts": {
+      "suite_s7a_native_qdl.csv": "57a7561dc6f7b327b1633cc1c57a0d9102a442ae165d65d2801646acbf7cf757"
+    }
+  },
+  "s7b_mps64_and_native": {
+    "suite": "s7b",
+    "timestamp_utc": "2026-12-16T10:07:39.681584+00:00",
+    "elapsed_s": 94.183,
+    "authoritative_billed_shots": 0,
+    "exact_mps_vs_statevector_checks": [
+      {
+        "n_qubits": 8,
+        "chi_max": 64,
+        "max_bond_dim": 8,
+        "max_abs_statevector_diff": 9.94856067863706e-16,
+        "expval_abs_diff": 1.4432899320127035e-15,
+        "agreement_lt_1e12": true
+      },
+      {
+        "n_qubits": 10,
+        "chi_max": 64,
+        "max_bond_dim": 8,
+        "max_abs_statevector_diff": 4.9758643203274344e-15,
+        "expval_abs_diff": 2.220446049250313e-15,
+        "agreement_lt_1e12": true
+      }
+    ],
+    "mps_64q_headline": {
+      "zz_brickwork_64q_chi16": {
+        "section": "mps_scaling",
+        "model_or_family": "ZZBrickwork_6L_NonClifford",
+        "n_qubits": 64,
+        "chi_max": 16,
+        "num_gates": 1146,
+        "wall_time_s": 0.199346,
+        "max_bond_dim": 16,
+        "truncation_error": "1.872e-16",
+        "mps_memory_mb": 0.426624,
+        "dense_statevector_gb": "2.9515e+11",
+        "ferris_vidal_sample_256_s": 0.032054,
+        "primary_metric_name": "expval_z_center",
+        "primary_metric_value": 0.599989,
+        "secondary_metric_name": "mem_compression_ratio",
+        "secondary_metric_value": "6.918e+14"
+      },
+      "zz_brickwork_64q_chi32": {
+        "section": "mps_scaling",
+        "model_or_family": "ZZBrickwork_6L_NonClifford",
+        "n_qubits": 64,
+        "chi_max": 32,
+        "num_gates": 1146,
+        "wall_time_s": 0.303242,
+        "max_bond_dim": 22,
+        "truncation_error": "5.790e-19",
+        "mps_memory_mb": 0.536832,
+        "dense_statevector_gb": "2.9515e+11",
+        "ferris_vidal_sample_256_s": 0.043002,
+        "primary_metric_name": "expval_z_center",
+        "primary_metric_value": 0.599989,
+        "secondary_metric_name": "mem_compression_ratio",
+        "secondary_metric_value": "5.498e+14"
+      },
+      "native_qcnn_64q_chi16": {
+        "section": "mps_scaling",
+        "model_or_family": "NativeQCNN_Hierarchical",
+        "n_qubits": 64,
+        "chi_max": 16,
+        "num_gates": 758,
+        "wall_time_s": 0.276433,
+        "max_bond_dim": 16,
+        "truncation_error": "8.247e-04",
+        "mps_memory_mb": 0.28736,
+        "dense_statevector_gb": "2.9515e+11",
+        "ferris_vidal_sample_256_s": 0.021021,
+        "primary_metric_name": "expval_z_out",
+        "primary_metric_value": 0.48736,
+        "secondary_metric_name": "mem_compression_ratio",
+        "secondary_metric_value": "1.027e+15"
+      },
+      "native_qcnn_64q_chi32": {
+        "section": "mps_scaling",
+        "model_or_family": "NativeQCNN_Hierarchical",
+        "n_qubits": 64,
+        "chi_max": 32,
+        "num_gates": 758,
+        "wall_time_s": 0.37727,
+        "max_bond_dim": 32,
+        "truncation_error": "5.852e-06",
+        "mps_memory_mb": 0.578176,
+        "dense_statevector_gb": "2.9515e+11",
+        "ferris_vidal_sample_256_s": 0.021098,
+        "primary_metric_name": "expval_z_out",
+        "primary_metric_value": 0.486924,
+        "secondary_metric_name": "mem_compression_ratio",
+        "secondary_metric_value": "5.105e+14"
+      }
+    },
+    "native_architecture_audit": {
+      "DissipativeQNN_1_2_1": {
+        "classical_linear_params": 0,
+        "quantum_params": 42,
+        "train_fidelity": 0.917912,
+        "test_fidelity_N12_unseen_Haar": 0.657137,
+        "wall_time_s": 19.5059
+      },
+      "PureQuantumMemoryStack_Theorem4": {
+        "classical_linear_params": 0,
+        "variants": {
+          "Coherent": {
+            "test_mse_N32": 0.043459,
+            "train_loss": 0.011794,
+            "wall_time_s": 17.2727
+          },
+          "EB_Z": {
+            "test_mse_N32": 0.136407,
+            "train_loss": 0.067573,
+            "wall_time_s": 16.3615
+          },
+          "EB_X": {
+            "test_mse_N32": 0.17572,
+            "train_loss": 0.191972,
+            "wall_time_s": 17.6858
+          },
+          "EB_Y": {
+            "test_mse_N32": 0.229967,
+            "train_loss": 0.153552,
+            "wall_time_s": 17.8531
+          }
+        },
+        "best_eb_variant": "EB_Z",
+        "paired_stat_coherent_vs_best_eb": {
+          "comparison": "PureQuantumMemoryStack_Coherent_vs_PureQuantumMemoryStack_EB_Z",
+          "name_a": "PureQuantumMemoryStack_Coherent",
+          "name_b": "PureQuantumMemoryStack_EB_Z",
+          "metric": "bell_overlap_test_mse_N32",
+          "orientation": "minimize",
+          "n_paired_units": 32,
+          "mean_a": 0.04345910474442752,
+          "sd_a": 0.027362013605050615,
+          "mean_b": 0.13640692688122463,
+          "sd_b": 0.09635418426501,
+          "mean_diff_a_minus_b": -0.09294782213679711,
+          "median_diff_a_minus_b": -0.08294397204757889,
+          "ci_95_low": -0.1173893704278014,
+          "ci_95_high": -0.06849292793115215,
+          "bootstrap_resamples": 10000,
+          "cohens_dz": -1.2989129965871213,
+          "hedges_gz": -1.2672321917923135,
+          "improvement_ratio_b_over_a": 3.1387422194589782,
+          "wilcoxon_stat": 0.0,
+          "wilcoxon_p_raw": 4.656612873077393e-10,
+          "wilcoxon_note": "exact_or_asymptotic_two_sided",
+          "favored_by_95ci": "PureQuantumMemoryStack_Coherent"
+        }
+      },
+      "QuantumEquivariantLayer_4Q": {
+        "Z2": {
+          "num_params": 20,
+          "max_commutator_frobenius_error": 0.0,
+          "exact_lt_1e12": true,
+          "wall_time_s": 0.0027
+        },
+        "SU2": {
+          "num_params": 8,
+          "max_commutator_frobenius_error": 1.820359278131469e-15,
+          "exact_lt_1e12": true,
+          "wall_time_s": 0.0051
+        },
+        "permutation": {
+          "num_params": 10,
+          "max_commutator_frobenius_error": 2.431164048085382e-15,
+          "exact_lt_1e12": true,
+          "wall_time_s": 0.0041
+        }
+      },
+      "QuantumBoltzmannMachine_3Q": {
+        "classical_linear_params": 0,
+        "quantum_params": 9,
+        "init_relative_entropy": 1.595203,
+        "final_relative_entropy": 0.002287,
+        "final_gibbs_fidelity": 0.998988,
+        "wall_time_s": 0.0741
+      },
+      "QuantumDiffusionModel_2Q": {
+        "classical_linear_params": 0,
+        "quantum_params": 38,
+        "diffused_noisy_fidelity": 0.43,
+        "denoised_fidelity": 0.618031,
+        "fidelity_gain": 0.188031,
+        "wall_time_s": 0.9313
+      }
+    },
+    "artifacts": {
+      "suite_s7b_mps64_and_native_bench.csv": "2b30476f124c204ca45f2826356cf3d239caad015c06f7d8103487961294ea01"
+    }
+  },
+  "s7c_cyber_zeroday_cfg": {
+    "suite": "s7c",
+    "timestamp_utc": "2026-12-16T10:28:30.347803+00:00",
+    "elapsed_s": 160.938,
+    "authoritative_billed_shots": 212,
+    "account_auth_me_delta": 252,
+    "quantum_zero_day_detector": {
+      "classical_linear_params": 0,
+      "malware_labels_in_training": 0,
+      "benign_train_windows": 40,
+      "quantum_params": 22,
+      "threshold_benign_p95": 0.01025,
+      "heldout_N40_benchmark": {
+        "quantum_zero_day": {
+          "roc_auc": 1.0,
+          "pr_auc": 1.0,
+          "classical_linear_params": 0
+        },
+        "isolation_forest": {
+          "roc_auc": 1.0,
+          "pr_auc": 1.0
+        },
+        "one_class_svm": {
+          "roc_auc": 1.0,
+          "pr_auc": 1.0
+        },
+        "dequantized_classical_surrogate": {
+          "roc_auc": 1.0,
+          "pr_auc": 1.0,
+          "max_abs_score_diff": 4.440892098500626e-16,
+          "billed_shots": 0,
+          "verdict": "MATCHES_DEQUANTIZED_CLASSICAL_SURROGATE"
+        },
+        "honest_assessment": "Unsupervised PureQuantumStateAutoencoder achieved ROC-AUC=1.0000 vs IsolationForest=1.0000, OneClassSVM=1.0000, and exact classical circuit surrogate=1.0000 (max score diff=4.44e-16)."
+      },
+      "live_planck2_N8": {
+        "n_samples": 8,
+        "shots_per_sample": 24,
+        "live_roc_auc": 1.0,
+        "live_pr_auc": 1.0,
+        "live_vs_surrogate_mae": 0.042923,
+        "live_mean_benign_score": 0.0,
+        "live_mean_anomaly_score": 0.677083,
+        "all_hybrid_circuit_cutting": true
+      },
+      "paired_statistics": [
+        {
+          "comparison": "ZeroDay_Anomaly_TrashInfidelity_vs_Benign_TrashInfidelity",
+          "name_a": "ZeroDay_Anomaly_TrashInfidelity",
+          "name_b": "Benign_TrashInfidelity",
+          "metric": "anomaly_score_N20_vs_N20",
+          "orientation": "maximize",
+          "n_paired_units": 20,
+          "mean_a": 0.6576092330929353,
+          "sd_a": 0.1833246367584083,
+          "mean_b": 0.0075650547126547615,
+          "sd_b": 0.005977633643605606,
+          "mean_diff_a_minus_b": 0.6500441783802805,
+          "median_diff_a_minus_b": 0.5570954138246875,
+          "ci_95_low": 0.5735082435018198,
+          "ci_95_high": 0.7323838345884182,
+          "bootstrap_resamples": 10000,
+          "cohens_dz": 3.510620310897679,
+          "hedges_gz": 3.3701954984617717,
+          "improvement_ratio_b_over_a": null,
+          "wilcoxon_stat": 0.0,
+          "wilcoxon_p_raw": 1.9073486328125e-06,
+          "wilcoxon_note": "exact_or_asymptotic_two_sided",
+          "favored_by_95ci": "ZeroDay_Anomaly_TrashInfidelity"
+        },
+        {
+          "comparison": "Live_Planck2_ZeroDay_Score_vs_Live_Planck2_Benign_Score",
+          "name_a": "Live_Planck2_ZeroDay_Score",
+          "name_b": "Live_Planck2_Benign_Score",
+          "metric": "live_trash_infidelity_N4_vs_N4",
+          "orientation": "maximize",
+          "n_paired_units": 4,
+          "mean_a": 0.6770833333333333,
+          "sd_a": 0.1780000780274486,
+          "mean_b": 0.0,
+          "sd_b": 0.0,
+          "mean_diff_a_minus_b": 0.6770833333333333,
+          "median_diff_a_minus_b": 0.6875,
+          "ci_95_low": 0.53125,
+          "ci_95_high": 0.8125,
+          "bootstrap_resamples": 10000,
+          "cohens_dz": 3.803837283874242,
+          "hedges_gz": 2.766427115544903,
+          "improvement_ratio_b_over_a": null,
+          "wilcoxon_stat": 0.0,
+          "wilcoxon_p_raw": 0.125,
+          "wilcoxon_note": "exact_or_asymptotic_two_sided",
+          "favored_by_95ci": "Live_Planck2_ZeroDay_Score"
+        }
+      ]
+    },
+    "quantum_graph_motif_selector": {
+      "n_nodes": 12,
+      "k_select": 4,
+      "implanted_clique": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "job_id": "oj_job_7521af7f8bcf483f",
+      "billed_shots": 20,
+      "raw_hardware": {
+        "selected_nodes": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "cardinality_exact": true,
+        "qubo_energy": -10.905598,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "polished_hardware": {
+        "selected_nodes": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "qubo_energy": -10.905598,
+        "objective_score": 10.905598,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "baselines": {
+        "exact_exhaustive_nodes": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "exact_exhaustive_objective": 10.905598,
+        "exact_qubo_energy": -10.905598,
+        "greedy_nodes": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "greedy_objective": 10.905598,
+        "greedy_precision": 1.0,
+        "random_50_mean_objective": 2.8678,
+        "random_50_mean_precision": 0.315
+      }
+    },
+    "artifacts": {
+      "suite_s7c_cyber_zeroday_cfg.csv": "5b5d93cddd4b0ba8001c427e6b24d9583310a73c9409abb193920170fd9c824d"
+    }
+  },
+  "s7d_factor_decode_svp": {
+    "suite": "s7d",
+    "timestamp_utc": "2026-12-16T10:28:55.394273+00:00",
+    "elapsed_s": 25.041,
+    "authoritative_billed_shots": 180,
+    "account_auth_me_delta": 200,
+    "qubo_factorizer": {
+      "semiprimes": [
+        15,
+        21,
+        35,
+        77,
+        143
+      ],
+      "raw_exact_count": 5,
+      "polish1flip_exact_count": 5,
+      "cluster_polish_exact_count": 5,
+      "records": [
+        {
+          "N": 15,
+          "n_qubo_vars": 5,
+          "job_id": "oj_job_bc90d308153a4cf3",
+          "billed_shots": 20,
+          "execution_time_s": 0.449,
+          "raw_p": 3,
+          "raw_q": 5,
+          "raw_verified": true,
+          "raw_qubo_energy": -3.0,
+          "raw_residual_energy": 0.0,
+          "polish1flip_p": 3,
+          "polish1flip_q": 5,
+          "polish1flip_verified": true,
+          "polish1flip_residual_energy": 0.0,
+          "cluster_polish_p": 3,
+          "cluster_polish_q": 5,
+          "cluster_polish_verified": true,
+          "cluster_polish_residual_energy": 0.0
+        },
+        {
+          "N": 21,
+          "n_qubo_vars": 11,
+          "job_id": "oj_job_59bc2fb8daa74c2a",
+          "billed_shots": 20,
+          "execution_time_s": 0.451,
+          "raw_p": 3,
+          "raw_q": 7,
+          "raw_verified": true,
+          "raw_qubo_energy": -2.0,
+          "raw_residual_energy": 0.0,
+          "polish1flip_p": 3,
+          "polish1flip_q": 7,
+          "polish1flip_verified": true,
+          "polish1flip_residual_energy": 0.0,
+          "cluster_polish_p": 3,
+          "cluster_polish_q": 7,
+          "cluster_polish_verified": true,
+          "cluster_polish_residual_energy": 0.0
+        },
+        {
+          "N": 35,
+          "n_qubo_vars": 15,
+          "job_id": "oj_job_39fbe76dd9a5434a",
+          "billed_shots": 20,
+          "execution_time_s": 0.451,
+          "raw_p": 5,
+          "raw_q": 7,
+          "raw_verified": true,
+          "raw_qubo_energy": -2.0,
+          "raw_residual_energy": 0.0,
+          "polish1flip_p": 5,
+          "polish1flip_q": 7,
+          "polish1flip_verified": true,
+          "polish1flip_residual_energy": 0.0,
+          "cluster_polish_p": 5,
+          "cluster_polish_q": 7,
+          "cluster_polish_verified": true,
+          "cluster_polish_residual_energy": 0.0
+        },
+        {
+          "N": 77,
+          "n_qubo_vars": 25,
+          "job_id": "oj_job_f817fd32f3334634",
+          "billed_shots": 20,
+          "execution_time_s": 0.454,
+          "raw_p": 7,
+          "raw_q": 11,
+          "raw_verified": true,
+          "raw_qubo_energy": -3.0,
+          "raw_residual_energy": 0.0,
+          "polish1flip_p": 7,
+          "polish1flip_q": 11,
+          "polish1flip_verified": true,
+          "polish1flip_residual_energy": 0.0,
+          "cluster_polish_p": 7,
+          "cluster_polish_q": 11,
+          "cluster_polish_verified": true,
+          "cluster_polish_residual_energy": 0.0
+        },
+        {
+          "N": 143,
+          "n_qubo_vars": 30,
+          "job_id": "oj_job_0cf62644eff54565",
+          "billed_shots": 20,
+          "execution_time_s": 0.455,
+          "raw_p": 11,
+          "raw_q": 13,
+          "raw_verified": true,
+          "raw_qubo_energy": -4.0,
+          "raw_residual_energy": 0.0,
+          "polish1flip_p": 11,
+          "polish1flip_q": 13,
+          "polish1flip_verified": true,
+          "polish1flip_residual_energy": 0.0,
+          "cluster_polish_p": 11,
+          "cluster_polish_q": 13,
+          "cluster_polish_verified": true,
+          "cluster_polish_residual_energy": 0.0
+        }
+      ]
+    },
+    "quantum_syndrome_decoder": {
+      "code": "Hamming(7,4)",
+      "raw_verified_count": 3,
+      "raw_ml_optimal_count": 3,
+      "polished_ml_optimal_count": 3,
+      "records": [
+        {
+          "syndrome": [
+            1,
+            0,
+            0
+          ],
+          "n_qubo_vars": 12,
+          "job_id": "oj_job_d4e94eb1068045da",
+          "billed_shots": 20,
+          "execution_time_s": 0.45,
+          "raw_e_hat": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "raw_syndrome_verified": true,
+          "raw_hamming_weight": 1,
+          "raw_matches_ml": true,
+          "raw_qubo_energy": 1.0,
+          "polish1flip_e_hat": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "polish1flip_verified": true,
+          "polish1flip_hamming_weight": 1,
+          "polished_e_hat": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "polished_verified": true,
+          "polished_hamming_weight": 1,
+          "polished_matches_ml": true,
+          "ml_e_hat": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "ml_hamming_weight": 1
+        },
+        {
+          "syndrome": [
+            1,
+            1,
+            0
+          ],
+          "n_qubo_vars": 11,
+          "job_id": "oj_job_39ac4eab414b423d",
+          "billed_shots": 20,
+          "execution_time_s": 0.451,
+          "raw_e_hat": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "raw_syndrome_verified": true,
+          "raw_hamming_weight": 1,
+          "raw_matches_ml": true,
+          "raw_qubo_energy": 1.0,
+          "polish1flip_e_hat": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "polish1flip_verified": true,
+          "polish1flip_hamming_weight": 1,
+          "polished_e_hat": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "polished_verified": true,
+          "polished_hamming_weight": 1,
+          "polished_matches_ml": true,
+          "ml_e_hat": [
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            0
+          ],
+          "ml_hamming_weight": 1
+        },
+        {
+          "syndrome": [
+            1,
+            1,
+            1
+          ],
+          "n_qubo_vars": 10,
+          "job_id": "oj_job_d4b175537ecc409a",
+          "billed_shots": 20,
+          "execution_time_s": 0.45,
+          "raw_e_hat": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          "raw_syndrome_verified": true,
+          "raw_hamming_weight": 1,
+          "raw_matches_ml": true,
+          "raw_qubo_energy": 1.0,
+          "polish1flip_e_hat": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          "polish1flip_verified": true,
+          "polish1flip_hamming_weight": 1,
+          "polished_e_hat": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          "polished_verified": true,
+          "polished_hamming_weight": 1,
+          "polished_matches_ml": true,
+          "ml_e_hat": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          "ml_hamming_weight": 1
+        }
+      ]
+    },
+    "quantum_lattice_svp": {
+      "lattice_dim": 3,
+      "input_basis_col_norms": [
+        6.4807,
+        9.434,
+        14.5258
+      ],
+      "n_qubo_vars_sector0": 8,
+      "job_id": "oj_job_c85dd0aa32f44d20",
+      "billed_shots": 20,
+      "execution_time_s": 0.45,
+      "raw_z": [
+        3,
+        1,
+        -2
+      ],
+      "raw_vector": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "raw_norm": 1.0,
+      "raw_beats_or_matches_lll": true,
+      "polish1flip_z": [
+        3,
+        1,
+        -2
+      ],
+      "polish1flip_norm": 1.0,
+      "polish1flip_beats_or_matches_lll": true,
+      "polished_z": [
+        3,
+        1,
+        -2
+      ],
+      "polished_vector": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "polished_norm": 1.0,
+      "polished_beats_or_matches_lll": true,
+      "lll_shortest_vector": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "lll_norm": 1.0
+    },
+    "artifacts": {
+      "suite_s7d_factor_decode_svp.csv": "974a8106759ba38af45e241cd3e137fb10f8a86cd7040b13f7dc6e5137880e2e"
+    }
+  },
+  "s7e_chem_opt_finance": {
+    "suite": "s7e",
+    "timestamp_utc": "2026-12-16T10:29:53.881950+00:00",
+    "elapsed_s": 58.483,
+    "authoritative_billed_shots": 224,
+    "account_auth_me_delta": 244,
+    "chemistry_h2_2q_bk_bell_frame": {
+      "bond_lengths_angstrom": [
+        0.5,
+        0.735,
+        1.5
+      ],
+      "mean_live_abs_error_vs_fci_ha": 0.113467,
+      "mean_exact_vqe_error_vs_fci_ha": 0.03991545,
+      "shot_compression_ratio_vs_qwc": 1.5,
+      "records": [
+        {
+          "bond_length_angstrom": 0.5,
+          "fci_energy_ha": -1.05516,
+          "hf_energy_ha": -1.042996,
+          "exact_vqe_energy_ha": -1.042996,
+          "exact_vqe_error_ha": 0.01216352,
+          "live_planck2_energy_ha": -1.071141,
+          "live_planck2_se_ha": 0.034719,
+          "live_abs_error_vs_fci_ha": 0.015982,
+          "live_within_2se_of_fci": true,
+          "bell_frame_circuits": 2,
+          "qwc_circuits": 3,
+          "shot_compression_ratio": 1.5,
+          "billed_shots": 48,
+          "execution_modes": [
+            "HYBRID_CIRCUIT_CUTTING",
+            "HYBRID_CIRCUIT_CUTTING"
+          ],
+          "job_ids": [
+            "oj_job_1bfeed950b3a41b0",
+            "oj_job_d2b5f10b5aa44393"
+          ]
+        },
+        {
+          "bond_length_angstrom": 0.735,
+          "fci_energy_ha": -1.137306,
+          "hf_energy_ha": -1.116999,
+          "exact_vqe_energy_ha": -1.116999,
+          "exact_vqe_error_ha": 0.02030704,
+          "live_planck2_energy_ha": -0.965931,
+          "live_planck2_se_ha": 0.086131,
+          "live_abs_error_vs_fci_ha": 0.171375,
+          "live_within_2se_of_fci": true,
+          "bell_frame_circuits": 2,
+          "qwc_circuits": 3,
+          "shot_compression_ratio": 1.5,
+          "billed_shots": 48,
+          "execution_modes": [
+            "HYBRID_CIRCUIT_CUTTING",
+            "HYBRID_CIRCUIT_CUTTING"
+          ],
+          "job_ids": [
+            "oj_job_5c3f77bacb844f27",
+            "oj_job_a572a2a870264473"
+          ]
+        },
+        {
+          "bond_length_angstrom": 1.5,
+          "fci_energy_ha": -0.998149,
+          "hf_energy_ha": -0.910874,
+          "exact_vqe_energy_ha": -0.910874,
+          "exact_vqe_error_ha": 0.0872758,
+          "live_planck2_energy_ha": -0.845105,
+          "live_planck2_se_ha": 0.058665,
+          "live_abs_error_vs_fci_ha": 0.153044,
+          "live_within_2se_of_fci": false,
+          "bell_frame_circuits": 2,
+          "qwc_circuits": 3,
+          "shot_compression_ratio": 1.5,
+          "billed_shots": 48,
+          "execution_modes": [
+            "HYBRID_CIRCUIT_CUTTING",
+            "HYBRID_CIRCUIT_CUTTING"
+          ],
+          "job_ids": [
+            "oj_job_9fc13bfad0db4054",
+            "oj_job_b311e0dd97e44229"
+          ]
+        }
+      ]
+    },
+    "maxcut_64": {
+      "n_nodes": 64,
+      "classical_greedy_local_cut": 599.777,
+      "classical_spectral_gw_cut": 573.219,
+      "qubo_endpoint": {
+        "job_id": "oj_job_df32c8eb93984b56",
+        "billed_shots": 20,
+        "execution_time_s": 0.468,
+        "raw_hw_cut": 623.548,
+        "polish_1flip_cut": 623.548,
+        "sa_polished_cut": 623.548,
+        "raw_ratio_vs_greedy": 1.0396,
+        "polished_ratio_vs_greedy": 1.0396
+      },
+      "ising_endpoint": {
+        "job_id": "oj_job_1da0e3c11dc84c59",
+        "billed_shots": 20,
+        "execution_time_s": 0.462,
+        "raw_hw_cut": 0.0,
+        "polish_1flip_cut": 605.546,
+        "sa_polished_cut": 623.548,
+        "raw_ratio_vs_greedy": 0.0,
+        "polished_ratio_vs_greedy": 1.0396
+      }
+    },
+    "portfolio_20_b5": {
+      "n_assets": 20,
+      "budget": 5,
+      "penalty_lambda": 12.6205,
+      "exact_global_optimum": {
+        "selected_assets": [
+          2,
+          7,
+          10,
+          17,
+          19
+        ],
+        "markowitz_objective": -0.723089,
+        "sharpe_ratio": 1.65052
+      },
+      "classical_greedy": {
+        "selected_assets": [
+          0,
+          2,
+          7,
+          15,
+          17
+        ],
+        "markowitz_objective": -0.709825,
+        "sharpe_ratio": 1.631428
+      },
+      "qubo_endpoint": {
+        "job_id": "oj_job_4854dfb4e75c4181",
+        "billed_shots": 20,
+        "execution_time_s": 0.439,
+        "raw_num_selected": 5,
+        "raw_cardinality_satisfied": true,
+        "raw_markowitz_obj": -0.613862,
+        "raw_sharpe": 1.223236,
+        "polished_selected_assets": [
+          2,
+          7,
+          10,
+          17,
+          19
+        ],
+        "polished_markowitz_obj": -0.723089,
+        "polished_sharpe": 1.65052,
+        "polished_gap_vs_exact": 0.0,
+        "matches_exact_optimum": true
+      },
+      "ising_endpoint": {
+        "job_id": "oj_job_c9b92aec53954615",
+        "billed_shots": 20,
+        "execution_time_s": 0.437,
+        "raw_num_selected": 20,
+        "raw_cardinality_satisfied": false,
+        "raw_markowitz_obj": -1.638963,
+        "raw_sharpe": 1.783228,
+        "polished_selected_assets": [
+          2,
+          7,
+          10,
+          17,
+          19
+        ],
+        "polished_markowitz_obj": -0.723089,
+        "polished_sharpe": 1.65052,
+        "polished_gap_vs_exact": 0.0,
+        "matches_exact_optimum": true
+      }
+    },
+    "artifacts": {
+      "suite_s7e_chem_opt_finance.csv": "2fe253eb5376cb161807eff396dd28c873c028e938a256f11f6edbe68005a14a"
+    }
+  },
+  "holm_bonferroni_headline_statistics": [
+    {
+      "suite": "s7a_N20_acc",
+      "comparison": "NativeQCNN_Coherent_vs_MeasureAndReencode_Ablation",
+      "name_a": "NativeQCNN_Coherent",
+      "name_b": "MeasureAndReencode_Ablation",
+      "metric": "phase_classification_accuracy_N20",
+      "orientation": "maximize",
+      "n_paired_units": 20,
+      "mean_a": 0.95,
+      "sd_a": 0.22360679774997902,
+      "mean_b": 0.5,
+      "sd_b": 0.512989176042577,
+      "mean_diff_a_minus_b": 0.45,
+      "median_diff_a_minus_b": 0.5,
+      "ci_95_low": 0.2,
+      "ci_95_high": 0.7,
+      "bootstrap_resamples": 10000,
+      "cohens_dz": 0.7440410756820878,
+      "hedges_gz": 0.7142794326548042,
+      "improvement_ratio_b_over_a": null,
+      "wilcoxon_stat": 6.0,
+      "wilcoxon_p_raw": 0.006655605482949377,
+      "wilcoxon_note": "exact_or_asymptotic_two_sided",
+      "favored_by_95ci": "NativeQCNN_Coherent",
+      "holm_bonferroni_p_adj": 0.026622421931797507,
+      "significant_holm_005": true
+    },
+    {
+      "suite": "s7a_N20_mse",
+      "comparison": "NativeQCNN_Coherent_vs_MeasureAndReencode_Ablation",
+      "name_a": "NativeQCNN_Coherent",
+      "name_b": "MeasureAndReencode_Ablation",
+      "metric": "phase_expectation_sq_error_N20",
+      "orientation": "minimize",
+      "n_paired_units": 20,
+      "mean_a": 0.5625974557001324,
+      "sd_a": 0.21358409322475827,
+      "mean_b": 0.9503280922179878,
+      "sd_b": 0.6732419271345698,
+      "mean_diff_a_minus_b": -0.38773063651785544,
+      "median_diff_a_minus_b": -0.4732910419500087,
+      "ci_95_low": -0.6822929222502063,
+      "ci_95_high": -0.08366118359690715,
+      "bootstrap_resamples": 10000,
+      "cohens_dz": -0.5505151767849713,
+      "hedges_gz": -0.5284945697135724,
+      "improvement_ratio_b_over_a": 1.689179505860613,
+      "wilcoxon_stat": 55.0,
+      "wilcoxon_p_raw": 0.06372261047363281,
+      "wilcoxon_note": "exact_or_asymptotic_two_sided",
+      "favored_by_95ci": "NativeQCNN_Coherent",
+      "holm_bonferroni_p_adj": 0.19116783142089844,
+      "significant_holm_005": false
+    },
+    {
+      "suite": "s7a_live_N8_mse",
+      "comparison": "Live_Planck2_NativeQCNN_vs_MeasureAndReencode_Ablation",
+      "name_a": "Live_Planck2_NativeQCNN",
+      "name_b": "MeasureAndReencode_Ablation",
+      "metric": "phase_expectation_sq_error_live_N8",
+      "orientation": "minimize",
+      "n_paired_units": 8,
+      "mean_a": 0.6414930555555556,
+      "sd_a": 0.37717873657935896,
+      "mean_b": 0.9148179040474039,
+      "sd_b": 0.7077959613571915,
+      "mean_diff_a_minus_b": -0.2733248484918483,
+      "median_diff_a_minus_b": -0.28683236295649556,
+      "ci_95_low": -0.6384898132470238,
+      "ci_95_high": 0.11020962318382097,
+      "bootstrap_resamples": 10000,
+      "cohens_dz": -0.47937224446506144,
+      "hedges_gz": -0.42610866174672124,
+      "improvement_ratio_b_over_a": 1.426076083169972,
+      "wilcoxon_stat": 8.0,
+      "wilcoxon_p_raw": 0.1953125,
+      "wilcoxon_note": "exact_or_asymptotic_two_sided",
+      "favored_by_95ci": "INDISTINGUISHABLE_95CI",
+      "holm_bonferroni_p_adj": 0.25,
+      "significant_holm_005": false
+    },
+    {
+      "suite": "s7b_memstack_N32",
+      "comparison": "PureQuantumMemoryStack_Coherent_vs_PureQuantumMemoryStack_EB_Z",
+      "name_a": "PureQuantumMemoryStack_Coherent",
+      "name_b": "PureQuantumMemoryStack_EB_Z",
+      "metric": "bell_overlap_test_mse_N32",
+      "orientation": "minimize",
+      "n_paired_units": 32,
+      "mean_a": 0.04345910474442752,
+      "sd_a": 0.027362013605050615,
+      "mean_b": 0.13640692688122463,
+      "sd_b": 0.09635418426501,
+      "mean_diff_a_minus_b": -0.09294782213679711,
+      "median_diff_a_minus_b": -0.08294397204757889,
+      "ci_95_low": -0.1173893704278014,
+      "ci_95_high": -0.06849292793115215,
+      "bootstrap_resamples": 10000,
+      "cohens_dz": -1.2989129965871213,
+      "hedges_gz": -1.2672321917923135,
+      "improvement_ratio_b_over_a": 3.1387422194589782,
+      "wilcoxon_stat": 0.0,
+      "wilcoxon_p_raw": 4.656612873077393e-10,
+      "wilcoxon_note": "exact_or_asymptotic_two_sided",
+      "favored_by_95ci": "PureQuantumMemoryStack_Coherent",
+      "holm_bonferroni_p_adj": 2.7939677238464355e-09,
+      "significant_holm_005": true
+    },
+    {
+      "suite": "s7c_zeroday_N40",
+      "comparison": "ZeroDay_Anomaly_TrashInfidelity_vs_Benign_TrashInfidelity",
+      "name_a": "ZeroDay_Anomaly_TrashInfidelity",
+      "name_b": "Benign_TrashInfidelity",
+      "metric": "anomaly_score_N20_vs_N20",
+      "orientation": "maximize",
+      "n_paired_units": 20,
+      "mean_a": 0.6576092330929353,
+      "sd_a": 0.1833246367584083,
+      "mean_b": 0.0075650547126547615,
+      "sd_b": 0.005977633643605606,
+      "mean_diff_a_minus_b": 0.6500441783802805,
+      "median_diff_a_minus_b": 0.5570954138246875,
+      "ci_95_low": 0.5735082435018198,
+      "ci_95_high": 0.7323838345884182,
+      "bootstrap_resamples": 10000,
+      "cohens_dz": 3.510620310897679,
+      "hedges_gz": 3.3701954984617717,
+      "improvement_ratio_b_over_a": null,
+      "wilcoxon_stat": 0.0,
+      "wilcoxon_p_raw": 1.9073486328125e-06,
+      "wilcoxon_note": "exact_or_asymptotic_two_sided",
+      "favored_by_95ci": "ZeroDay_Anomaly_TrashInfidelity",
+      "holm_bonferroni_p_adj": 9.5367431640625e-06,
+      "significant_holm_005": true
+    },
+    {
+      "suite": "s7c_live_zeroday_N8",
+      "comparison": "Live_Planck2_ZeroDay_Score_vs_Live_Planck2_Benign_Score",
+      "name_a": "Live_Planck2_ZeroDay_Score",
+      "name_b": "Live_Planck2_Benign_Score",
+      "metric": "live_trash_infidelity_N4_vs_N4",
+      "orientation": "maximize",
+      "n_paired_units": 4,
+      "mean_a": 0.6770833333333333,
+      "sd_a": 0.1780000780274486,
+      "mean_b": 0.0,
+      "sd_b": 0.0,
+      "mean_diff_a_minus_b": 0.6770833333333333,
+      "median_diff_a_minus_b": 0.6875,
+      "ci_95_low": 0.53125,
+      "ci_95_high": 0.8125,
+      "bootstrap_resamples": 10000,
+      "cohens_dz": 3.803837283874242,
+      "hedges_gz": 2.766427115544903,
+      "improvement_ratio_b_over_a": null,
+      "wilcoxon_stat": 0.0,
+      "wilcoxon_p_raw": 0.125,
+      "wilcoxon_note": "exact_or_asymptotic_two_sided",
+      "favored_by_95ci": "Live_Planck2_ZeroDay_Score",
+      "holm_bonferroni_p_adj": 0.25,
+      "significant_holm_005": false
+    }
+  ],
+  "honest_findings_and_limitations": [
+    "S7a NativeQCNN: 4Q->2Q->1Q NativeQCNN (0 nn.Linear, k_eff=4 HYBRID_CIRCUIT_CUTTING) achieves 95.00% on N=20 exact Cluster-Ising ground states vs 50.00% for Theorem-4 measure-and-reencode ablation, and 75.00% live on Planck 2 (24 shots/state, MAE=0.1479); 24-shot binomial noise is transparently visible near the critical point.",
+    "S7c Zero-Day Parity Honesty: PureQuantumStateAutoencoder (0 nn.Linear, benign-only) achieves ROC-AUC=1.0000 (live N=8 ROC-AUC=1.0000, MAE=0.0429), matching its DequantizedClassicalSurrogate, IsolationForest, and OneClassSVM on classical telemetry (no classical-data advantage claimed).",
+    "S7d Raw vs Polished QUBO Honesty: Raw 20-shot Planck 2 optical QUBO outcomes are reported side-by-side with 1-flip deterministic polish and cluster/SA polish across N=15..143 factorization (raw verified=5/5, 1-flip=5/5, cluster=5/5), Hamming(7,4) decoding (raw verified=3/3), and 3D SVP; QUBO factoring does NOT give Shor's asymptotic scaling.",
+    "S7a Planck 2 Hardware Cut-Ceiling Discovery: Two live 24-shot diagnostic jobs (oj_job_7b04508653f3421e with unstripped cx;rz(0);cx and oj_job_d37ab17932e64470 at k_eff=5, 7 2Q gates) triggered NATIVE_BLOCH_FALLBACK, revealing that Planck 2's live cutting threshold on connected 4Q circuits is k_eff<=4; commuting CX(0,2)/CX(1,3) ahead of CZ(0,1) and cancelling H(0),H(1) into NativeQCNN Stage-1 ZZ reduced total cuts to k_eff=4 (6 CX gates), achieving 8/8 (100%) HYBRID_CIRCUIT_CUTTING execution.",
+    "S7e H2 Ansatz Local Minimum, Finite-Shot Variance & /v1/solve/ising Sign Discovery: The real-only 5-angle RY-ZZ-RY ansatz without RZ phases converged to the Hartree-Fock basin (mean exact VQE error vs FCI=0.0399 Ha > 1.6e-3 Ha chemical accuracy; 24-shot/group live Planck 2 BellFrame mean abs error=0.1135 Ha) while verifying 1.5x measurement-circuit compression vs QWC (2 vs 3 circuits/geometry). On /v1/solve/qubo, MaxCut-64 hit 623.55 RAW (beating Greedy 599.78 & GW 573.22) and Portfolio-20 hit exact cardinality k=5 RAW (polished obj=-0.7231, Sharpe=1.6505 = exact global optimum), whereas /v1/solve/ising uses the negated Ising objective -s^T J s - h^T s causing un-negated positive-J calls to return all-aligned raw spins (raw MaxCut=0.0, Portfolio k=20) before local/swap polish."
+  ]
+}

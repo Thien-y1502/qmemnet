@@ -1,0 +1,89 @@
+{
+  "project_id": "qmemnet_v3_planck2_suite_s7",
+  "metrics": [
+    {
+      "metric_id": "s7a_qcnn_phase_accuracy",
+      "formula": "(1/N) * sum_{i=1}^N I[(<Z_out>_i < 0) == y_i]",
+      "population": "Held-out 4Q Periodic Cluster-Ising ground states (N=20 exact; N=8 live Planck 2)",
+      "conditioning": "0 classical nn.Linear weights; k_eff=4 HYBRID_CIRCUIT_CUTTING; 24 shots/state live",
+      "numerator": "Count of correctly classified quantum phases",
+      "denominator": "N held-out ground states",
+      "unit": "accuracy proportion in [0, 1]",
+      "orientation": "maximize",
+      "independent_unit": "quantum_ground_state (N=20 sim; N=8 live)",
+      "aggregation": "mean + 10,000 paired bootstrap 95% CI & Wilcoxon test vs measure-and-reencode ablation",
+      "undefined_policy": "UNDEFINED",
+      "data_source": "results_v3/suite_s7a_native_qdl.csv"
+    },
+    {
+      "metric_id": "s7a_qcbm_live_mmd_loss",
+      "formula": "(p_live - q_BAS)^T K_RBF (p_live - q_BAS) with sigmas=(0.5, 1.0, 2.0)",
+      "population": "4-qubit 2x2 Bars-and-Stripes distribution (6 valid patterns)",
+      "conditioning": "40 live Planck 2 Born-sampling shots per job (untrained vs trained; k_eff=3)",
+      "numerator": "none",
+      "denominator": "none",
+      "unit": "squared MMD >= 0",
+      "orientation": "minimize",
+      "independent_unit": "qcbm_parameter_checkpoint",
+      "aggregation": "direct live empirical Born histogram evaluation",
+      "undefined_policy": "NOT_APPLICABLE",
+      "data_source": "results_v3/suite_s7a_native_qdl.csv"
+    },
+    {
+      "metric_id": "s7b_mps_64q_truncation_and_memory",
+      "formula": "sum_{svd} (sum_{k > chi_max} s_k^2 / sum_k s_k^2); RAM = sum_i A[i].nbytes / 1e6",
+      "population": "Non-Clifford 6-layer ZZBrickwork and NativeQCNN across n in {8,12,16,24,32,48,64}",
+      "conditioning": "default.mps mixed-canonical SVD with chi_max in {16, 32}",
+      "numerator": "Discarded singular-value weight squared",
+      "denominator": "Total singular-value weight squared",
+      "unit": "dimensionless truncation weight; megabytes (MB)",
+      "orientation": "minimize",
+      "independent_unit": "circuit_width_and_bond_dim",
+      "aggregation": "exact per-configuration diagnostic",
+      "undefined_policy": "UNDEFINED",
+      "data_source": "results_v3/suite_s7b_mps64_and_native_bench.csv"
+    },
+    {
+      "metric_id": "s7c_zeroday_roc_auc_and_mae",
+      "formula": "ROC_AUC(y, 1 - F_trash); MAE = (1/8) sum |score_live - score_surrogate|",
+      "population": "Held-out benign & polymorphic zero-day telemetry windows (N=40 sim; N=8 live Planck 2)",
+      "conditioning": "Strict benign-only training (0 malware labels, 0 nn.Linear, k_eff=4, 24 shots/sample live)",
+      "numerator": "Area under ROC curve / sum of absolute live-vs-surrogate score diffs",
+      "denominator": "1 / N=8 live samples",
+      "unit": "ROC-AUC in [0, 1]; dimensionless MAE in [0, 1]",
+      "orientation": "maximize",
+      "independent_unit": "heldout_telemetry_window",
+      "aggregation": "ROC-AUC, PR-AUC, and 10,000 paired bootstrap CI on anomaly separation",
+      "undefined_policy": "UNDEFINED",
+      "data_source": "results_v3/suite_s7c_cyber_zeroday_cfg.csv"
+    },
+    {
+      "metric_id": "s7d_s7e_raw_and_polished_accuracy",
+      "formula": "Exact verification indicators (p*q==N, (H e)%2==s, ||Bz||<=||v_LLL||), |E_live - E_FCI|, MaxCut value, Markowitz obj",
+      "population": "5 semiprimes, 3 Hamming(7,4) syndromes, 3D skewed lattice, 3 H2 bond lengths, MaxCut-64, Portfolio-20",
+      "conditioning": "20 shots/call on /v1/solve/qubo & /v1/solve/ising; 24 shots/group on BellFrameEstimatorV2",
+      "numerator": "Verified count or energy/objective error",
+      "denominator": "Total instances tested",
+      "unit": "counts, Hartree, cut weight, Markowitz objective, Sharpe ratio",
+      "orientation": "minimize",
+      "independent_unit": "problem_instance",
+      "aggregation": "instance-level raw and polished reporting with exact classical/FCI baselines",
+      "undefined_policy": "UNDEFINED",
+      "data_source": "results_v3/suite_s7d_factor_decode_svp.csv; results_v3/suite_s7e_chem_opt_finance.csv"
+    },
+    {
+      "metric_id": "suite_s7_authoritative_billed_shots",
+      "formula": "sum_{j in S7} billed_shots_j reconciled against ShotBudgetGuard(950) and account GET /v1/auth/me before/after snapshots",
+      "population": "Entire Suite S7 live Planck 2 campaign (S7a-S7e + 2 cut-compiler diagnostic probes)",
+      "conditioning": "Hard fail-closed cap <= 950 shots; internal receipt reconciliation_gap == 0; concurrent external shared-key shots reported separately",
+      "numerator": "none",
+      "denominator": "none",
+      "unit": "shots",
+      "orientation": "minimize",
+      "independent_unit": "suite_s7_campaign",
+      "aggregation": "authoritative provider delta reconciled against SHA-256 receipts",
+      "undefined_policy": "NOT_APPLICABLE",
+      "data_source": "results_v3/suite_s7_receipt_ledger.json"
+    }
+  ]
+}

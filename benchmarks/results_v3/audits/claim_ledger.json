@@ -1,0 +1,129 @@
+{
+  "project_id": "qmemnet_v3_planck2_suite_s7",
+  "claims": [
+    {
+      "id": "C8",
+      "text": "Pure quantum-to-quantum NativeQCNN (4Q->2Q->1Q, 0 nn.Linear, k_eff=4 HYBRID_CIRCUIT_CUTTING) achieves 95.00% accuracy on N=20 held-out Cluster-Ising ground states vs 50.00% for measure-and-reencode ablation, and 75.00% live on Planck 2 (24 shots/state, MAE=0.1479); 4Q QCBM (k_eff=3, 40 shots/job) reduces live Planck 2 Bars-and-Stripes MMD from 0.0670 to 0.0191 (1-TVD: 0.375 -> 0.525).",
+      "type": "comparative",
+      "status": "SUPPORTED",
+      "scope": "4-qubit Cluster-Ising SPT phase recognition with exact fused 4-cut state prep+QCNN and 4-qubit Bars-and-Stripes Born machine on Ojanvu Planck 2 (k_eff<=4).",
+      "manuscript_allowed": true,
+      "allowed_sections": [
+        "Abstract",
+        "Results",
+        "Discussion",
+        "Conclusion"
+      ],
+      "evidence": [
+        {
+          "type": "hardware_experiment",
+          "ref": "results_v3/suite_s7a_native_qdl.csv"
+        },
+        {
+          "type": "hardware_receipts",
+          "ref": "results_v3/suite_s7_receipt_ledger.json"
+        }
+      ],
+      "contradicting_evidence": []
+    },
+    {
+      "id": "C9",
+      "text": "QMemNet v3.0 default.mps matches default.statevector to <1e-12 at n=8,10 and scales non-Clifford 6-layer ZZBrickwork and hierarchical NativeQCNN to 64 qubits in 0.303s and 0.377s (chi_max=32, 0.537-0.578 MB RAM vs 2.95e11 GB dense statevector), while QuantumEquivariantLayer satisfies exact Z2/SU2/S4 equivariance (<1e-12 commutator error) and PureQuantumMemoryStack beats EB controls.",
+      "type": "algorithmic",
+      "status": "SUPPORTED",
+      "scope": "Low-to-moderate entanglement non-Clifford circuits (bond dimension chi_max<=32) and exact small-qubit CPTP/Gibbs/diffusion native models.",
+      "manuscript_allowed": true,
+      "allowed_sections": [
+        "Abstract",
+        "Methods",
+        "Results",
+        "Conclusion"
+      ],
+      "evidence": [
+        {
+          "type": "simulation_benchmark",
+          "ref": "results_v3/suite_s7b_mps64_and_native_bench.csv"
+        },
+        {
+          "type": "statistical_test",
+          "ref": "results_v3/suite_s7_summary.json#holm_bonferroni_headline_statistics"
+        }
+      ],
+      "contradicting_evidence": []
+    },
+    {
+      "id": "C10",
+      "text": "Unsupervised benign-only QuantumZeroDayDetector (0 nn.Linear, 0 malware labels, k_eff=4 HYBRID_CIRCUIT_CUTTING) executes live on Planck 2 (N=8 live ROC-AUC=1.0000, MAE=0.0429) at parity with DequantizedClassicalSurrogate, IsolationForest, and OneClassSVM on classical telemetry (no classical-data quantum advantage claimed), while 12-node CFG QuantumGraphMotifSelector executes live on /v1/solve/qubo.",
+      "type": "descriptive",
+      "status": "SUPPORTED",
+      "scope": "Classical synthetic zero-day telemetry and 12-node CFG motif QUBO; framed strictly as hardware feasibility and dequantization parity.",
+      "manuscript_allowed": true,
+      "allowed_sections": [
+        "Results",
+        "Discussion",
+        "Limitations"
+      ],
+      "evidence": [
+        {
+          "type": "hardware_experiment",
+          "ref": "results_v3/suite_s7c_cyber_zeroday_cfg.csv"
+        },
+        {
+          "type": "hardware_receipts",
+          "ref": "results_v3/suite_s7_receipt_ledger.json"
+        }
+      ],
+      "contradicting_evidence": []
+    },
+    {
+      "id": "C11",
+      "text": "Live Planck 2 /v1/solve/qubo executes binary-multiplication factorization across N in {15,21,35,77,143} (5-30 QUBO vars; raw verified=5/5, 1-flip=5/5, cluster-polished=5/5), Hamming(7,4) syndrome decoding (raw verified=3/3, polished ML=3/3), and 3D skewed lattice SVP (raw norm=1.0000, polished=1.0000 vs LLL=1.0000).",
+      "type": "descriptive",
+      "status": "SUPPORTED",
+      "scope": "Small-scale optical QUBO demonstrations on Planck 2 (/v1/solve/qubo, 20 shots/call); explicitly disclaims Shor polynomial complexity.",
+      "manuscript_allowed": true,
+      "allowed_sections": [
+        "Results",
+        "Discussion",
+        "Limitations"
+      ],
+      "evidence": [
+        {
+          "type": "hardware_experiment",
+          "ref": "results_v3/suite_s7d_factor_decode_svp.csv"
+        },
+        {
+          "type": "hardware_receipts",
+          "ref": "results_v3/suite_s7_receipt_ledger.json"
+        }
+      ],
+      "contradicting_evidence": []
+    },
+    {
+      "id": "C12",
+      "text": "BellFrameEstimatorV2 executes 2Q Bravyi-Kitaev H2 VQE across R in {0.5, 0.735, 1.5} A live on Planck 2 with 1.5x fewer circuits than QWC (2 vs 3 circuits/geometry, mean live abs error vs FCI=0.1135 Ha at 24 shots/group), while live /v1/solve/qubo and /v1/solve/ising execute 64-node MaxCut and 20-asset B=5 Markowitz portfolios within 936/950 total Suite S7 shots.",
+      "type": "complexity_resource",
+      "status": "SUPPORTED",
+      "scope": "2Q tapered H2 Bravyi-Kitaev VQE readout and 20-64 variable optical QUBO/Ising optimization on Planck 2; finite-shot VQE variance reported honestly.",
+      "manuscript_allowed": true,
+      "allowed_sections": [
+        "Abstract",
+        "Results",
+        "Discussion",
+        "Limitations",
+        "Conclusion"
+      ],
+      "evidence": [
+        {
+          "type": "hardware_experiment",
+          "ref": "results_v3/suite_s7e_chem_opt_finance.csv"
+        },
+        {
+          "type": "hardware_receipts",
+          "ref": "results_v3/suite_s7_receipt_ledger.json"
+        }
+      ],
+      "contradicting_evidence": []
+    }
+  ]
+}

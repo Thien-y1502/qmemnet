@@ -1,0 +1,32 @@
+{
+  "schema_version": "qmemnet.v3.suite_s7_anchor.v1",
+  "timestamp_utc": "2026-12-16T09:58:39.407004+00:00",
+  "hard_shot_cap": 950,
+  "calibrated_bit_order": "little",
+  "auth_me_before": {
+    "used_shots": 79446,
+    "effective_quota": 100000,
+    "remaining_shots": 20554
+  },
+  "health_status": "ok",
+  "device": {
+    "id": "qpu_254f9eac3455",
+    "name": "alpha",
+    "lab_id": "lab_46c009ed17e8",
+    "lab_name": "HYD-01",
+    "serial_port": "COM3",
+    "os_type": "windows",
+    "device_model": "Planck 2",
+    "max_qubits": 336,
+    "max_qubo_vars": 512,
+    "max_hybrid_qubo_vars": 1000000,
+    "max_hybrid_blocks": 30,
+    "queue_paused": false,
+    "qubits": 336,
+    "status": "ONLINE",
+    "optical_status": "PASS",
+    "total_jobs": 14080,
+    "last_heartbeat": "2026-12-16T09:58:44Z",
+    "is_physically_present": true
+  }
+}

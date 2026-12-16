@@ -1,0 +1,38 @@
+{
+  "project_id": "qmemnet_v3_planck2_suite_s7",
+  "assumptions": [
+    {
+      "id": "A6_S7_CutCeilingAndBitOrder",
+      "statement": "All live production non-Clifford Suite S7 circuits obey k_eff <= 4 after dag_zz_fuse + zero-angle stripping and decode under Planck 2 little-endian bit order.",
+      "proof_role": "Prevents NATIVE_BLOCH_FALLBACK and guarantees unbiased expectation/Born probability decoding.",
+      "domain_meaning": "Hardware hybrid circuit cutting on connected 4Q circuits empirically succeeds up to 4 effective non-Clifford two-qubit cuts (5 cuts triggered fallback in diagnostic probe oj_job_d37ab17932e64470).",
+      "testable": true,
+      "plausibility_evidence": "Verified on 24/24 (100%) live production S7a/S7c/S7e /v1/jobs receipts (2 earlier 24-shot probes explicitly isolated the k_eff=5 fallback boundary).",
+      "violation_consequence": "CutBudgetExceededError halts execution before wasting shots.",
+      "stress_test": "Pre-dispatch count_effective_zz_cuts assertion (k_eff<=4) on every production S7a, S7c, S7e circuit.",
+      "relaxation_path": "Fuse commuting prep gates and prune intra-register ZZ angles during constrained training."
+    },
+    {
+      "id": "A7_MPSAreaLawEntanglement",
+      "statement": "Shallow non-Clifford ZZBrickwork (6L) and hierarchical NativeQCNN maintain bounded bipartite entanglement accurately represented at chi_max <= 32.",
+      "proof_role": "Enables polynomial O(n * chi^3) memory and runtime scaling to 64 qubits.",
+      "domain_meaning": "Deep volume-law random circuits would saturate chi_max and incur large truncation error.",
+      "testable": true,
+      "plausibility_evidence": "64Q truncation error at chi_max=32 is 5.790e-19 (ZZBrickwork) and 5.852e-06 (NativeQCNN).",
+      "violation_consequence": "MPS cumulative truncation error grows monotonically and biases observables.",
+      "stress_test": "Direct chi_max=16 vs chi_max=32 comparison across n=8..64 and <1e-12 check vs statevector at n=8,10.",
+      "relaxation_path": "Increase chi_max or execute on physical quantum hardware."
+    },
+    {
+      "id": "A8_NoClassicalAdvantageOverclaim",
+      "statement": "Classical-input models (S7c ZeroDay) and heuristic QUBO solvers (S7d/S7e) do not imply asymptotic quantum speedup over classical ML or Shor's algorithm.",
+      "proof_role": "Protects scientific integrity and bounds manuscript claims strictly to verified evidence.",
+      "domain_meaning": "Low-magic circuits on classical inputs are dequantizable; binary-multiplication QUBO faces exponential barriers at cryptographic bit-widths.",
+      "testable": true,
+      "plausibility_evidence": "Audited via DequantizedClassicalSurrogate, IsolationForest, OneClassSVM, exact FCI/ML/LLL/Markowitz, and raw-vs-polished QUBO reporting.",
+      "violation_consequence": "Scientifically invalid advantage claims rejected by peer review.",
+      "stress_test": "Side-by-side raw hardware vs classical frontier tables in S7c, S7d, S7e.",
+      "relaxation_path": "Confine coherent quantum separation claims strictly to quantum-state inputs (S1, S7a, S7b)."
+    }
+  ]
+}

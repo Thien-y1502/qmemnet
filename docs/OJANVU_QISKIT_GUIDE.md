@@ -95,18 +95,26 @@ with Batch(backend=backend, spatial_multiplex=True) as batch:
 
 ---
 
-## 3. Respecting Planck 2's Physical Compiler Regimes (`k <= 5` Cuts)
+## 3. Respecting Planck 2's Physical Compiler Regimes & Connected-4Q `k_eff <= 4` Finding
 
 Ojanvu `Planck 2` executes gate-model circuits across three regimes:
 
 | Execution Mode | Effective Non-Clifford Cuts ($k_{\mathrm{eff}}$) | Physical Behavior |
 |---|---|---|
 | `NATIVE_CLIFFORD_MBQC` | $k_{\mathrm{eff}} = 0$ | Exact stabilizer / photonic cluster-state MBQC up to **full `336` qubits** (`Bell ZZ/XX/YY`, `16×21` 2D Cluster all live-verified `>99.9%`!) |
-| `HYBRID_CIRCUIT_CUTTING` | $1 \le k_{\mathrm{eff}} \le 5$ | High-fidelity hybrid circuit cutting (fuses `cx u,v; rz(θ) v; cx u,v;` into **1 `ZZ` cut**) |
-| `NATIVE_BLOCH_FALLBACK` | $k_{\mathrm{eff}} \ge 6$ | Approximate single-qubit Bloch-product fallback (entanglement loss — blocked fail-closed by default!) |
+| `HYBRID_CIRCUIT_CUTTING` | $1 \le k_{\mathrm{eff}} \le 4$ *(connected 4Q)* / $\le 5$ *(disjoint blocks)* | High-fidelity hybrid circuit cutting (fuses `cx u,v; rz(θ) v; cx u,v;` into **1 `ZZ` cut**) |
+| `NATIVE_BLOCH_FALLBACK` | $k_{\mathrm{eff}} \ge 5$ *(connected 4Q)* / $\ge 6$ *(general)* | Approximate single-qubit Bloch-product fallback (entanglement loss — blocked fail-closed by default!) |
 
-### Three Compiler Guarantees Built Into `QMemNet v2.0`
-1. **Fail-Closed Cut Protection:** `allow_bloch_fallback=False` raises `CutBudgetExceededError` before any cloud shots are billed if $k_{\mathrm{eff}} > 5$.
+### Live Suite S7a Hardware Cut-Ceiling Discovery (Connected 4-Qubit Circuits: `k_eff <= 4`)
+During `QMemNet v3.0` Suite S7a live validation on `Planck 2` (`qpu_254f9eac3455`), two 24-shot diagnostic jobs revealed a sharper live cutting boundary for **fully connected 4-qubit circuits** than the nominal 5-cut limit observed on disjoint 2Q+2Q pairs:
+- **`oj_job_7b04508653f3421e`** (`s7a_qcnn_h010_unstripped_zero_zz`, `k_eff = 7` due to unstripped `cx; rz(0); cx` identity pairs): triggered **`NATIVE_BLOCH_FALLBACK`**.
+- **`oj_job_d37ab17932e64470`** (`s7a_qcnn_h010_keff5_boundary_probe`, `k_eff = 5`, 7 two-qubit gates on connected 4Q): triggered **`NATIVE_BLOCH_FALLBACK`** (`3.054 s`).
+- **Compiler Fix (`k_eff = 4`, 6 `CX` gates):** Stripping zero-angle `ZZ` gates, commuting `CX(0,2)/CX(1,3)` ahead of `CZ(0,1)`, and canceling adjacent `H(0), H(1)` to fuse Cluster-Ising ring state preparation into Stage-1 `NativeQCNN` `ZZ` interactions lowered the total cut count to **`k_eff = 4`** (`6` `CX` gates), achieving **`8/8` (`100%`) `HYBRID_CIRCUIT_CUTTING`** execution across `oj_job_faa2b64f182c44b1` ... `oj_job_31a9bfdda4e74c29` (plus `8/8` `HYBRID_CIRCUIT_CUTTING` on 4Q `QuantumZeroDayDetector` and `2/2` on 4Q `QuantumBornMachine` at `k_eff = 3`).
+
+> **Developer Best Practice:** For connected 4-qubit non-Clifford circuits targeting live `Planck 2`, strip `|theta| < 1e-12` rotations, run `dag_zz_fuse`, and target **`k_eff <= 4`** via `LowShotWorkflowAudit(max_cuts=4)`.
+
+### Three Compiler Guarantees Built Into `QMemNet v3.0`
+1. **Fail-Closed Cut Protection:** `allow_bloch_fallback=False` raises `CutBudgetExceededError` before any cloud shots are billed if the cut budget is exceeded.
 2. **Commutation-Aware `dag_zz_fuse`:** Rescued `20/20` interleaved QAOA, Trotterized Ising, brickwork QDL, and IQP circuits from $k_{\mathrm{raw}} \in [8, 16]$ down to $k_{\mathrm{fused}} \le 5$ (`0.0%` fallback rate, max unitary Frobenius error `9.848e-15`, reducing live Planck 2 TVD **`2.50×`** from `0.1631` to `0.0652`).
 3. **1-Cut Destructive-Bell & Bell-Frame Grouping:** Replaces textbook `CSWAP` ($k_{\mathrm{eff}} \ge 8$) with `1` `CX` per qubit pair, and packs paired `{XX, YY, ZZ}` observables into a single Clifford Bell readout (`3.0×` circuit compression on 4Q Heisenberg, `1.5×` on 2Q Bravyi–Kitaev H$_2$, `1.25×` structural boundary on 4Q Jordan–Wigner H$_2$).
 
@@ -198,23 +206,34 @@ solver = BlockOpticalLinearSolver(
 
 ---
 
-## 7. Direct Coherent Optical QUBO, Hybrid BQM & Ising Solvers
+## 7. Direct Coherent Optical QUBO, Hybrid BQM & Ising Solvers (Plus Live `/v1/solve/ising` Sign Finding)
+
+Planck 2's **`/v1/solve/qubo`** endpoint (`<= 512` dense binary variables, `~0.45 s`/job) demonstrated `100%` raw exact performance across Suite S7c–S7e (`9/9` RAW exact on `QUBOFactorizer 15..143`, `Hamming(7,4)`, and `3D SVP`; `1.000` precision/recall RAW on 12-node CFG motif; `623.548` RAW on `MaxCut-64` beating Greedy `+3.96%` & GW `+8.78%`; exact RAW cardinality `k = 5` on `Portfolio-20`).
+
+### Live Suite S7e Hardware Finding: `/v1/solve/ising` Negated-Sign Convention
+Side-by-side live probes in Suite S7e revealed that Planck 2's `/v1/solve/ising` endpoint minimizes the **negated** Ising energy
+$$E_{\text{API}}(s) = -s^\top J s - h^\top s \quad\text{(maximizing } +s^\top J s + h^\top s\text{)},$$
+rather than the standard textbook convention $+s^\top J s + h^\top s$:
+- **`MaxCut-64` (`oj_job_1da0e3c11dc84c59`, `20` shots, `0.462 s`):** Passing positive antiferromagnetic $J_{ij} > 0$ directly returned an all-aligned spin vector (`raw_hw_cut = 0.0`), whereas `/v1/solve/qubo` (`oj_job_df32c8eb93984b56`) on the identical graph returned **`raw_hw_cut = 623.548`** immediately!
+- **`Portfolio-20` (`oj_job_c9b92aec53954615`, `20` shots, `0.437 s`):** Passing un-negated $(J, h)$ selected all `20` assets raw (`raw_num_selected = 20`, violating $B=5$), whereas `/v1/solve/qubo` (`oj_job_4854dfb4e75c4181`) satisfied exact cardinality **`raw_num_selected = 5`** natively!
+
+> **Developer Best Practice:** Prefer `/v1/solve/qubo` (`backend.solve_qubo(Q)`) for dense binary optimization up to `512` variables, or pass **`(-J, -h)`** when targeting `/v1/solve/ising` directly to minimize $+s^\top J s + h^\top s$!
 
 ```python
 import numpy as np
 from qmemnet.ojanvu import OjanvuProvider
-from qmemnet.solvers import OpticalIsingSolver, OpticalQUBOSelector
+from qmemnet.solvers import OpticalIsingSolver
 
 backend = OjanvuProvider().get_backend("planck2_replay")  # or "planck2"
 
-# Dense QUBO (up to 512 binary variables): min x^T Q x
+# Recommended: Dense QUBO (up to 512 binary variables): min x^T Q x
 Q = np.array([[-2.0, 1.5, 0.5], [1.5, -3.0, 1.0], [0.5, 1.0, -1.5]])
 qubo_res = backend.solve_qubo(Q, shots=20, annealing_steps=30)
 print("QUBO:", qubo_res.bitstring, qubo_res.energy, qubo_res.job_id)
 
-# Coherent Ising spin glass: min s^T J s + h^T s
+# Coherent Ising spin glass: negate (J, h) if targeting live /v1/solve/ising for min (+s^T J s + h^T s)
 J = np.array([[0.0, 0.8], [0.8, 0.0]])
 h = np.array([-0.5, 0.2])
-ising_res = OpticalIsingSolver(shots=20).solve(J, h, backend=backend)
+ising_res = OpticalIsingSolver(shots=20).solve(-J, -h, backend=backend)
 print("Ising:", ising_res.spins, ising_res.energy, ising_res.job_id)
 ```

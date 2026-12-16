@@ -1,22 +1,23 @@
-# Live Ojanvu `Planck 2` 336Q Hardware Benchmark Report (`QMemNet v2.0.0`)
+# Combined Live Ojanvu `Planck 2` 336Q Hardware Benchmark Report (`QMemNet v2.0 + v3.0`: `S1–S7`)
 
-All six experimental suites (`S1`–`S6`) in `benchmarks/run_planck2_v2_campaign.py` were executed live on **Ojanvu Quantum Labs' `Planck 2`** 336-mode optical quantum processor (`device_id: qpu_254f9eac3455`, device name `alpha`, lab `HYD-01`, `336` qubits / `512` dense QUBO variables, `https://api.ojanvu.com`).
+All seven experimental suites (`S1–S6` in `benchmarks/run_planck2_v2_campaign.py` and `S7a–S7e` in `benchmarks/run_planck2_v3_suite_s7.py`) were executed live on **Ojanvu Quantum Labs' `Planck 2`** 336-mode optical quantum processor (`device_id: qpu_254f9eac3455`, device name `alpha`, lab `HYD-01`, `336` qubits / `512` dense QUBO variables, `https://api.ojanvu.com`).
 
-### Authoritative Shot & Receipt Reconciliation (`/v1/auth/me`)
+### Combined Authoritative Shot & Receipt Reconciliation (`/v1/auth/me`: `S1–S7`)
 
-| Audit Field | Verified Value |
-|---|---|
-| **Campaign Timestamp (UTC)** | `2026-12-15T18:42:37.881634+00:00` |
-| **Calibrated Bit Order** | `little` (verified on 2Q `oj_job_0b772e6192f44e0a` & 336Q `oj_job_0cd78760135646d7`) |
-| **Total Live Jobs Executed** | **`282`** (`/v1/jobs`: `158`, `/v1/solve/linear`: `108`, `/v1/solve/qubo`: `11`, `/v1/solve/ising`: `5`) |
-| **Execution Mode Breakdown** | `HYBRID_CIRCUIT_CUTTING`: `117`, `OPTICAL_LINEAR_CV_INV`: `108`, `NATIVE_CLIFFORD_MBQC`: `35`, `OPTICAL_QUBO`: `11`, `OPTICAL_ISING`: `5`, `NATIVE_BLOCH_FALLBACK` (intentional raw controls): `4`, `NATIVE_OPTICAL_1Q`: `2` |
-| **Account Shot Counter (`/v1/auth/me`)** | `41,158` before $\to$ `50,506` after (`49,494` remaining of `100,000` quota) |
-| **Authoritative Total Billed Shots** | **`9,348`** (`<= 9,500` hard cap) |
-| **Exact Reconciliation Gap** | **`0` shots** (`sum(suite deltas) = sum(receipt billed_shots) = 9,348`) |
-| **Shots by Suite** | Preflight: `62`, S1: `1,600`, S2: `1,568`, S3: `3,200`, S4 probe+suite: `50 + 1,172`, S5: `1,080`, S6: `616` |
-| **Statistical Rigor** | `10,000`-resample paired bootstrap 95% CIs (`seed=20261215`) + two-sided Wilcoxon signed-rank + step-down Holm–Bonferroni correction |
+| Audit Field | Combined `S1–S7` (`v2.0 + v3.0`) | Frozen `v2.0` (`S1–S6`) | Frozen `v3.0` (`Suite S7`) |
+|---|---|---|---|
+| **Timestamp (UTC)** | `2026-12-16T10:34:49.394840+00:00` | `2026-12-15T18:42:37.881634+00:00` | `2026-12-16T10:34:49.388101+00:00` |
+| **Calibrated Bit Order** | `little` | `little` | `little` |
+| **Total Live Jobs Executed** | **`322`** | `282` | **`40`** |
+| **Endpoint Breakdown (Jobs / Shots)** | `/v1/jobs`: `184 / 5,424`; `/v1/solve/linear`: `108 / 4,260`; `/v1/solve/qubo`: `23 / 460`; `/v1/solve/ising`: `7 / 140` | `/v1/jobs`: `158`; `/v1/solve/linear`: `108`; `/v1/solve/qubo`: `11`; `/v1/solve/ising`: `5` | `/v1/jobs`: `26 / 656`; `/v1/solve/qubo`: `12 / 240`; `/v1/solve/ising`: `2 / 40` |
+| **Execution Mode Breakdown (Jobs)** | `HYBRID_CIRCUIT_CUTTING`: `141`, `OPTICAL_LINEAR_CV_INV`: `108`, `NATIVE_CLIFFORD_MBQC`: `35`, `OPTICAL_QUBO`: `23`, `OPTICAL_ISING`: `7`, `NATIVE_BLOCH_FALLBACK` (diagnostic/control): `6`, `NATIVE_OPTICAL_1Q`: `2` | `HYBRID`: `117`, `CV_INV`: `108`, `CLIFFORD`: `35`, `QUBO`: `11`, `ISING`: `5`, `BLOCH`: `4`, `1Q`: `2` | `HYBRID`: `24`, `QUBO`: `12`, `ISING`: `2`, `BLOCH` (cut diagnostic): `2` |
+| **Authoritative Total Billed Shots** | **`10,284`** | `9,348` (`<= 9,500` cap) | **`936`** (`<= 950` hard cap) |
+| **Exact Reconciliation Gap** | **`0` shots** | `0` shots | **`0` shots** |
+| **Shots by Suite / Sub-Suite** | Combined `S1–S7` = `10,284` | Preflight `62`, S1 `1,600`, S2 `1,568`, S3 `3,200`, S4 `50+1,172`, S5 `1,080`, S6 `616` | Cut diag `48`, S7a `272`, S7b `0`, S7c `212`, S7d `180`, S7e `224` |
+| **Statistical Rigor** | `10,000`-resample paired bootstrap 95% CIs + Wilcoxon signed-rank + Holm–Bonferroni | `10,000` bootstrap (`seed=20261215`) | `10,000` bootstrap + Holm–Bonferroni |
+| **Ledger SHA-256 Digest** | Pair: `c5eeeb54a4de75f6a2d0ae6d17a07dc71f75fc6710b18dc7b4872a8e6ea59cbc` | `a440dddc5c6c63df30a2a9a27bbeb6133da7d62b06d13782fd782085bbe2d9c6` | `09f32f340b82571a41b22de089acc119411b815f4002b3ac4797ac320776dbc1` |
 
-All frozen CSV datasets, `campaign_summary.json`, `statistics_report.json`, and the complete `282`-job `receipt_ledger.json` reside in [`benchmarks/results_v2/`](../benchmarks/results_v2/). *(The v1.0 legacy 4,088-shot 4-benchmark campaign remains archived in [`benchmarks/results/`](../benchmarks/results/).)*
+All frozen CSV datasets, JSON summaries, statistical reports, and complete `282`-job + `40`-job receipt ledgers reside in [`benchmarks/results_v2/`](../benchmarks/results_v2/) and [`benchmarks/results_v3/`](../benchmarks/results_v3/). *(The v1.0 legacy 4,088-shot 4-benchmark campaign remains archived in [`benchmarks/results/`](../benchmarks/results/).)*
 
 ---
 
@@ -153,7 +154,117 @@ Across all `16` live matrices, Round-3 refinement improves log-residual signific
 
 ---
 
-## Frozen Artifact SHA-256 Manifest (`benchmarks/results_v2/receipt_ledger.sha256`)
+## Suite S7 — `QMemNet v3.0.0` Native QDL, 64Q MPS, Cryptanalysis & 6-Domain Live Campaign (`40` Jobs, `936` Shots)
+
+Suite S7 validates every new `v3.0.0` pillar on live **Ojanvu `Planck 2`** (`qpu_254f9eac3455`, `40` live jobs, `936` authoritative billed shots strictly under the `950`-shot hard cap, **`0`-shot reconciliation gap**; concurrent external account traffic of `3,058` shots cleanly isolated via per-job receipt accounting).
+
+### S7a — Native Quantum-to-Quantum Deep Learning (`0` `nn.Linear` Weights, `12` Jobs / `320` Shots)
+
+#### 7a.1. Connected-4Q Hardware Cut-Ceiling Diagnostic (`48` Shots)
+Two live 24-shot diagnostic jobs isolated Planck 2's connected-4Q cutting threshold:
+- `oj_job_7b04508653f3421e` (`s7a_qcnn_h010_unstripped_zero_zz`, `k_eff = 7`, unstripped `cx; rz(0); cx`) $\to$ `NATIVE_BLOCH_FALLBACK`.
+- `oj_job_d37ab17932e64470` (`s7a_qcnn_h010_keff5_boundary_probe`, `k_eff = 5`, `7` 2Q gates, `3.054 s`) $\to$ `NATIVE_BLOCH_FALLBACK`.
+- Fusing the exact 3-cut ring preparation into Stage-1 `NativeQCNN` `ZZ` interactions lowered the full 4Q circuit to **`k_eff = 4` (`6` CX gates)**, unlocking **`8/8` (`100%`) `HYBRID_CIRCUIT_CUTTING`** execution below!
+
+#### 7a.2. `NativeQCNN` (`4Q -> 2Q -> 1Q`, `0` Linear Params, `38` Quantum Params, `8` Live Jobs / `192` Shots)
+- **Held-out Exact Cluster-Ising Benchmark (`N = 20`):** `NativeQCNN_Coherent` **`95.00%`** vs `MeasureAndReencode_Ablation` **`50.00%`** (`+45.0%`, 95% CI `[+0.20, +0.70]`, Cohen's $d_z = 0.744$, Wilcoxon $p_{\text{Holm}} = 0.0266$), `Local_Z_LogisticRegression` `50.00%`, `Local_XZ_LogisticRegression` `95.00%`.
+- **Live `Planck 2` Evaluation (`N = 8`, `24` shots/state, `8/8` `HYBRID_CIRCUIT_CUTTING`):** Live accuracy **`75.00%`** (`6/8`) vs exact `100.0%` and ablation `50.0%` (mean abs $\langle Z\rangle$ error vs exact = **`0.147942`**, max = `0.301357`; 24-shot binomial sampling noise near $h_c=1.0$ transparently visible on $h=1.35, 1.55$).
+
+| Case ($h$) | True Phase | Exact $\langle Z\rangle$ | Live `Planck 2` $\langle Z\rangle$ | Ablation $\langle Z\rangle$ | `|Live - Exact|` | Live Pred OK? | Cuts / Mode | Exec Time (s) | Live Job ID |
+|---|---|---:|---:|---:|---:|---|---|---:|---|
+| `h=0.10` | SPT | `+0.57597` | **`+0.583333`** | `+0.583205` | `0.007363` | Yes | `4` / `HYBRID` | `12.539` | `oj_job_faa2b64f182c44b1` |
+| `h=0.25` | SPT | `+0.451531` | **`+0.666667`** | `+0.533958` | `0.215136` | Yes | `4` / `HYBRID` | `12.468` | `oj_job_9cd42fe8c32943f1` |
+| `h=0.45` | SPT | `+0.286532` | **`+0.166667`** | `+0.468792` | `0.119865` | Yes | `4` / `HYBRID` | `12.153` | `oj_job_d2b0b10f50c44b6b` |
+| `h=0.65` | SPT | `+0.136655` | **`+0.083333`** | `+0.410409` | `0.053322` | Yes | `4` / `HYBRID` | `12.514` | `oj_job_2da0a5a1de1a4bb2` |
+| `h=1.35` | Paramagnetic | `-0.218023` | `+0.083333` | `+0.281090` | `0.301357` | No (near $h_c$) | `4` / `HYBRID` | `12.598` | `oj_job_a09597036e284a32` |
+| `h=1.55` | Paramagnetic | `-0.280554` | `0.000000` | `+0.260638` | `0.280554` | No (near $h_c$) | `4` / `HYBRID` | `12.634` | `oj_job_2df033de26c04448` |
+| `h=1.75` | Paramagnetic | `-0.331781` | **`-0.166667`** | `+0.244692` | `0.165115` | Yes | `4` / `HYBRID` | `12.663` | `oj_job_47dd3a8a13bd47db` |
+| `h=1.95` | Paramagnetic | `-0.374155` | **`-0.333333`** | `+0.232142` | `0.040822` | Yes | `4` / `HYBRID` | `12.019` | `oj_job_31a9bfdda4e74c29` |
+
+#### 7a.3. `QuantumBornMachine` (`4Q` Bars-and-Stripes `2×2`, `0` Linear Params, `15` Quantum Params, `2` Live Jobs / `80` Shots)
+
+| Stage | Cuts / Mode | Shots | Exact MMD | Live `Planck 2` MMD | Exact $1 - \mathrm{TVD}$ | Live $1 - \mathrm{TVD}$ | Live vs Exact TVD | Exec Time (s) | Live Job ID |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---|
+| Untrained | `3` / `HYBRID` | 40 | `0.068427` | `0.067032` | `0.358453` | `0.375` | `0.086204` | `13.506` | `oj_job_41110a3cc1f9419d` |
+| **Trained** | `3` / `HYBRID` | 40 | **`0.015895`** | **`0.019121` (`3.51×` drop!)** | **`0.555170`** | **`0.525` (`+0.150`)** | `0.092786` | `11.214` | `oj_job_fec690ea68aa427b` |
+
+---
+
+### S7b — 64-Qubit Non-Clifford `default.mps` Scaling & Native QDL Audit (`0` Cloud Shots)
+
+- **Exact Statevector Verification (`8Q` / `10Q`, $\chi_{\max}=64$):** Max statevector diff `9.95e-16` (`8Q`) and `4.98e-15` (`10Q`), expval diff `<= 2.22e-15`.
+- **64-Qubit Non-Clifford Scaling (`2.9515e+11 GB` dense statevector equivalent):**
+  - `ZZBrickwork_6L_NonClifford` ($\chi_{\max}=32$, `1,146` gates): **`0.3032 s`**, max bond $\chi = 22$, truncation error **`5.790e-19`**, RAM **`0.5368 MB`** (**`5.498e+14×`** compression), 256-shot Ferris–Vidal sampling **`0.0430 s`**.
+  - `NativeQCNN_Hierarchical` ($\chi_{\max}=32$, `758` gates): **`0.3773 s`**, max bond $\chi = 32$, truncation error **`5.852e-06`**, RAM **`0.5782 MB`** (**`5.105e+14×`** compression), 256-shot Ferris–Vidal sampling **`0.0211 s`**.
+- **Native Architecture Verification (`0` classical linear params across all models):**
+  - `PureQuantumMemoryStack` (`N = 32` test sequences): Coherent MSE **`0.043459`** beats best EB-Z (`0.136407`, **`3.14×`**, Cohen's $d_z = -1.299$, Wilcoxon $W = 0.0$, **`p_Holm = 2.79 × 10⁻⁹`**), EB-X (`0.175720`), and EB-Y (`0.229967`).
+  - `DissipativeQNN_[1,2,1]` (`42` params): Train fidelity `0.917912`, unseen Haar test fidelity `0.657137`.
+  - `QuantumEquivariantLayer` (`4Q`): Max commutator Frobenius errors **`0.0`** (`Z2`), **`1.820e-15`** (`SU2`), **`2.431e-15`** (`permutation`).
+  - `QuantumBoltzmannMachine` (`3Q`, `9` params): Relative entropy `1.595203 -> 0.002287`, final Gibbs fidelity **`0.998988`**.
+  - `QuantumDiffusionModel` (`2Q`, `38` params): Diffused Bell fidelity `0.4300 -> 0.618031` (`+0.188031` gain).
+
+---
+
+### S7c — Cybersecurity: Unsupervised `QuantumZeroDayDetector` & 12-Node CFG Motif (`9` Jobs / `212` Shots)
+
+- **Unsupervised `QuantumZeroDayDetector` (`4Q -> 2Q` `PureQuantumStateAutoencoder`, `0` linear params, `0` malware training labels, `22` quantum params):**
+  - **Held-out `N = 40`:** `ROC-AUC = 1.0000`, `PR-AUC = 1.0000` (anomaly vs benign Wilcoxon $W = 0.0$, $d_z = 3.511$, $p_{\text{Holm}} = 9.54 \times 10^{-6}$). **Honest Regime-II Parity:** Matches `DequantizedClassicalSurrogate` (`1.0000`, max diff `4.44e-16`), `IsolationForest` (`1.0000`), and `OneClassSVM` (`1.0000`).
+  - **Live `Planck 2` (`N = 8`, `24` shots/sample, `8/8` `HYBRID_CIRCUIT_CUTTING`, $k_{\mathrm{eff}} = 4$):** Live **`ROC-AUC = 1.0000`**, **`PR-AUC = 1.0000`**, live vs surrogate MAE **`0.042923`**, mean benign score **`0.0000`** vs mean zero-day score **`0.677083`** (95% CI `[0.53125, 0.8125]`).
+  - Live Job IDs (benign): `oj_job_196c08b9feac4a37`, `oj_job_fd7792d50ca74d3e`, `oj_job_a67f728214394d07`, `oj_job_a267a6209eb94024`; (zero-day): `oj_job_b5b8d38f282c4b94`, `oj_job_5081a29c39284b3d`, `oj_job_c90f601b14764a79`, `oj_job_bd96610337bc4927`.
+- **12-Node CFG Suspicious Motif (`QuantumGraphMotifSelector`, `/v1/solve/qubo`, `20` shots, `0.450 s`, `oj_job_7521af7f8bcf483f`):** **RAW** hardware selected exact implanted clique **`[2, 3, 4, 5]`** (`cardinality_exact = True`, `E = -10.905598`, **`Precision = 1.000`**, **`Recall = 1.000`**, matching exact exhaustive optimum and beating 50-trial random mean `0.315` precision).
+
+---
+
+### S7d — Cryptanalysis & Error Decoding (`/v1/solve/qubo`, `9` Jobs / `180` Shots — **`9/9` RAW Exact Global Optima!**)
+
+Every instance below solved to its **exact global optimum in RAW 20-shot optical QUBO hardware output** (`~0.45 s`/job, zero discrepancy between RAW, 1-flip polish, and cluster polish):
+
+| Task / Instance | QUBO Vars | Shots | RAW Hardware Outcome | RAW Exact? | 1-Flip / Cluster | Classical Baseline | Exec Time (s) | Live Job ID |
+|---|---:|---:|---|---:|---|---|---:|---|
+| `QUBOFactorizer N = 15` | 5 | 20 | **`3 × 5 = 15`** (`resE = 0.0`) | **Yes** | `3 × 5` / `3 × 5` | Exact `3 × 5` | `0.449` | `oj_job_bc90d308153a4cf3` |
+| `QUBOFactorizer N = 21` | 11 | 20 | **`3 × 7 = 21`** (`resE = 0.0`) | **Yes** | `3 × 7` / `3 × 7` | Exact `3 × 7` | `0.451` | `oj_job_59bc2fb8daa74c2a` |
+| `QUBOFactorizer N = 35` | 15 | 20 | **`5 × 7 = 35`** (`resE = 0.0`) | **Yes** | `5 × 7` / `5 × 7` | Exact `5 × 7` | `0.451` | `oj_job_39fbe76dd9a5434a` |
+| `QUBOFactorizer N = 77` | 25 | 20 | **`7 × 11 = 77`** (`resE = 0.0`) | **Yes** | `7 × 11` / `7 × 11` | Exact `7 × 11` | `0.454` | `oj_job_f817fd32f3334634` |
+| `QUBOFactorizer N = 143` | 30 | 20 | **`11 × 13 = 143`** (`resE = 0.0`) | **Yes** | `11 × 13` / `11 × 13` | Exact `11 × 13` | `0.455` | `oj_job_0cf62644eff54565` |
+| `Hamming(7,4) s = [1,0,0]` | 12 | 20 | **`e = 1000000`** (`wt = 1`, ML) | **Yes** | ML exact | ML `wt = 1` | `0.450` | `oj_job_d4e94eb1068045da` |
+| `Hamming(7,4) s = [1,1,0]` | 11 | 20 | **`e = 0010000`** (`wt = 1`, ML) | **Yes** | ML exact | ML `wt = 1` | `0.451` | `oj_job_39ac4eab414b423d` |
+| `Hamming(7,4) s = [1,1,1]` | 10 | 20 | **`e = 0000001`** (`wt = 1`, ML) | **Yes** | ML exact | ML `wt = 1` | `0.450` | `oj_job_d4b175537ecc409a` |
+| `3D Skewed Lattice SVP` | 8 | 20 | **`z = [3, 1, -2]`**, **`‖v‖ = 1.0000`** | **Yes** | `‖v‖ = 1.0000` | LLL `1.0000` (input `6.48..14.53`) | `0.450` | `oj_job_c85dd0aa32f44d20` |
+
+*(Honest Scaling Boundary: QUBO integer factoring uses $O(\log^2 N)$ binary variables with heuristic optical annealing and does **not** achieve Shor's asymptotic polynomial-time scaling.)*
+
+---
+
+### S7e — Chemistry (`H2` VQE), Optimization (`MaxCut-64`) & Finance (`Portfolio-20`) (`10` Jobs / `224` Shots)
+
+| Task & Endpoint | Problem Size | Shots | RAW Live Metric | Polished / SE Metric | Exact / Classical Baseline | Honest Verdict & Live Job IDs |
+|---|---:|---:|---:|---:|---|---|
+| **`MaxCut-64` (`/v1/solve/qubo`)** | 64 nodes | 20 | **`623.548`** (`0.468 s`) | **`623.548`** (`1-flip = SA`) | Greedy `599.777` (**`+3.96%`**); GW `573.219` (**`+8.78%`**) | **Beats both Greedy & GW RAW!** `oj_job_df32c8eb93984b56` |
+| `MaxCut-64` (`/v1/solve/ising`) | 64 nodes | 20 | `0.0` *(negated sign!)* | `605.546` (1-flip) / `623.548` (SA) | Greedy `599.777`; GW `573.219` | **Reveals `-s^T J s - h^T s` API sign!** `oj_job_1da0e3c11dc84c59` |
+| **`Portfolio-20` (`B=5`, `/v1/solve/qubo`)** | 20 assets | 20 | `k=5` RAW (`obj=-0.6139`, `Sharpe=1.2232`) | **`obj=-0.723089`**, **`Sharpe=1.65052`** | Exact global `-0.723089` / `1.65052`; Greedy `-0.7098` / `1.6314` | **RAW exact `k=5`; `0.0` gap vs exact!** `oj_job_4854dfb4e75c4181` |
+| `Portfolio-20` (`B=5`, `/v1/solve/ising`) | 20 assets | 20 | `k=20` *(negated sign!)* | `obj=-0.723089`, `Sharpe=1.65052` | Exact global `-0.723089` / `1.65052` | **Confirms `-s^T J s - h^T s` API sign!** `oj_job_c9b92aec53954615` |
+| **`H2` 2Q BK `BellFrame` (`R = 0.500 Å`)** | 2Q (`1.5×`) | 48 | `-1.071141 Ha` | `SE = 0.034719 Ha` (`within 2SE`) | FCI `-1.055160`, HF `-1.042996` (`|err|=0.01598 Ha`) | `2` vs `3` QWC circuits; `oj_job_1bfeed950b3a41b0`, `oj_job_d2b5f10b5aa44393` |
+| **`H2` 2Q BK `BellFrame` (`R = 0.735 Å`)** | 2Q (`1.5×`) | 48 | `-0.965931 Ha` | `SE = 0.086131 Ha` (`within 2SE`) | FCI `-1.137306`, HF `-1.116999` (`|err|=0.17138 Ha`) | `2` vs `3` QWC circuits; `oj_job_5c3f77bacb844f27`, `oj_job_a572a2a870264473` |
+| **`H2` 2Q BK `BellFrame` (`R = 1.500 Å`)** | 2Q (`1.5×`) | 48 | `-0.845105 Ha` | `SE = 0.058665 Ha` (`> 2SE`) | FCI `-0.998149`, HF `-0.910874` (`|err|=0.15304 Ha`) | Honest HF basin (`0.0399 Ha`) & 24-shot variance (`0.1135 Ha` mean err); `oj_job_9fc13bfad0db4054`, `oj_job_b311e0dd97e44229` |
+
+---
+
+## Frozen Artifact SHA-256 Manifests (`results_v2/` & `results_v3/`)
+
+### Combined `S1–S7` & Suite S7 Manifest (`benchmarks/results_v3/suite_s7_receipt_ledger.sha256`)
+
+| Artifact | SHA-256 Digest |
+|---|---|
+| **Combined `S1–S7` Ledger Pair Digest** | `c5eeeb54a4de75f6a2d0ae6d17a07dc71f75fc6710b18dc7b4872a8e6ea59cbc` |
+| `suite_s7_receipt_ledger.json` (`40` live jobs, `936` shots, `0` gap) | `09f32f340b82571a41b22de089acc119411b815f4002b3ac4797ac320776dbc1` |
+| `suite_s7_summary.json` | `2fcf40542d543a81042e28079dce4d62dc5b46034a220c02562135895d29800f` |
+| `suite_s7a_native_qdl.csv` | `57a7561dc6f7b327b1633cc1c57a0d9102a442ae165d65d2801646acbf7cf757` |
+| `suite_s7b_mps64_and_native_bench.csv` | `2b30476f124c204ca45f2826356cf3d239caad015c06f7d8103487961294ea01` |
+| `suite_s7c_cyber_zeroday_cfg.csv` | `5b5d93cddd4b0ba8001c427e6b24d9583310a73c9409abb193920170fd9c824d` |
+| `suite_s7d_factor_decode_svp.csv` | `974a8106759ba38af45e241cd3e137fb10f8a86cd7040b13f7dc6e5137880e2e` |
+| `suite_s7e_chem_opt_finance.csv` | `2fe253eb5376cb161807eff396dd28c873c028e938a256f11f6edbe68005a14a` |
+
+### Frozen `S1–S6` Manifest (`benchmarks/results_v2/receipt_ledger.sha256`)
 
 | Artifact | SHA-256 Digest |
 |---|---|

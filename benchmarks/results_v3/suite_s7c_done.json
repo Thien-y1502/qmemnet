@@ -1,0 +1,156 @@
+{
+  "suite": "s7c",
+  "timestamp_utc": "2026-12-16T10:28:30.347803+00:00",
+  "elapsed_s": 160.938,
+  "authoritative_billed_shots": 212,
+  "account_auth_me_delta": 252,
+  "quantum_zero_day_detector": {
+    "classical_linear_params": 0,
+    "malware_labels_in_training": 0,
+    "benign_train_windows": 40,
+    "quantum_params": 22,
+    "threshold_benign_p95": 0.01025,
+    "heldout_N40_benchmark": {
+      "quantum_zero_day": {
+        "roc_auc": 1.0,
+        "pr_auc": 1.0,
+        "classical_linear_params": 0
+      },
+      "isolation_forest": {
+        "roc_auc": 1.0,
+        "pr_auc": 1.0
+      },
+      "one_class_svm": {
+        "roc_auc": 1.0,
+        "pr_auc": 1.0
+      },
+      "dequantized_classical_surrogate": {
+        "roc_auc": 1.0,
+        "pr_auc": 1.0,
+        "max_abs_score_diff": 4.440892098500626e-16,
+        "billed_shots": 0,
+        "verdict": "MATCHES_DEQUANTIZED_CLASSICAL_SURROGATE"
+      },
+      "honest_assessment": "Unsupervised PureQuantumStateAutoencoder achieved ROC-AUC=1.0000 vs IsolationForest=1.0000, OneClassSVM=1.0000, and exact classical circuit surrogate=1.0000 (max score diff=4.44e-16)."
+    },
+    "live_planck2_N8": {
+      "n_samples": 8,
+      "shots_per_sample": 24,
+      "live_roc_auc": 1.0,
+      "live_pr_auc": 1.0,
+      "live_vs_surrogate_mae": 0.042923,
+      "live_mean_benign_score": 0.0,
+      "live_mean_anomaly_score": 0.677083,
+      "all_hybrid_circuit_cutting": true
+    },
+    "paired_statistics": [
+      {
+        "comparison": "ZeroDay_Anomaly_TrashInfidelity_vs_Benign_TrashInfidelity",
+        "name_a": "ZeroDay_Anomaly_TrashInfidelity",
+        "name_b": "Benign_TrashInfidelity",
+        "metric": "anomaly_score_N20_vs_N20",
+        "orientation": "maximize",
+        "n_paired_units": 20,
+        "mean_a": 0.6576092330929353,
+        "sd_a": 0.1833246367584083,
+        "mean_b": 0.0075650547126547615,
+        "sd_b": 0.005977633643605606,
+        "mean_diff_a_minus_b": 0.6500441783802805,
+        "median_diff_a_minus_b": 0.5570954138246875,
+        "ci_95_low": 0.5735082435018198,
+        "ci_95_high": 0.7323838345884182,
+        "bootstrap_resamples": 10000,
+        "cohens_dz": 3.510620310897679,
+        "hedges_gz": 3.3701954984617717,
+        "improvement_ratio_b_over_a": null,
+        "wilcoxon_stat": 0.0,
+        "wilcoxon_p_raw": 1.9073486328125e-06,
+        "wilcoxon_note": "exact_or_asymptotic_two_sided",
+        "favored_by_95ci": "ZeroDay_Anomaly_TrashInfidelity"
+      },
+      {
+        "comparison": "Live_Planck2_ZeroDay_Score_vs_Live_Planck2_Benign_Score",
+        "name_a": "Live_Planck2_ZeroDay_Score",
+        "name_b": "Live_Planck2_Benign_Score",
+        "metric": "live_trash_infidelity_N4_vs_N4",
+        "orientation": "maximize",
+        "n_paired_units": 4,
+        "mean_a": 0.6770833333333333,
+        "sd_a": 0.1780000780274486,
+        "mean_b": 0.0,
+        "sd_b": 0.0,
+        "mean_diff_a_minus_b": 0.6770833333333333,
+        "median_diff_a_minus_b": 0.6875,
+        "ci_95_low": 0.53125,
+        "ci_95_high": 0.8125,
+        "bootstrap_resamples": 10000,
+        "cohens_dz": 3.803837283874242,
+        "hedges_gz": 2.766427115544903,
+        "improvement_ratio_b_over_a": null,
+        "wilcoxon_stat": 0.0,
+        "wilcoxon_p_raw": 0.125,
+        "wilcoxon_note": "exact_or_asymptotic_two_sided",
+        "favored_by_95ci": "Live_Planck2_ZeroDay_Score"
+      }
+    ]
+  },
+  "quantum_graph_motif_selector": {
+    "n_nodes": 12,
+    "k_select": 4,
+    "implanted_clique": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "job_id": "oj_job_7521af7f8bcf483f",
+    "billed_shots": 20,
+    "raw_hardware": {
+      "selected_nodes": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "cardinality_exact": true,
+      "qubo_energy": -10.905598,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "polished_hardware": {
+      "selected_nodes": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "qubo_energy": -10.905598,
+      "objective_score": 10.905598,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "baselines": {
+      "exact_exhaustive_nodes": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "exact_exhaustive_objective": 10.905598,
+      "exact_qubo_energy": -10.905598,
+      "greedy_nodes": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "greedy_objective": 10.905598,
+      "greedy_precision": 1.0,
+      "random_50_mean_objective": 2.8678,
+      "random_50_mean_precision": 0.315
+    }
+  },
+  "artifacts": {
+    "suite_s7c_cyber_zeroday_cfg.csv": "5b5d93cddd4b0ba8001c427e6b24d9583310a73c9409abb193920170fd9c824d"
+  }
+}

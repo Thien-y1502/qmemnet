@@ -1,0 +1,62 @@
+seed,role,method_name,n_test_units,test_mse_mean,test_mse_sd,test_acc_mean,notes,wall_time_s
+101,proposed,PureQuantumMemoryStack_Coherent,32,0.035761,0.025271,1.0,Coherent 1Q memory stack (0 nn.Linear),7.0936
+101,naive_heuristic,Constant_0.5_Predictor,32,0.25,0.0,0.5,Constant 0.5 midpoint prediction,0.0
+101,closest_prior,PureQuantumMemoryStack_EB_Z,32,0.124411,0.09143,0.875,Best fixed EB axis (EB_Z),7.5259
+101,closest_prior_variant,PureQuantumMemoryStack_EB_Z,32,0.124411,0.09143,0.875,Z-axis entanglement-breaking channel,7.5259
+101,closest_prior_variant,PureQuantumMemoryStack_EB_X,32,0.199517,0.089837,0.5625,X-axis entanglement-breaking channel,8.6571
+101,closest_prior_variant,PureQuantumMemoryStack_EB_Y,32,0.189,0.061841,0.8125,Y-axis entanglement-breaking channel,8.6449
+101,dequantized_or_classical_memory,ClassicalShadowControl_24shots,32,0.18689,0.268975,0.71875,Matched 24x2=48 single-copy local Pauli shadows,0.1528
+101,dequantized_or_classical_memory_variant,ClassicalRecordProductControl_24shots,32,0.117676,0.121422,0.9375,Matched 24 two-copy Z-basis separable product draws,0.1528
+101,strong_classical_finite_shot,PauliTomography_3Axis_24shots,32,0.020996,0.037359,1.0,"3-axis Pauli tomography (8 shots/axis, direct state access)",0.1528
+101,strong_classical,Exact_2Copy_Tomography_Oracle,32,0.0,0.0,1.0,Exact infinite-shot density oracle upper bound,0.0
+101,isolated_ablation,Untrained_MemoryStack_Init,32,0.230962,0.144775,0.5,0-step untrained initialization ablation,0.0
+101,negative_control,ShuffledProbe_NegativeControl,32,0.677835,0.09914,0.0,Inverted/shuffled probe target negative control,0.0
+202,proposed,PureQuantumMemoryStack_Coherent,32,0.12682,0.084394,0.9375,Coherent 1Q memory stack (0 nn.Linear),8.6393
+202,naive_heuristic,Constant_0.5_Predictor,32,0.25,0.0,0.5,Constant 0.5 midpoint prediction,0.0
+202,closest_prior,PureQuantumMemoryStack_EB_Z,32,0.157864,0.074158,0.875,Best fixed EB axis (EB_Z),10.0091
+202,closest_prior_variant,PureQuantumMemoryStack_EB_Z,32,0.157864,0.074158,0.875,Z-axis entanglement-breaking channel,10.0091
+202,closest_prior_variant,PureQuantumMemoryStack_EB_X,32,0.198784,0.043285,0.9375,X-axis entanglement-breaking channel,11.0707
+202,closest_prior_variant,PureQuantumMemoryStack_EB_Y,32,0.209884,0.070604,0.6875,Y-axis entanglement-breaking channel,9.8061
+202,dequantized_or_classical_memory,ClassicalShadowControl_24shots,32,0.134521,0.246083,0.8125,Matched 24x2=48 single-copy local Pauli shadows,0.143
+202,dequantized_or_classical_memory_variant,ClassicalRecordProductControl_24shots,32,0.132433,0.096995,0.90625,Matched 24 two-copy Z-basis separable product draws,0.143
+202,strong_classical_finite_shot,PauliTomography_3Axis_24shots,32,0.060547,0.142309,0.9375,"3-axis Pauli tomography (8 shots/axis, direct state access)",0.143
+202,strong_classical,Exact_2Copy_Tomography_Oracle,32,0.0,0.0,1.0,Exact infinite-shot density oracle upper bound,0.0
+202,isolated_ablation,Untrained_MemoryStack_Init,32,0.243054,0.184464,0.5,0-step untrained initialization ablation,0.0
+202,negative_control,ShuffledProbe_NegativeControl,32,0.458768,0.168018,0.0,Inverted/shuffled probe target negative control,0.0
+303,proposed,PureQuantumMemoryStack_Coherent,32,0.04784,0.021384,1.0,Coherent 1Q memory stack (0 nn.Linear),7.5271
+303,naive_heuristic,Constant_0.5_Predictor,32,0.25,0.0,0.5,Constant 0.5 midpoint prediction,0.0
+303,closest_prior,PureQuantumMemoryStack_EB_Z,32,0.138966,0.098691,1.0,Best fixed EB axis (EB_Z),7.8567
+303,closest_prior_variant,PureQuantumMemoryStack_EB_Z,32,0.138966,0.098691,1.0,Z-axis entanglement-breaking channel,7.8567
+303,closest_prior_variant,PureQuantumMemoryStack_EB_X,32,0.206463,0.052486,0.8125,X-axis entanglement-breaking channel,8.1332
+303,closest_prior_variant,PureQuantumMemoryStack_EB_Y,32,0.213003,0.11381,0.4375,Y-axis entanglement-breaking channel,8.6443
+303,dequantized_or_classical_memory,ClassicalShadowControl_24shots,32,0.149658,0.281459,0.84375,Matched 24x2=48 single-copy local Pauli shadows,0.1633
+303,dequantized_or_classical_memory_variant,ClassicalRecordProductControl_24shots,32,0.116048,0.089277,0.875,Matched 24 two-copy Z-basis separable product draws,0.1633
+303,strong_classical_finite_shot,PauliTomography_3Axis_24shots,32,0.028809,0.047478,1.0,"3-axis Pauli tomography (8 shots/axis, direct state access)",0.1633
+303,strong_classical,Exact_2Copy_Tomography_Oracle,32,0.0,0.0,1.0,Exact infinite-shot density oracle upper bound,0.0
+303,isolated_ablation,Untrained_MemoryStack_Init,32,0.284825,0.146591,0.5,0-step untrained initialization ablation,0.0
+303,negative_control,ShuffledProbe_NegativeControl,32,0.62582,0.096013,0.0,Inverted/shuffled probe target negative control,0.0
+404,proposed,PureQuantumMemoryStack_Coherent,32,0.061402,0.028139,1.0,Coherent 1Q memory stack (0 nn.Linear),7.7031
+404,naive_heuristic,Constant_0.5_Predictor,32,0.25,0.0,0.5,Constant 0.5 midpoint prediction,0.0
+404,closest_prior,PureQuantumMemoryStack_EB_Z,32,0.140627,0.080289,1.0,Best fixed EB axis (EB_Z),8.2695
+404,closest_prior_variant,PureQuantumMemoryStack_EB_Z,32,0.140627,0.080289,1.0,Z-axis entanglement-breaking channel,8.2695
+404,closest_prior_variant,PureQuantumMemoryStack_EB_X,32,0.218115,0.040451,0.8125,X-axis entanglement-breaking channel,8.3723
+404,closest_prior_variant,PureQuantumMemoryStack_EB_Y,32,0.213659,0.07454,0.625,Y-axis entanglement-breaking channel,8.1736
+404,dequantized_or_classical_memory,ClassicalShadowControl_24shots,32,0.134521,0.25026,0.8125,Matched 24x2=48 single-copy local Pauli shadows,0.1485
+404,dequantized_or_classical_memory_variant,ClassicalRecordProductControl_24shots,32,0.12538,0.125105,0.84375,Matched 24 two-copy Z-basis separable product draws,0.1485
+404,strong_classical_finite_shot,PauliTomography_3Axis_24shots,32,0.025879,0.052443,1.0,"3-axis Pauli tomography (8 shots/axis, direct state access)",0.1485
+404,strong_classical,Exact_2Copy_Tomography_Oracle,32,0.0,0.0,1.0,Exact infinite-shot density oracle upper bound,0.0
+404,isolated_ablation,Untrained_MemoryStack_Init,32,0.137858,0.128094,0.5,0-step untrained initialization ablation,0.0
+404,negative_control,ShuffledProbe_NegativeControl,32,0.583845,0.107455,0.0,Inverted/shuffled probe target negative control,0.0
+505,proposed,PureQuantumMemoryStack_Coherent,32,0.049746,0.026518,1.0,Coherent 1Q memory stack (0 nn.Linear),7.9091
+505,naive_heuristic,Constant_0.5_Predictor,32,0.25,0.0,0.5,Constant 0.5 midpoint prediction,0.0
+505,closest_prior,PureQuantumMemoryStack_EB_Z,32,0.150748,0.086193,0.875,Best fixed EB axis (EB_Z),8.0115
+505,closest_prior_variant,PureQuantumMemoryStack_EB_Z,32,0.150748,0.086193,0.875,Z-axis entanglement-breaking channel,8.0115
+505,closest_prior_variant,PureQuantumMemoryStack_EB_X,32,0.196725,0.065973,0.8125,X-axis entanglement-breaking channel,8.4702
+505,closest_prior_variant,PureQuantumMemoryStack_EB_Y,32,0.195962,0.098839,0.6875,Y-axis entanglement-breaking channel,8.837
+505,dequantized_or_classical_memory,ClassicalShadowControl_24shots,32,0.054565,0.113368,0.84375,Matched 24x2=48 single-copy local Pauli shadows,0.1563
+505,dequantized_or_classical_memory_variant,ClassicalRecordProductControl_24shots,32,0.17041,0.125458,0.8125,Matched 24 two-copy Z-basis separable product draws,0.1563
+505,strong_classical_finite_shot,PauliTomography_3Axis_24shots,32,0.030762,0.059064,0.96875,"3-axis Pauli tomography (8 shots/axis, direct state access)",0.1563
+505,strong_classical,Exact_2Copy_Tomography_Oracle,32,0.0,0.0,1.0,Exact infinite-shot density oracle upper bound,0.0
+505,isolated_ablation,Untrained_MemoryStack_Init,32,0.15927,0.095314,0.5,0-step untrained initialization ablation,0.0
+505,negative_control,ShuffledProbe_NegativeControl,32,0.628501,0.123112,0.0,Inverted/shuffled probe target negative control,0.0
+101,negative_control_polynomial_floor,CubicDegreeNegativeControl_Legendre,160,0.02372,0.0,0.0,Analytical Legendre P3 floor 4/175=0.022857 confirmed,0.001

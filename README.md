@@ -1,18 +1,18 @@
-# QMemNet v3.0 — Universal Native Quantum Deep Learning, 64Q MPS, Quantum Algorithms & 336Q Ojanvu Planck 2 Platform
+# QMemNet v3.1 — Universal Native Quantum Deep Learning, 64Q MPS, Standardized Benchmark Suite & 336Q Ojanvu Planck 2 Platform
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
-[![PyPI v3.0.1](https://img.shields.io/pypi/v/qmemnet.svg?color=0072B2)](https://pypi.org/project/qmemnet/)
-[![Release v3.0.1](https://img.shields.io/badge/Release-v3.0.1-0072B2.svg)](https://github.com/Thien-y1502/qmemnet/releases/tag/v3.0.1)
+[![PyPI v3.1.0](https://img.shields.io/pypi/v/qmemnet.svg?color=0072B2)](https://pypi.org/project/qmemnet/)
+[![Release v3.1.0](https://img.shields.io/badge/Release-v3.1.0-0072B2.svg)](https://github.com/Thien-y1502/qmemnet/releases/tag/v3.1.0)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
-[![Tests 206/206](https://img.shields.io/badge/Tests-206%2F206_Passing-009E73.svg)](https://github.com/Thien-y1502/qmemnet/actions)
+[![Tests 223/223](https://img.shields.io/badge/Tests-223%2F223_Passing-009E73.svg)](https://github.com/Thien-y1502/qmemnet/actions)
 [![Native QDL](https://img.shields.io/badge/Native_QDL-0_nn.Linear_Pure_Quantum-D55E00.svg)](https://github.com/Thien-y1502/qmemnet/blob/main/docs/NATIVE_QDL_GUIDE.md)
 [![64Q MPS](https://img.shields.io/badge/default.mps-64Q_in_0.303s-56B4E9.svg)](https://github.com/Thien-y1502/qmemnet/blob/main/docs/NATIVE_QDL_GUIDE.md#6-64-qubit-non-clifford-mps-simulation--low-shot-local-to-qpu-workflow)
 [![Qiskit Runtime Drop-In](https://img.shields.io/badge/Qiskit-BackendV2_%7C_Runtime_V2-6929C4.svg)](https://github.com/Thien-y1502/qmemnet/blob/main/docs/OJANVU_QISKIT_GUIDE.md)
 [![Planck 2 336Q Verified](https://img.shields.io/badge/Ojanvu_Planck_2-322_Live_Jobs_%7C_0_Gap-009E73.svg)](https://github.com/Thien-y1502/qmemnet/blob/main/docs/BENCHMARKS_PLANCK2.md)
 
-**`QMemNet` (`qmemnet` v3.0.1)** is an open-source (`Apache-2.0`), **4-layer Universal Quantum Computing & Native Quantum Deep Learning Platform** engineered for **Ojanvu Quantum Labs' 336-mode `Planck 2`** optical quantum processor (`https://api.ojanvu.com`), **64-qubit non-Clifford Matrix Product State (`default.mps`)** local simulation, **336-qubit Aaronson–Gottesman Clifford Tableau (`default.clifford`)**, **OpenQASM 3.0**, and multi-vendor cloud interoperability (**Qiskit**, **PennyLane**, **Amazon Braket**, **Azure Quantum**).
+**`QMemNet` (`qmemnet` v3.1.0)** is an open-source (`Apache-2.0`), **4-layer Universal Quantum Computing, Native Quantum Deep Learning & Standardized Scientific Benchmarking Platform** engineered for **Ojanvu Quantum Labs' 336-mode `Planck 2`** optical quantum processor (`https://api.ojanvu.com`), **64-qubit non-Clifford Matrix Product State (`default.mps`)** local simulation, **336-qubit Aaronson–Gottesman Clifford Tableau (`default.clifford`)**, **OpenQASM 3.0**, and multi-vendor cloud interoperability (**Qiskit**, **PennyLane**, **Amazon Braket**, **Azure Quantum**).
 
-Across **20 modular subpackages** plus **3 PennyLane-idiomatic top-level modules** (`ops`, `measurements`, `qnode`) exporting **230 top-level symbols** (**456 unique public symbols**, **11 registered devices**, **206/206** offline-reproducible tests), `QMemNet v3.0.1` unifies four complete layers:
+Across **21 modular subpackages** plus **3 PennyLane-idiomatic top-level modules** (`ops`, `measurements`, `qnode`), `QMemNet v3.1.0` unifies four complete layers and adds a publication-grade **Standardized Benchmark Suite** (`qmemnet.benchmark_suite`) and **Process-Convergence Visualization Engine** (`qmemnet.viz.process_viz`):
 
 1. **Layer 1 — Universal Core, 64Q Non-Clifford MPS, 336Q Clifford & Multi-Vendor Interop (`ops`, `measurements`, `qnode`, `backends`, `templates`, `transforms`, `viz`):**
    - `45+` universal gates, CPTP noise channels, `adjoint`/`ctrl` modifiers, `10` measurement processes, `19` circuit templates, `18` composable transforms (`dag_zz_fuse`, `bell_frame_diagonalize`, `spatial_multiplex`, `zero_noise_extrapolation`, `readout_mitigation`, `cut_circuit_decompose`), and pure-vector circuit plotting (`draw`, `draw_mpl`, `specs`).
@@ -32,7 +32,7 @@ Across **20 modular subpackages** plus **3 PennyLane-idiomatic top-level modules
      - **Combinatorial Optimization (`optimization`):** `MaxCutSolver`, `TSPSolver`, `GraphColoringSolver`, `JobShopScheduler`.
      - **Quantitative Finance (`finance`):** `PortfolioQUBOSolver`, `QuantumOptionPricer` (`IQAE` vs `black_scholes_price`), `QuantumVaREstimator`.
      - **Bio, Vision & NLP PEFT (`bio_vision_nlp`):** `MedicalImageQCNN`, `MolecularGraphClassifier`, `QuantumLoRAFineTuner`.
-   - **Plugin Hub & Built-In Falsification (`qmemnet.hub`, `qmemnet.controls`):** Every `DomainApplication` ships with `.run()`, `.benchmark_vs_classical()`, `.preflight_audit()`, and `.resources()`, executed via **`BenchmarkHarness`** (tamper-evident SHA-256 JSON reports), **`LowShotWorkflowAudit`** (0-shot preflight guard), extensible registries (`register_app`, `register_algorithm`, `register_native_layer`), and **`DequantizedClassicalSurrogate`** (honest float64 parity verification with 95% paired bootstrap CIs).
+   - **Plugin Hub, Standardized 6-Baseline Benchmark Suite & Built-In Falsification (`qmemnet.hub`, `qmemnet.benchmark_suite`, `qmemnet.controls`, `qmemnet.viz.process_viz`):** Every `DomainApplication` ships with `.run()`, `.benchmark_vs_classical()`, `.preflight_audit()`, and `.resources()`, executed via **`BenchmarkHarness`** (tamper-evident SHA-256 JSON reports), **`StandardizedBenchmarkSuite`** (mandatory 6-baseline role verification, `10,000`-resample paired bootstrap CIs, exact Wilcoxon, Hedges' $g_z$, Holm–Bonferroni multiplicity correction, Wilson binomial CIs, 6-term **`CostAccountant`**, and **`SplitLeakageGuard`**), **`LowShotWorkflowAudit`** (0-shot preflight guard), pure-vector **`process_viz`** (Type-42 fonts, Okabe–Ito palette, 2-layer cumulative convergence funnels, training loss/metric bands, ECDFs, ablation shifts, Pareto frontiers), and **`DequantizedClassicalSurrogate`**.
 
 ---
 
@@ -55,7 +55,7 @@ pip install "qmemnet[sklearn]"
 pip install "qmemnet[all]"
 ```
 
-> **Zero-Key Offline Reproducibility:** Export `OJANVU_API_KEY` to target live Ojanvu `Planck 2` (`"ojanvu.planck2"` / `"planck2"`). Without a key, switch to `"ojanvu.replay"` / `"planck2_replay"` (or `"default.mps"` / `"default.clifford"`) to execute the entire platform, all `6` tutorials, and all **`203/203`** tests offline with `0` cloud shots.
+> **Zero-Key Offline Reproducibility:** Export `OJANVU_API_KEY` to target live Ojanvu `Planck 2` (`"ojanvu.planck2"` / `"planck2"`). Without a key, switch to `"ojanvu.replay"` / `"planck2_replay"` (or `"default.mps"` / `"default.clifford"`) to execute the entire platform, all `6` tutorials, and all **`223/223`** tests offline with `0` cloud shots.
 
 ---
 
@@ -184,9 +184,10 @@ All raw CSVs, `10,000`-resample paired bootstrap CIs, Holm–Bonferroni tests, a
 ## Developer Documentation & Executed Interactive Colab Notebooks
 
 ### Documentation (`docs/`)
+- **[Standardized Benchmark Suite & Process Visualization Guide (`docs/BENCHMARK_SUITE_AND_VIZ.md`)](https://github.com/Thien-y1502/qmemnet/blob/main/docs/BENCHMARK_SUITE_AND_VIZ.md)** — **NEW v3.1:** 6-baseline evaluation protocol, paired bootstrap/Wilcoxon/Holm–Bonferroni/Wilson inference, `SplitLeakageGuard`, 6-term `CostAccountant`, and pure-vector `process_viz` functions.
 - **[Native Quantum Deep Learning & 64Q MPS Guide (`docs/NATIVE_QDL_GUIDE.md`)](https://github.com/Thien-y1502/qmemnet/blob/main/docs/NATIVE_QDL_GUIDE.md)** — Pure-quantum `qmemnet.native` (`0` `nn.Linear` weights), `QuantumStateTensor`, `NativeQCNN`, `DissipativeQNN`, `PureQuantumMemoryStack`, `PureQuantumSwapAttention`, `QuantumBornMachine`, `PureQuantumStateAutoencoder`, `QuantumBoltzmannMachine`, `QuantumDiffusionModel`, `QuantumEquivariantLayer`, `QuantumReservoirComputer`, `TensorNetworkNativeLayer`, `5` native losses, `NativeQuantumTrainer`, and `default.mps` 64Q local-to-QPU workflow.
 - **[Quantum Algorithms, 6-Domain Apps, Hub & Interop Guide (`docs/ALGORITHMS_AND_APPS_GUIDE.md`)](https://github.com/Thien-y1502/qmemnet/blob/main/docs/ALGORITHMS_AND_APPS_GUIDE.md)** — All `17` algorithms in `qmemnet.algorithms`, all `6` domains / `18` `DomainApplication` classes in `qmemnet.apps`, `qmemnet.hub` (`BenchmarkHarness`, `LowShotWorkflowAudit`), `OpenQASM 3.0`, and PennyLane/Braket/Azure adapters.
-- **[Complete API Reference (`docs/API_REFERENCE.md`)](https://github.com/Thien-y1502/qmemnet/blob/main/docs/API_REFERENCE.md)** — All **20 subpackages** + `ops`, `measurements`, and `qnode` (`230` top-level / `456` unique symbols, `11` registered devices).
+- **[Complete API Reference (`docs/API_REFERENCE.md`)](https://github.com/Thien-y1502/qmemnet/blob/main/docs/API_REFERENCE.md)** — All **21 subpackages** + `ops`, `measurements`, and `qnode` (`253+` top-level symbols, `11` registered devices).
 - **[PyTorch Quantum Deep Learning Guide (`docs/DEEP_LEARNING_GUIDE.md`)](https://github.com/Thien-y1502/qmemnet/blob/main/docs/DEEP_LEARNING_GUIDE.md)** — All `15` PyTorch `nn.Module` layers, `5` QDL losses, `6` differentiators (`adjoint`, 2nd-order PDE `backprop`, `cut-packed-ps`, `spsa`, `qng`), `5` optimizers, and `SimToQPUTrainer`.
 - **[Building Custom Models (`docs/BUILDING_CUSTOM_MODELS.md`)](https://github.com/Thien-y1502/qmemnet/blob/main/docs/BUILDING_CUSTOM_MODELS.md)** — End-to-end custom architecture blueprints (Quantum Vision Transformer, Custom `@qmn.qnode` + `TorchLayer`, `QuantumLoRA` + Bilinear-Quantum 2nd-Order PDE + `DequantizedClassicalSurrogate`).
 - **[Ojanvu Planck 2 & Qiskit Runtime Guide (`docs/OJANVU_QISKIT_GUIDE.md`)](https://github.com/Thien-y1502/qmemnet/blob/main/docs/OJANVU_QISKIT_GUIDE.md)** — 1-line `OjanvuRuntimeService` migration, `Session`, `Batch`, `generate_planck2_pass_manager`, `BellFrameEstimatorV2`, 336Q multiplexing, and all **3 live hardware stability guides** (`13×13` optical linear tiling, connected-4Q `k_eff <= 4` cut ceiling, and `/v1/solve/ising` sign convention).
@@ -209,8 +210,8 @@ Released under the **Apache License 2.0** (`Apache-2.0`). Authored by **Bui Phi 
 ```bibtex
 @software{bui2026qmemnet,
   author  = {Bui, Phi Hung},
-  title   = {{QMemNet}: Universal Native Quantum Deep Learning, 64-Qubit MPS, Quantum Algorithms, and 336-Qubit Optical Compiler Platform for Ojanvu Planck 2},
-  version = {3.0.0},
+  title   = {{QMemNet}: Universal Native Quantum Deep Learning, 64-Qubit MPS, Quantum Algorithms, Standardized Benchmark Suite, and 336-Qubit Optical Compiler Platform for Ojanvu Planck 2},
+  version = {3.1.0},
   year    = {2026},
   url     = {https://github.com/Thien-y1502/qmemnet}
 }

@@ -164,7 +164,7 @@ def test_v301_connected_4q_cut_ceiling_and_zero_angle_stripping() -> None:
 
 def test_v301_calibrated_optical_linear_defaults() -> None:
     """BlockOpticalLinearSolver defaults to Planck 2 calibrated 13x13 tiling & 3-iter sub-budget."""
-    assert qmn.__version__ == "3.0.1"
+    assert qmn.__version__ == "3.1.0"
     solver = BlockOpticalLinearSolver()
     assert solver.block_size == 13
     assert solver.iters_per_round == 3

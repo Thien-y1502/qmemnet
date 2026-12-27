@@ -1,5 +1,14 @@
-"""QMemNet v3.0 Plugin Hub: DomainApplication base, Universal Registries, LowShotWorkflowAudit & BenchmarkHarness."""
+"""QMemNet v3.1 Plugin Hub, Standardized Benchmark Suite, Cost Accounting & Leakage Guards."""
 
+from ..benchmark_suite import (
+    STANDARD_BASELINE_ROLES,
+    BaselineEntry,
+    CostAccountant,
+    SixTermCostRecord,
+    SplitLeakageError,
+    SplitLeakageGuard,
+    StandardizedBenchmarkSuite,
+)
 from .registry import (
     BenchmarkHarness,
     DomainApplication,
@@ -19,9 +28,16 @@ from .registry import (
 )
 
 __all__ = [
+    "BaselineEntry",
     "BenchmarkHarness",
+    "CostAccountant",
     "DomainApplication",
     "LowShotWorkflowAudit",
+    "STANDARD_BASELINE_ROLES",
+    "SixTermCostRecord",
+    "SplitLeakageError",
+    "SplitLeakageGuard",
+    "StandardizedBenchmarkSuite",
     "_ALGORITHM_REGISTRY",
     "_APP_REGISTRY",
     "_NATIVE_LAYER_REGISTRY",

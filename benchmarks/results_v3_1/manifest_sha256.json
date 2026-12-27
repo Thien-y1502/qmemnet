@@ -1,0 +1,63 @@
+{
+  "file_count": 11,
+  "files": {
+    "experiment_contract.json": {
+      "bytes": 3665,
+      "rel_path": "benchmarks/results_v3_1/experiment_contract.json",
+      "sha256": "8dfcd03e04eacc69f529f3ae91ce8bed7f8e4d840c870a85ffd3d16d4d4ff461"
+    },
+    "standardized_benchmark_summary.json": {
+      "bytes": 195150,
+      "rel_path": "benchmarks/results_v3_1/standardized_benchmark_summary.json",
+      "sha256": "04d27f24029b1709a9f051d7c1b32eeec616b820fca728bd1d86ac5ab482364a"
+    },
+    "statistics_report_v3_1.json": {
+      "bytes": 138892,
+      "rel_path": "benchmarks/results_v3_1/statistics_report_v3_1.json",
+      "sha256": "e026e5614f9ee42dc57ee9062eb1a3ce256683daf9a0a1fd2dff6524044d7f6f"
+    },
+    "suite1_native_qcnn_epochs.csv": {
+      "bytes": 14740,
+      "rel_path": "benchmarks/results_v3_1/suite1_native_qcnn_epochs.csv",
+      "sha256": "b7097ed3d5e39ea372dc7104baa3d8f7910868cd90d7a6a771129a72c7da5ea7"
+    },
+    "suite1_native_qcnn_seeds.csv": {
+      "bytes": 1067,
+      "rel_path": "benchmarks/results_v3_1/suite1_native_qcnn_seeds.csv",
+      "sha256": "efe240aa839325958a38267f82271b8f762aefba09975129fe2114a593b64b1f"
+    },
+    "suite2_native_zoo_seeds.csv": {
+      "bytes": 3976,
+      "rel_path": "benchmarks/results_v3_1/suite2_native_zoo_seeds.csv",
+      "sha256": "0cdee2562f6696e7d21ad685fc25f043508bb5d6fa8061b468f5f8e08ae1dcbc"
+    },
+    "suite2_native_zoo_steps.csv": {
+      "bytes": 126619,
+      "rel_path": "benchmarks/results_v3_1/suite2_native_zoo_steps.csv",
+      "sha256": "29674a5569755f463899978ada590a5f6e0abb91fd3aaa4c612e352c65090649"
+    },
+    "suite3_memstack_6baselines.csv": {
+      "bytes": 7972,
+      "rel_path": "benchmarks/results_v3_1/suite3_memstack_6baselines.csv",
+      "sha256": "a41144828e97bdd7ac91c795a8026ed1ad582bc0404d90ce4d064fc102ef8691"
+    },
+    "suite3_memstack_steps.csv": {
+      "bytes": 70676,
+      "rel_path": "benchmarks/results_v3_1/suite3_memstack_steps.csv",
+      "sha256": "d24242ae9a1527871afa211ed6fe67ece101064085a4e5ee66b932952db1d449"
+    },
+    "suite4_compiler_mps_bp_seeds.csv": {
+      "bytes": 7004,
+      "rel_path": "benchmarks/results_v3_1/suite4_compiler_mps_bp_seeds.csv",
+      "sha256": "803f1c9ce3f51fd1a02fb4eb518a3a4152e19cde6a70b4dff18e4dbadb2ab57e"
+    },
+    "suite4_optical_refinement_seeds.csv": {
+      "bytes": 6543,
+      "rel_path": "benchmarks/results_v3_1/suite4_optical_refinement_seeds.csv",
+      "sha256": "8ca7af9d4e3c145c66101c5b3ec77a56d715be071415239418efe1b3dcd009f5"
+    }
+  },
+  "results_dir_rel": "benchmarks/results_v3_1",
+  "schema_version": "qmemnet.v3_1.manifest_sha256.v1",
+  "timestamp_utc": "2026-12-27T11:41:13.769479+00:00"
+}

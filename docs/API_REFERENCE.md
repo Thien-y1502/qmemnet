@@ -1,6 +1,6 @@
-# QMemNet v3.0 Complete API Reference
+# QMemNet v3.1 Complete API Reference
 
-`QMemNet v3.0.0` exposes **20 modular subpackages** plus **3 PennyLane-idiomatic top-level modules** (`ops`, `measurements`, `qnode`), exporting **230 top-level symbols** (`import qmemnet as qmn`), **456 unique public symbols** across the full library, and **11 registered devices**. Optional ecosystem subpackages (`qmemnet.torch`, `qmemnet.optim`, `qmemnet.ai`, `qmemnet.apps`) load automatically when their dependencies are installed and provide actionable installation hints otherwise.
+`QMemNet v3.1.0` exposes **21 modular subpackages** plus **3 PennyLane-idiomatic top-level modules** (`ops`, `measurements`, `qnode`), exporting **253+ top-level symbols** (`import qmemnet as qmn`) and **11 registered devices**. Optional ecosystem subpackages (`qmemnet.torch`, `qmemnet.optim`, `qmemnet.ai`, `qmemnet.apps`) load automatically when their dependencies are installed and provide actionable installation hints otherwise.
 
 ---
 
@@ -24,7 +24,7 @@
 
 ---
 
-## Subpackages 1–20
+## Subpackages 1–21
 
 ### 1. Backends, 64Q MPS, OpenQASM 3.0 & Multi-Vendor Interop (`qmemnet.backends`)
 - **Registry API:** `device(name, *, wires=4, shots=None, **kwargs)`, `register_device(name, cls)`, `list_devices()`, `DeviceRegistry`, `QuantumDevice`.
@@ -90,10 +90,11 @@
 - `QuantumKernelSVM(kernel="fidelity"|"projected"|"stabilizer", n_qubits=4, C=1.0, gamma=1.0, device=None, shots=None, random_state=0)`
 - `QuantumSequenceModel(memory_qubits=1, input_qubits=1, hidden_features=8, ridge_alpha=0.01, use_entanglement_breaking=False, eb_axis="Z", noise_p=0.0, backend=None, shots=64, random_state=0)`
 
-### 10. Circuit Visualization & Resource Telemetry (`qmemnet.viz`)
+### 10. Circuit Visualization, Process Convergence & Resource Telemetry (`qmemnet.viz`)
 - `draw(qnode_or_tape, *, show_params=True, decimals=2)` — crisp ASCII circuit renderer.
 - `draw_mpl(qnode_or_tape, *, style="nature", figsize=None, save_path=None)` — publication-grade 100% pure-vector Matplotlib renderer (Type-42 fonts, zero raster images).
 - `specs(qnode_or_tape)` — returns wire count, gate counts, depth, trainable parameter count, effective `ZZ` cuts, and predicted Planck 2 execution mode.
+- **Process & Statistical Visualization (`qmemnet.viz.process_viz`, lazy `matplotlib` import):** `OKABE_ITO_PALETTE`, `apply_publication_style`, `plot_training_convergence`, `plot_process_convergence_2layer`, `plot_paired_ecdf`, `plot_ablation_paired_shifts`, `plot_pareto_frontier`.
 
 ### 11. Ojanvu Planck 2 SDK & Qiskit Runtime V2 Bridge (`qmemnet.ojanvu`)
 - **Qiskit-IBM-Runtime Drop-In:** `OjanvuRuntimeService`, `Session`, `Batch` (with automatic 336Q spatial multiplexing), `Planck2PassManager`, `generate_planck2_pass_manager`, `BellFrameEstimatorV2`, `RuntimeSamplerV2`.
@@ -149,3 +150,9 @@
 ### 20. Extensible Plugin Hub & Benchmark Harness (`qmemnet.hub`)
 - **Base Contract & Auditing:** `DomainApplication`, `BenchmarkHarness` (tamper-evident SHA-256 JSON reports + `.verify_report_integrity()`), `LowShotWorkflowAudit`.
 - **Universal Registries:** `register_app`, `get_app`, `list_apps`, `register_algorithm`, `get_algorithm`, `list_algorithms`, `register_native_layer`, `get_native_layer`, `list_native_layers`.
+- **Re-exported Standardized Suite:** `StandardizedBenchmarkSuite`, `SplitLeakageGuard`, `SplitLeakageError`, `CostAccountant`, `SixTermCostRecord`, `BaselineEntry`, `STANDARD_BASELINE_ROLES`.
+
+### 21. Standardized Scientific Benchmark Suite (`qmemnet.benchmark_suite`)
+- **6-Baseline Harness & Leakage Guards:** `STANDARD_BASELINE_ROLES`, `BaselineEntry`, `SplitLeakageGuard` (`check_disjoint_ids`, `check_disjoint_arrays`), `SplitLeakageError`, `StandardizedBenchmarkSuite` (`evaluate`, `run_app_with_controls`, `verify_report_sha256`, `export_report`).
+- **Statistical Engine:** `WilsonInterval`, `PairedComparisonResult`, `wilson_confidence_interval`, `paired_bootstrap_ci`, `paired_statistical_comparison`, `holm_bonferroni_adjust`, `cumulative_running_convergence`.
+- **Six-Term Cost Accounting:** `SixTermCostRecord`, `compute_six_term_cost`, `CostAccountant` (`record`, `from_resource_ledger`, `summarize`, `compare`, `export_json`).

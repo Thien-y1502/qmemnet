@@ -142,7 +142,7 @@ class OjanvuHTTPTransport:
         hdrs = {
             "Accept": "application/json",
             "Content-Type": "application/json",
-            "User-Agent": "qmemnet-ojanvu-sdk/3.0.1",
+            "User-Agent": "qmemnet-ojanvu-sdk/3.1.0",
         }
         if require_auth:
             if not self._api_key:

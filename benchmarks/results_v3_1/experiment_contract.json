@@ -1,0 +1,112 @@
+{
+  "alpha": 0.05,
+  "bootstrap_resamples": 10000,
+  "execution_mode": "CPU_SIMULATOR_ONLY",
+  "hardware_separation_policy": {
+    "cpu_simulator_dir": "benchmarks/results_v3_1",
+    "frozen_live_planck2_dirs": [
+      "benchmarks/results_v2",
+      "benchmarks/results_v3"
+    ],
+    "frozen_live_planck2_runs": 322,
+    "frozen_live_planck2_shots": 10284,
+    "strict_separation_enforced": true
+  },
+  "live_qpu_calls": 0,
+  "live_qpu_shots": 0,
+  "multiplicity_correction": "holm_bonferroni",
+  "results_dir_rel": "benchmarks/results_v3_1",
+  "schema_version": "qmemnet.v3_1.experiment_contract.v1",
+  "seeds": [
+    101,
+    202,
+    303,
+    404,
+    505
+  ],
+  "suites": {
+    "suite1": {
+      "independent_units": [
+        "training_seed (n=5)",
+        "heldout_test_state (N=20)"
+      ],
+      "primary_contrasts": [
+        "NativeQCNN vs MeasureAndReencode_Ablation",
+        "NativeQCNN vs Local_Z_LogisticRegression"
+      ],
+      "six_baselines": [
+        "naive_heuristic:MajorityClass",
+        "closest_prior:Local_Z_LogisticRegression",
+        "dequantized_or_classical_memory:Local_XZ_LogisticRegression",
+        "strong_classical:RBF_SVM_XZ",
+        "isolated_ablation:MeasureAndReencode_Ablation",
+        "negative_control:ShuffledLabel_NativeQCNN"
+      ],
+      "splits": {
+        "test": 20,
+        "train": 12,
+        "val": 8
+      }
+    },
+    "suite2": {
+      "architectures": [
+        "DissipativeQNN([1,2,1], zz_brickwork, n_blocks=2)",
+        "QuantumEquivariantLayer(4, Z2/SU2/permutation, n_layers=2)",
+        "QuantumBoltzmannMachine(3, transverse_field=True)",
+        "QuantumDiffusionModel(2, n_steps=2, n_layers=1)"
+      ],
+      "independent_units": [
+        "training_seed (n=5)",
+        "unseen_target_or_state (N=60 or N=20)"
+      ],
+      "primary_contrasts": [
+        "DissipativeQNN vs ClassicalDensityRidge & Dephased_EB_Z",
+        "QuantumEquivariantLayer vs NonEquivariant_ZZBrickwork",
+        "QuantumBoltzmannMachine vs ClassicalDiagonalBoltzmann",
+        "QuantumDiffusionModel vs Noisy_rhoT_Passthrough"
+      ]
+    },
+    "suite3": {
+      "independent_units": [
+        "training_seed (n=5)",
+        "unseen_test_evaluation (N=160)"
+      ],
+      "primary_contrasts": [
+        "PureQuantumMemoryStack_Coherent vs Best_EB",
+        "PureQuantumMemoryStack_Coherent vs ClassicalShadowControl"
+      ],
+      "six_baselines": [
+        "naive_heuristic:Constant_0.5_Predictor",
+        "closest_prior:PureQuantumMemoryStack_BestEB",
+        "dequantized_or_classical_memory:ClassicalShadowControl_24shots",
+        "strong_classical:Exact_2Copy_Tomography_Oracle",
+        "isolated_ablation:Untrained_MemoryStack_Init",
+        "negative_control:ShuffledProbe_NegativeControl + CubicDegreeNegativeControl(4/175)"
+      ],
+      "splits": {
+        "test": 32,
+        "train": 16,
+        "val": 8
+      }
+    },
+    "suite4": {
+      "independent_units": [
+        "seed (n=5)",
+        "circuit (20)",
+        "spd_linear_system (N=40)"
+      ],
+      "primary_contrasts": [
+        "OpticalIterativeRefinement_3Round vs SingleRawOptical_9iters"
+      ],
+      "six_baselines": [
+        "naive_heuristic:DiagonalJacobi_1Step",
+        "closest_prior:SingleRawOptical_9iters",
+        "dequantized_or_classical_memory:EquilibratedRound1_Quantized",
+        "strong_classical:IEEE754_Float64_Solve",
+        "isolated_ablation:Refinement_NoSubspace",
+        "negative_control:PermutedRHS_Optical"
+      ]
+    }
+  },
+  "timestamp_utc": "2026-12-27T11:35:35.307603+00:00"
+}

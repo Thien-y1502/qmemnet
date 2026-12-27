@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "If you use QMemNet or its Ojanvu Planck 2 Qiskit V2 SDK in your research, please cite this software."
 type: software
 title: "QMemNet: Tri-Modal Quantum-Memory Machine Learning and Qiskit V2 SDK for Ojanvu Planck 2"
-version: "3.0.1"
-date-released: "2026-12-16"
+version: "3.1.0"
+date-released: "2026-12-27"
 license: Apache-2.0
 repository-code: "https://github.com/Thien-y1502/qmemnet"
 url: "https://pypi.org/project/qmemnet/"

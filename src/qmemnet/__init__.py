@@ -1,4 +1,4 @@
-"""QMemNet v3.0: Universal Native Quantum Deep Learning, 64Q MPS, 336Q Optical Compiler & Multi-Domain Quantum Platform."""
+"""QMemNet v3.1: Universal Native Quantum Deep Learning, 64Q MPS, 336Q Optical Compiler & Multi-Domain Quantum Platform."""
 
 from __future__ import annotations
 
@@ -8,6 +8,7 @@ from typing import Any
 from . import (
     algorithms,
     backends,
+    benchmark_suite,
     circuits,
     controls,
     core,
@@ -46,6 +47,23 @@ from .backends import (
     openqasm3_to_tape,
     register_device,
     tape_to_openqasm3,
+)
+from .benchmark_suite import (
+    STANDARD_BASELINE_ROLES,
+    BaselineEntry,
+    CostAccountant,
+    PairedComparisonResult,
+    SixTermCostRecord,
+    SplitLeakageError,
+    SplitLeakageGuard,
+    StandardizedBenchmarkSuite,
+    WilsonInterval,
+    compute_six_term_cost,
+    cumulative_running_convergence,
+    holm_bonferroni_adjust,
+    paired_bootstrap_ci,
+    paired_statistical_comparison,
+    wilson_confidence_interval,
 )
 from .hub import (
     BenchmarkHarness,
@@ -248,7 +266,18 @@ from .templates import (
     TrotterizedEvolution,
     ZZBrickworkLayer,
 )
-from .viz import draw, draw_mpl, specs
+from .viz import (
+    OKABE_ITO_PALETTE,
+    apply_publication_style,
+    draw,
+    draw_mpl,
+    plot_ablation_paired_shifts,
+    plot_paired_ecdf,
+    plot_pareto_frontier,
+    plot_process_convergence_2layer,
+    plot_training_convergence,
+    specs,
+)
 
 # Optional ecosystem subpackages (eagerly bound when installed; lazily resolved via __getattr__)
 try:
@@ -337,7 +366,7 @@ def __getattr__(name: str) -> Any:
     raise AttributeError(f"module 'qmemnet' has no attribute {name!r}")
 
 
-__version__ = "3.0.1"
+__version__ = "3.1.0"
 
 __all__ = [
     "__version__",
@@ -346,6 +375,7 @@ __all__ = [
     "algorithms",
     "apps",
     "backends",
+    "benchmark_suite",
     "circuits",
     "controls",
     "core",
@@ -385,6 +415,29 @@ __all__ = [
     "register_native_layer",
     "get_native_layer",
     "list_native_layers",
+    # v3.1 Standardized Benchmark Suite & Process Visualization
+    "STANDARD_BASELINE_ROLES",
+    "BaselineEntry",
+    "CostAccountant",
+    "PairedComparisonResult",
+    "SixTermCostRecord",
+    "SplitLeakageError",
+    "SplitLeakageGuard",
+    "StandardizedBenchmarkSuite",
+    "WilsonInterval",
+    "compute_six_term_cost",
+    "cumulative_running_convergence",
+    "holm_bonferroni_adjust",
+    "paired_bootstrap_ci",
+    "paired_statistical_comparison",
+    "wilson_confidence_interval",
+    "OKABE_ITO_PALETTE",
+    "apply_publication_style",
+    "plot_ablation_paired_shifts",
+    "plot_paired_ecdf",
+    "plot_pareto_frontier",
+    "plot_process_convergence_2layer",
+    "plot_training_convergence",
     # PennyLane-style Core API
     "CircuitTape",
     "QNode",

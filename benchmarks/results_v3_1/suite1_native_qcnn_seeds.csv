@@ -1,0 +1,6 @@
+seed,best_epoch,train_bce,val_bce,val_acc,test_acc_proposed,test_mse_proposed,test_acc_naive_majority,test_mse_naive_majority,test_acc_closest_prior_local_z,test_mse_closest_prior_local_z,test_acc_dequantized_local_xz,test_mse_dequantized_local_xz,test_acc_strong_classical_rbf_svm_xz,test_mse_strong_classical_rbf_svm_xz,test_acc_ablation_measure_reencode,test_mse_ablation_measure_reencode,test_acc_negative_ctrl_shuffled,test_mse_negative_ctrl_shuffled,wall_time_s
+101,80,0.380648,0.402899,0.875,0.9,0.467104,0.5,1.0,0.5,1.0,0.9,0.508707,1.0,0.144392,0.5,1.343002,0.1,1.177469,7.321
+202,80,0.411408,0.430463,1.0,1.0,0.505729,0.5,1.0,0.5,1.0,0.9,0.508707,1.0,0.144392,0.5,1.642238,0.05,1.449444,7.7364
+303,80,0.382054,0.404035,0.875,0.9,0.467691,0.5,1.0,0.5,1.0,0.9,0.508707,1.0,0.144392,0.5,1.215025,0.6,0.966276,7.7437
+404,80,0.393434,0.414126,1.0,0.95,0.48336,0.5,1.0,0.5,1.0,0.9,0.508707,1.0,0.144392,0.6,0.825047,0.95,0.605455,7.7574
+505,80,0.379979,0.402243,0.875,0.9,0.465926,0.5,1.0,0.5,1.0,0.9,0.508707,1.0,0.144392,0.5,1.023411,0.95,0.512239,8.6632

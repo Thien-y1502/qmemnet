@@ -35,7 +35,7 @@ from .base import QuantumDevice
 from .clifford import CliffordTableau
 
 
-_FALLBACK_MODES = frozenset({"NATIVE_BLOCH_FALLBACK", "CQO_BLOCH_OPTICAL", "BLOCH_FALLBACK"})
+_FALLBACK_MODES = frozenset({"NATIVE_BLOCH", "NATIVE_BLOCH_FALLBACK", "CQO_BLOCH_OPTICAL", "BLOCH_FALLBACK"})
 
 
 def _obs_to_hamiltonian_dev(obs: Any) -> Hamiltonian:
@@ -107,7 +107,7 @@ class OjanvuDevice(QuantumDevice):
         api_key: str | None = None,
         base_url: str = DEFAULT_OJANVU_BASE_URL,
         max_session_shots: int = 4500,
-        max_cuts: int = 5,
+        max_cuts: int | None = None,
         allow_bloch_fallback: bool = False,
         optimize_cuts: bool = True,
         use_bell_frame: bool = True,
@@ -121,7 +121,6 @@ class OjanvuDevice(QuantumDevice):
         if self.wires > 336:
             raise ValueError(f"Ojanvu Planck 2 supports at most 336 wires, got {self.wires}")
 
-        self.max_cuts = int(max_cuts)
         self.allow_bloch_fallback = bool(allow_bloch_fallback)
         self.optimize_cuts = bool(optimize_cuts)
         self.use_bell_frame = bool(use_bell_frame)
@@ -139,6 +138,8 @@ class OjanvuDevice(QuantumDevice):
             kwargs: dict[str, Any] = {"seed": seed}
             if fixture_path is not None:
                 kwargs["fixture_path"] = fixture_path
+            if max_cuts is not None:
+                kwargs["max_cuts"] = int(max_cuts)
             self.backend = RecordedReplayBackend(**kwargs)
             self.budget_guard = self.backend.budget_guard
         else:
@@ -150,12 +151,22 @@ class OjanvuDevice(QuantumDevice):
             self.backend = provider.get_backend("planck2")
             self.budget_guard = provider.budget_guard
 
+        default_cuts = int(getattr(self.backend, "max_cuts", 5 if self.replay else 40))
+        self.max_cuts = default_cuts if max_cuts is None else int(max_cuts)
+
         self.planner = Planck2ExecutionPlanner(
             max_wires=336,
             max_cuts=self.max_cuts,
             fuse_zz=self.optimize_cuts,
             allow_bloch_fallback=self.allow_bloch_fallback,
         )
+
+    def analyze(self, circuit_or_tape: Any) -> Any:
+        """Run zero-shot pre-flight ``POST /v1/analyze`` on a ``CircuitTape``, ``QuantumCircuitIR``, or QASM."""
+        target = circuit_or_tape.to_circuit_ir() if isinstance(circuit_or_tape, CircuitTape) else circuit_or_tape
+        if self.optimize_cuts and isinstance(target, QuantumCircuitIR):
+            target = dag_zz_fuse(target)
+        return self.backend.analyze(target)
 
     def _run_ir_list(
         self,
@@ -168,7 +179,11 @@ class OjanvuDevice(QuantumDevice):
         prepared = [dag_zz_fuse(ir) if self.optimize_cuts else ir for ir in irs]
 
         # Validate every circuit against fail-closed cut ceiling
-        analyses = [count_effective_zz_cuts(ir) for ir in prepared]
+        conn_4q_lim = getattr(self.backend, "connected_4q_cut_limit", 4 if self.replay else None)
+        analyses = [
+            count_effective_zz_cuts(ir, max_cuts=self.max_cuts, connected_4q_limit=conn_4q_lim)
+            for ir in prepared
+        ]
         for ir, ana in zip(prepared, analyses):
             if not self.allow_bloch_fallback and ana.effective_cuts > self.max_cuts:
                 raise CutBudgetExceededError(

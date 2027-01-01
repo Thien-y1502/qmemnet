@@ -1,18 +1,18 @@
-# QMemNet v3.1 — Universal Native Quantum Deep Learning, 64Q MPS, Standardized Benchmark Suite & 336Q Ojanvu Planck 2 Platform
+# QMemNet v3.2 — Universal Native Quantum Deep Learning, 64Q MPS, Standardized Benchmark Suite & 336Q Ojanvu Planck 2 Platform
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
-[![PyPI v3.1.0](https://img.shields.io/pypi/v/qmemnet.svg?color=0072B2)](https://pypi.org/project/qmemnet/)
-[![Release v3.1.0](https://img.shields.io/badge/Release-v3.1.0-0072B2.svg)](https://github.com/Thien-y1502/qmemnet/releases/tag/v3.1.0)
+[![PyPI v3.2.0](https://img.shields.io/pypi/v/qmemnet.svg?color=0072B2)](https://pypi.org/project/qmemnet/)
+[![Release v3.2.0](https://img.shields.io/badge/Release-v3.2.0-0072B2.svg)](https://github.com/Thien-y1502/qmemnet/releases/tag/v3.2.0)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
-[![Tests 223/223](https://img.shields.io/badge/Tests-223%2F223_Passing-009E73.svg)](https://github.com/Thien-y1502/qmemnet/actions)
+[![Tests 229/229](https://img.shields.io/badge/Tests-229%2F229_Passing-009E73.svg)](https://github.com/Thien-y1502/qmemnet/actions)
 [![Native QDL](https://img.shields.io/badge/Native_QDL-0_nn.Linear_Pure_Quantum-D55E00.svg)](https://github.com/Thien-y1502/qmemnet/blob/main/docs/NATIVE_QDL_GUIDE.md)
 [![64Q MPS](https://img.shields.io/badge/default.mps-64Q_in_0.303s-56B4E9.svg)](https://github.com/Thien-y1502/qmemnet/blob/main/docs/NATIVE_QDL_GUIDE.md#6-64-qubit-non-clifford-mps-simulation--low-shot-local-to-qpu-workflow)
 [![Qiskit Runtime Drop-In](https://img.shields.io/badge/Qiskit-BackendV2_%7C_Runtime_V2-6929C4.svg)](https://github.com/Thien-y1502/qmemnet/blob/main/docs/OJANVU_QISKIT_GUIDE.md)
 [![Planck 2 336Q Verified](https://img.shields.io/badge/Ojanvu_Planck_2-322_Live_Jobs_%7C_0_Gap-009E73.svg)](https://github.com/Thien-y1502/qmemnet/blob/main/docs/BENCHMARKS_PLANCK2.md)
 
-**`QMemNet` (`qmemnet` v3.1.0)** is an open-source (`Apache-2.0`), **4-layer Universal Quantum Computing, Native Quantum Deep Learning & Standardized Scientific Benchmarking Platform** engineered for **Ojanvu Quantum Labs' 336-mode `Planck 2`** optical quantum processor (`https://api.ojanvu.com`), **64-qubit non-Clifford Matrix Product State (`default.mps`)** local simulation, **336-qubit Aaronson–Gottesman Clifford Tableau (`default.clifford`)**, **OpenQASM 3.0**, and multi-vendor cloud interoperability (**Qiskit**, **PennyLane**, **Amazon Braket**, **Azure Quantum**).
+**`QMemNet` (`qmemnet` v3.2.0)** is an open-source (`Apache-2.0`), **4-layer Universal Quantum Computing, Native Quantum Deep Learning & Standardized Scientific Benchmarking Platform** engineered for **Ojanvu Quantum Labs' 336-mode `Planck 2`** optical quantum processor (`https://api.ojanvu.com`, supporting the upgraded 40-cut bounded non-Clifford engine, zero-shot `/v1/analyze` & server-side `allow_fallback=false`, `64×64` float64 optical linear solving, `128×128+` block-FGMRES, and `512` dense / `8,192` sparse optical QUBO), **64-qubit non-Clifford Matrix Product State (`default.mps`)** local simulation, **336-qubit Aaronson–Gottesman Clifford Tableau (`default.clifford`)**, **OpenQASM 3.0**, and multi-vendor cloud interoperability (**Qiskit**, **PennyLane**, **Amazon Braket**, **Azure Quantum**).
 
-Across **21 modular subpackages** plus **3 PennyLane-idiomatic top-level modules** (`ops`, `measurements`, `qnode`), `QMemNet v3.1.0` unifies four complete layers and adds a publication-grade **Standardized Benchmark Suite** (`qmemnet.benchmark_suite`) and **Process-Convergence Visualization Engine** (`qmemnet.viz.process_viz`):
+Across **21 modular subpackages** plus **3 PennyLane-idiomatic top-level modules** (`ops`, `measurements`, `qnode`), `QMemNet v3.2.0` unifies four complete layers and adds a publication-grade **Standardized Benchmark Suite** (`qmemnet.benchmark_suite`) and **Process-Convergence Visualization Engine** (`qmemnet.viz.process_viz`):
 
 1. **Layer 1 — Universal Core, 64Q Non-Clifford MPS, 336Q Clifford & Multi-Vendor Interop (`ops`, `measurements`, `qnode`, `backends`, `templates`, `transforms`, `viz`):**
    - `45+` universal gates, CPTP noise channels, `adjoint`/`ctrl` modifiers, `10` measurement processes, `19` circuit templates, `18` composable transforms (`dag_zz_fuse`, `bell_frame_diagonalize`, `spatial_multiplex`, `zero_noise_extrapolation`, `readout_mitigation`, `cut_circuit_decompose`), and pure-vector circuit plotting (`draw`, `draw_mpl`, `specs`).
@@ -23,7 +23,7 @@ Across **21 modular subpackages** plus **3 PennyLane-idiomatic top-level modules
    - **Full `v2.0` PyTorch QDL Zoo (`qmemnet.torch`):** All **15 PyTorch `nn.Module` layers** (`TorchLayer`, `QuantumLinear`, `QuantumResidualBlock`, `QuantumBilinearLayer` with exact 2nd-order `create_graph=True` PDE autograd, `OpticalLinearReadout`, `QuantumConv1D`/`2D`, `QuantumAutoencoder`, `QuantumMemoryCell`, `QuantumLSTM`/`GRU`, `QuantumAttention`, `QuantumTransformerBlock`, `QuantumGraphConv`, `QuantumLoRA`), `5` QDL losses, `6` differentiators (`adjoint`, `backprop`, `parameter-shift`, `cut-packed-ps`, `spsa`, `qng`), `5` optimizers, and two-stage **`SimToQPUTrainer`**.
 3. **Layer 3 — 17 Foundational Quantum Algorithms & 1-Line `qiskit-ibm-runtime` Optical Bridge (`qmemnet.algorithms`, `qmemnet.ojanvu`, `qmemnet.solvers`):**
    - **17 Quantum Algorithms (`qmemnet.algorithms`):** `VQE` (Bell-Frame grouping), `ExcitedStateVQD`, `QAOA`, `RecursiveQAOA`, `QITE`, `VQLS`, `VariationalQuantumSVD`, `QuantumSignalProcessing` (`QSP`), `QSVT`, `QuantumPhaseEstimation` (`QPE`), `IterativeQAE` (`IQAE`), `GroverSearch`, `QuantumWalk` (continuous & discrete coined), `QUBOFactorizer`, `QuantumOrderFinder`, `QuantumSyndromeDecoder`, and `QuantumLatticeSVPSolver` (`lll_reduce`).
-   - **1-Line `qiskit-ibm-runtime` Drop-In & Optical Solvers:** `OjanvuRuntimeService`, `Session`, `Batch` (`84×` 336Q spatial multiplexing), `generate_planck2_pass_manager`, `BellFrameEstimatorV2`, `RuntimeSamplerV2`, `OpticalQUBOSelector` (up to `512` dense vars), `OpticalIsingSolver`, `OpticalIterativeRefinementSolver`, and `BlockOpticalLinearSolver` (`13×13` live optical tiling).
+   - **1-Line `qiskit-ibm-runtime` Drop-In & Optical Solvers:** `OjanvuRuntimeService`, `Session`, `Batch` (`84×` 336Q spatial multiplexing), `generate_planck2_pass_manager`, `BellFrameEstimatorV2`, `RuntimeSamplerV2`, zero-shot `backend.analyze()` & `backend.sync_capabilities()`, `allow_fallback=false` server-side guard, optional `max_gamma` QPD variance guard, `OpticalQUBOSelector` (`512` dense / `8,192` sparse BQM), `OpticalIsingSolver`, `OpticalIterativeRefinementSolver` (up to `64×64`), and `BlockOpticalLinearSolver` (`13×13` legacy & `for_planck2_v2(block_size=64)` for `128×128+`).
 4. **Layer 4 — 6 Research-Grade Domain Verticals (18 `DomainApplication` Classes), Plugin Hub & Scientific Falsification (`qmemnet.apps`, `qmemnet.hub`, `qmemnet.ai`, `qmemnet.kernels`, `qmemnet.controls`, `qmemnet.qinfo`):**
    - **6 Domains / 18 `DomainApplication` Classes (`qmemnet.apps`):**
      - **Cybersecurity & Cryptanalysis (`cyber`):** `QuantumZeroDayDetector`, `QuantumGraphMotifSelector`, `CyberCryptoBenchmark` (+ `QuantumEntropySpectralEncoder`).
@@ -55,7 +55,7 @@ pip install "qmemnet[sklearn]"
 pip install "qmemnet[all]"
 ```
 
-> **Zero-Key Offline Reproducibility:** Export `OJANVU_API_KEY` to target live Ojanvu `Planck 2` (`"ojanvu.planck2"` / `"planck2"`). Without a key, switch to `"ojanvu.replay"` / `"planck2_replay"` (or `"default.mps"` / `"default.clifford"`) to execute the entire platform, all `6` tutorials, and all **`223/223`** tests offline with `0` cloud shots.
+> **Zero-Key Offline Reproducibility:** Export `OJANVU_API_KEY` to target live Ojanvu `Planck 2` (`"ojanvu.planck2"` / `"planck2"`). Without a key, switch to `"ojanvu.replay"` / `"planck2_replay"` (or `"default.mps"` / `"default.clifford"`) to execute the entire platform, all `6` tutorials, and all **`229/229`** tests offline with `0` cloud shots.
 
 ---
 

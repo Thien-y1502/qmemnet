@@ -43,7 +43,7 @@ import qmemnet.hub as qhub
 
 
 def test_benchmark_suite_exports_and_version() -> None:
-    assert qmn.__version__ == "3.1.0"
+    assert qmn.__version__ == "3.2.0"
     assert hasattr(qmn, "benchmark_suite")
     for sym in (
         "StandardizedBenchmarkSuite",

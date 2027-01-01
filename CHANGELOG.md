@@ -2,6 +2,24 @@
 
 All notable changes to `qmemnet` are documented in this file.
 
+## [3.2.0] - 2027-01-01
+
+### Added
+- **Upgraded Ojanvu Planck 2 (`QED-C v2.1.1` / post-Dec-23) Hardware Support**:
+  - `OjanvuBackend.analyze(circuit)` & `OjanvuDevice.analyze(...)` calling zero-shot `POST /v1/analyze` and returning typed `OjanvuCircuitAnalysisResult` (including `cut_count`, `max_cut_budget`, `gamma_overhead`, `packed_subcircuits`, `readout_twirled`, and `will_fallback`).
+  - `OjanvuBackend.get_device_capabilities()` and `OjanvuBackend.sync_capabilities()` querying zero-shot `GET /v1/devices` into `OjanvuDeviceCapabilities` (`hybrid_max_cuts=40`, `verified_quantum_volume=16`, `max_linear_dim=64`, `max_qubo_vars=8192`, `default_bit_order="lsb"`).
+  - Server-side pre-billing fallback protection: `OjanvuBackend` now sends `"allow_fallback": bool(allow_bloch_fallback)` directly to `POST /v1/jobs`, mapping HTTP 422 pre-billing rejections cleanly to `CutBudgetExceededError` with `0` billed shots, and catching `"NATIVE_BLOCH"` fail-closed.
+  - Optional `preflight_analyze=True` and `max_gamma` QPD variance guard on `OjanvuBackend` to block high-`gamma_overhead` circuits at `0` shots before job submission.
+  - Extended `OjanvuCircuitExperimentResult` & receipts with `gamma_overhead`, `packed_subcircuits`, and `readout_twirled` telemetry fields.
+  - Native Planck 2 two-qubit OpenQASM 2.0 support: `QuantumCircuitIR.to_openqasm2(..., emit_native_rzz=True)` and `QuantumCircuitIR.from_openqasm()` parsing for `rzz`, `cp`, `cu1`, `crz`, `sxdg`, and `u2`.
+  - Upgraded optical linear dimension cap from `26` to **`64`** across `OjanvuBackend.solve_linear_raw`, `RecordedReplayBackend.solve_linear_raw`, `OpticalIterativeRefinementSolver` (`max_dim=64`), and `BlockOpticalLinearSolver` (`block_size` up to `64`, plus `BlockOpticalLinearSolver.for_planck2_v2()` factory preset for `128x128+` block-FGMRES).
+  - Added `tests/test_v320_planck2_upgrade.py` covering all new endpoints, fail-closed `0`-shot guards, native `rzz` round-trips, `64x64` refinement, and `128x128` block-FGMRES.
+
+### Changed
+- `OjanvuBackend` now defaults to `max_cuts=40`, `connected_4q_cut_limit=None`, and `max_linear_dim=64` (matching upgraded Planck 2), while `RecordedReplayBackend` and `count_effective_zz_cuts` preserve `max_cuts=5` / `connected_4q_limit=4` defaults for 100% backward compatibility with frozen Dec-16 replay benchmarks.
+- `OjanvuDevice` now inherits `self.backend.max_cuts` automatically when `max_cuts=None` (`40` on live `OjanvuBackend`, `5` on `OjanvuReplayDevice`).
+- Updated package version to `3.2.0` across `pyproject.toml`, `src/qmemnet/__init__.py`, `src/qmemnet/ojanvu/backend.py`, and `CITATION.cff`.
+
 ## [3.1.0] - 2026-12-27
 
 ### Added

@@ -250,16 +250,20 @@ class OpticalIterativeRefinementSolver:
         iters_per_round: int = 15,
         subspace_acceleration: bool = True,
         equilibrate: bool = True,
+        max_dim: int = 64,
     ) -> None:
         if int(max_rounds) < 1:
             raise ValueError("max_rounds must be >= 1")
         if int(iters_per_round) < 1:
             raise ValueError("iters_per_round must be >= 1")
+        if int(max_dim) < 1:
+            raise ValueError("max_dim must be >= 1")
         self.max_rounds = int(max_rounds)
         self.tol = float(tol)
         self.iters_per_round = int(iters_per_round)
         self.subspace_acceleration = bool(subspace_acceleration)
         self.equilibrate = bool(equilibrate)
+        self.max_dim = int(max_dim)
 
     @staticmethod
     def _equilibrate_matrix(a_mat: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray, float]:
@@ -297,8 +301,10 @@ class OpticalIterativeRefinementSolver:
         if a_mat.ndim != 2 or a_mat.shape[0] != a_mat.shape[1]:
             raise ValueError("A must be a square 2D matrix")
         n = a_mat.shape[0]
-        if n < 1 or n > 26:
-            raise ValueError(f"Planck 2 /v1/solve/linear supports dimension 1 <= N <= 26, got {n}")
+        dim_cap = int(getattr(backend, "max_linear_dim", self.max_dim))
+        eff_cap = max(self.max_dim, dim_cap) if backend is None else min(self.max_dim, dim_cap)
+        if n < 1 or n > eff_cap:
+            raise ValueError(f"Planck 2 /v1/solve/linear supports dimension 1 <= N <= {eff_cap}, got {n}")
         if b_vec.size != n:
             raise ValueError("Dimension mismatch between A and b")
         if not (np.all(np.isfinite(a_mat)) and np.all(np.isfinite(b_vec))):
@@ -597,11 +603,15 @@ class BlockOpticalLinearResult:
 
 
 class BlockOpticalLinearSolver:
-    """Solve arbitrary ``D x D`` dense linear systems (``D > 26``) via <=26x26 optical block solves.
+    """Solve arbitrary ``D x D`` dense linear systems via optical block solves (up to ``64x64`` tiles).
 
     Combines Block-Gauss-Seidel preconditioning (solving each diagonal block ``A_{pp} delta_p = r_p``
     through ``OpticalIterativeRefinementSolver`` on Planck 2 ``/v1/solve/linear`` or classical fallback)
     with host float64 Krylov minimal-residual subspace projection (equivalent to Block-GS Preconditioned FGMRES).
+
+    Defaults to conservative ``block_size=13`` (cross-firmware safe for legacy and upgraded Planck 2);
+    use ``block_size=64`` or ``BlockOpticalLinearSolver.for_planck2_v2()`` to tile ``128x128+`` systems
+    directly on upgraded Planck 2's ``64x64`` coherent linear solver.
     """
 
     def __init__(
@@ -616,8 +626,8 @@ class BlockOpticalLinearSolver:
         relaxation: float = 1.0,
     ) -> None:
         bs = int(block_size)
-        if bs < 1 or bs > 26:
-            raise ValueError(f"block_size must lie in [1, 26] for Planck 2 /v1/solve/linear, got {block_size}")
+        if bs < 1 or bs > 64:
+            raise ValueError(f"block_size must lie in [1, 64] for Planck 2 /v1/solve/linear, got {block_size}")
         if int(max_sweeps) < 1:
             raise ValueError("max_sweeps must be >= 1")
         self.block_size: int = bs
@@ -627,6 +637,29 @@ class BlockOpticalLinearSolver:
         self.tol: float = float(tol)
         self.symmetric_sweep: bool = bool(symmetric_sweep)
         self.relaxation: float = float(relaxation)
+
+    @classmethod
+    def for_planck2_v2(
+        cls,
+        *,
+        block_size: int = 64,
+        max_sweeps: int = 6,
+        max_inner_rounds: int = 1,
+        iters_per_round: int = 3,
+        tol: float = 1e-6,
+        symmetric_sweep: bool = False,
+        relaxation: float = 1.0,
+    ) -> BlockOpticalLinearSolver:
+        """Factory preset calibrated for upgraded Planck 2's ``64x64`` float64 optical linear solver."""
+        return cls(
+            block_size=block_size,
+            max_sweeps=max_sweeps,
+            max_inner_rounds=max_inner_rounds,
+            iters_per_round=iters_per_round,
+            tol=tol,
+            symmetric_sweep=symmetric_sweep,
+            relaxation=relaxation,
+        )
 
     def _solve_block(
         self,

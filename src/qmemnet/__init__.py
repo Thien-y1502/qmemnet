@@ -148,6 +148,8 @@ from .ojanvu import (
     BellFrameEstimatorV2,
     OjanvuAPIError,
     OjanvuBackend,
+    OjanvuCircuitAnalysisResult,
+    OjanvuDeviceCapabilities,
     OjanvuEstimatorV2,
     OjanvuJob,
     OjanvuProvider,
@@ -366,7 +368,7 @@ def __getattr__(name: str) -> Any:
     raise AttributeError(f"module 'qmemnet' has no attribute {name!r}")
 
 
-__version__ = "3.1.0"
+__version__ = "3.2.0"
 
 __all__ = [
     "__version__",
@@ -555,6 +557,8 @@ __all__ = [
     "BlockOpticalLinearSolver",
     "OjanvuAPIError",
     "OjanvuBackend",
+    "OjanvuCircuitAnalysisResult",
+    "OjanvuDeviceCapabilities",
     "OjanvuEstimatorV2",
     "OjanvuJob",
     "OjanvuProvider",

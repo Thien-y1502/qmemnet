@@ -384,8 +384,17 @@ class QuantumCircuitIR:
             counts[key] = counts.get(key, 0) + 1
         return dict(sorted(counts.items()))
 
-    def to_openqasm2(self, *, include_measurements: bool = True) -> str:
-        """Emit clean OpenQASM 2.0 accepted natively by Ojanvu Planck 2 ``POST /v1/jobs``."""
+    def to_openqasm2(
+        self,
+        *,
+        include_measurements: bool = True,
+        emit_native_rzz: bool = False,
+    ) -> str:
+        """Emit clean OpenQASM 2.0 accepted natively by Ojanvu Planck 2 ``POST /v1/jobs``.
+
+        When ``emit_native_rzz=True``, canonical ``cx(u,v); rz(theta,v); cx(u,v)`` sandwiches are
+        emitted directly as Planck 2 native ``rzz(theta) q[u],q[v];`` instructions.
+        """
         ir = self.lower_to_planck2_basis()
         lines = [
             "OPENQASM 2.0;",
@@ -394,7 +403,25 @@ class QuantumCircuitIR:
         ]
         if include_measurements:
             lines.append(f"creg c[{ir.num_qubits}];")
-        for op in ir.gates:
+        gates = ir.gates
+        i = 0
+        n_g = len(gates)
+        while i < n_g:
+            if (
+                emit_native_rzz
+                and i + 2 < n_g
+                and str(gates[i][0]) == "cx"
+                and str(gates[i + 1][0]) == "rz"
+                and str(gates[i + 2][0]) == "cx"
+                and gates[i][1] == gates[i + 2][1]
+                and gates[i][2] == gates[i + 2][2]
+                and gates[i + 1][1] == gates[i][2]
+            ):
+                u, v, ang = int(gates[i][1]), int(gates[i][2]), float(gates[i + 1][2])  # type: ignore[arg-type]
+                lines.append(f"rzz({_fmt_angle(ang)}) q[{u}],q[{v}];")
+                i += 3
+                continue
+            op = gates[i]
             g = str(op[0])
             if g in ("id", "x", "y", "z", "h", "s", "sdg", "t", "tdg"):
                 lines.append(f"{g} q[{int(op[1])}];")  # type: ignore[arg-type]
@@ -404,6 +431,7 @@ class QuantumCircuitIR:
                 lines.append(f"{g} q[{int(op[1])}],q[{int(op[2])}];")  # type: ignore[arg-type]
             else:
                 raise ValueError(f"Unexpected unlowered gate {op!r}")
+            i += 1
         if include_measurements:
             for q in range(ir.num_qubits):
                 lines.append(f"measure q[{q}] -> c[{q}];")
@@ -419,51 +447,71 @@ class QuantumCircuitIR:
         ops: list[tuple[object, ...]] = []
 
         for raw_ln in qasm_source.splitlines():
-            ln = raw_ln.split("//", 1)[0].strip()
-            if not ln:
+            code_part = raw_ln.split("//", 1)[0].strip()
+            if not code_part:
                 continue
-            up = ln.upper()
-            if up.startswith("OPENQASM ") or ln.startswith("include "):
-                continue
-            if _CREG_RE.match(ln) or _BIT3_RE.match(ln):
-                continue
-            m_q2 = _QREG_RE.match(ln)
-            if m_q2:
-                rname, rsize = m_q2.group(1), int(m_q2.group(2))
-                reg_offsets[rname] = total_qubits
-                total_qubits += rsize
-                continue
-            m_q3 = _QUBIT3_RE.match(ln)
-            if m_q3:
-                rsize, rname = int(m_q3.group(1)), m_q3.group(2)
-                reg_offsets[rname] = total_qubits
-                total_qubits += rsize
-                continue
-            if ln.startswith("measure ") or "= measure " in ln or ln.startswith("barrier"):
-                continue
+            for stmt in code_part.split(";"):
+                ln = stmt.strip()
+                if not ln:
+                    continue
+                ln = ln + ";"
+                up = ln.upper()
+                if up.startswith("OPENQASM ") or ln.startswith("include "):
+                    continue
+                if _CREG_RE.match(ln) or _BIT3_RE.match(ln):
+                    continue
+                m_q2 = _QREG_RE.match(ln)
+                if m_q2:
+                    rname, rsize = m_q2.group(1), int(m_q2.group(2))
+                    reg_offsets[rname] = total_qubits
+                    total_qubits += rsize
+                    continue
+                m_q3 = _QUBIT3_RE.match(ln)
+                if m_q3:
+                    rsize, rname = int(m_q3.group(1)), m_q3.group(2)
+                    reg_offsets[rname] = total_qubits
+                    total_qubits += rsize
+                    continue
+                if ln.startswith("measure ") or "= measure " in ln or ln.startswith("barrier"):
+                    continue
 
-            m_gate = _GATE_LINE_RE.match(ln)
-            if not m_gate:
-                raise ValueError(f"Cannot parse OpenQASM statement: {raw_ln!r}")
-            gname = m_gate.group(1).strip().lower()
-            param_blob = m_gate.group(2)
-            arg_blob = m_gate.group(3)
+                m_gate = _GATE_LINE_RE.match(ln)
+                if not m_gate:
+                    raise ValueError(f"Cannot parse OpenQASM statement: {raw_ln!r}")
+                gname = m_gate.group(1).strip().lower()
+                param_blob = m_gate.group(2)
+                arg_blob = m_gate.group(3)
 
-            params: list[float] = []
-            if param_blob is not None and param_blob.strip():
-                params = [safe_eval_angle(tok) for tok in param_blob.split(",")]
+                params: list[float] = []
+                if param_blob is not None and param_blob.strip():
+                    params = [safe_eval_angle(tok) for tok in param_blob.split(",")]
 
-            wires: list[int] = []
-            for arg in arg_blob.split(","):
-                m_w = _WIRE_ARG_RE.match(arg)
-                if not m_w:
-                    raise ValueError(f"Unsupported wire argument {arg!r} in {raw_ln!r}")
-                rname, idx = m_w.group(1), int(m_w.group(2))
-                if rname not in reg_offsets:
-                    raise ValueError(f"Unknown quantum register {rname!r}")
-                wires.append(reg_offsets[rname] + idx)
+                wires: list[int] = []
+                for arg in arg_blob.split(","):
+                    m_w = _WIRE_ARG_RE.match(arg)
+                    if not m_w:
+                        raise ValueError(f"Unsupported wire argument {arg!r} in {raw_ln!r}")
+                    rname, idx = m_w.group(1), int(m_w.group(2))
+                    if rname not in reg_offsets:
+                        raise ValueError(f"Unknown quantum register {rname!r}")
+                    wires.append(reg_offsets[rname] + idx)
 
-            ops.append((gname, *wires, *params) if gname not in ("rx", "ry", "rz", "p", "u1", "u", "u3") else (gname, wires[0], *params))
+                if gname == "rzz":
+                    u, v = wires[0], wires[1]
+                    ops.extend([("cx", u, v), ("rz", v, params[0]), ("cx", u, v)])
+                elif gname in ("cp", "cu1"):
+                    u, v, ph = wires[0], wires[1], params[0]
+                    ops.extend([("rz", u, 0.5 * ph), ("rz", v, 0.5 * ph), ("cx", u, v), ("rz", v, -0.5 * ph), ("cx", u, v)])
+                elif gname == "crz":
+                    u, v, th = wires[0], wires[1], params[0]
+                    ops.extend([("rz", v, 0.5 * th), ("cx", u, v), ("rz", v, -0.5 * th), ("cx", u, v)])
+                elif gname == "sxdg":
+                    q = wires[0]
+                    ops.extend([("s", q), ("h", q), ("s", q)])
+                elif gname == "u2":
+                    ops.append(("u3", wires[0], 0.5 * math.pi, params[0], params[1]))
+                else:
+                    ops.append((gname, *wires, *params) if gname not in ("rx", "ry", "rz", "p", "u1", "u", "u3") else (gname, wires[0], *params))
 
         if total_qubits < 1:
             raise ValueError("No quantum registers declared in OpenQASM source")
@@ -595,7 +643,12 @@ def _component_cut_summary(
     return max_comp, max_4plus_cuts
 
 
-def count_effective_zz_cuts(circuit: QuantumCircuitIR | str | Any) -> CutAnalysis:
+def count_effective_zz_cuts(
+    circuit: QuantumCircuitIR | str | Any,
+    *,
+    max_cuts: int = 5,
+    connected_4q_limit: int | None = 4,
+) -> CutAnalysis:
     """Analyze a circuit's effective non-Clifford cut count on Ojanvu Planck 2.
 
     Rules matching Planck 2's compiler (calibrated live on HYD-01):
@@ -604,9 +657,9 @@ def count_effective_zz_cuts(circuit: QuantumCircuitIR | str | Any) -> CutAnalysi
       fuses into **1 single ZZ cut** (0 cuts if ``theta`` is a Clifford multiple of pi/2).
     - Remaining unfused two-qubit entangling gates (``cx``, ``cz``, ``swap``=3) contribute
       cuts when combined with non-Clifford rotations.
-    - Globally ``1 <= k_eff <= 5`` executes in ``HYBRID_CIRCUIT_CUTTING``, while any single
-      connected 4-qubit (or larger) non-Clifford component enforces the empirically calibrated
-      ceiling ``k_component <= 4`` before degrading into ``NATIVE_BLOCH_FALLBACK``.
+    - By default ``max_cuts=5, connected_4q_limit=4`` preserves the Dec-16 frozen replay contract;
+      upgraded Planck 2 (post-Dec-23 bounded non-Clifford engine) uses ``max_cuts=40,
+      connected_4q_limit=None``.
     """
     if isinstance(circuit, QuantumCircuitIR):
         ir = circuit.lower_to_planck2_basis()
@@ -664,11 +717,16 @@ def count_effective_zz_cuts(circuit: QuantumCircuitIR | str | Any) -> CutAnalysi
     pure_clifford = (non_cliff_1q == 0)
     eff_cuts = 0 if pure_clifford else (fused_zz + unfused_2q_cuts)
     max_comp, max_4plus_cuts = _component_cut_summary(gates, cut_edges)
-    breaches_4q = (not pure_clifford) and (max_4plus_cuts > 4)
-    cut_limit = 4 if breaches_4q else 5
+    cap_global = max(1, int(max_cuts))
+    breaches_4q = (
+        (not pure_clifford)
+        and (connected_4q_limit is not None)
+        and (max_4plus_cuts > int(connected_4q_limit))
+    )
+    cut_limit = int(connected_4q_limit) if (breaches_4q and connected_4q_limit is not None) else cap_global
     if pure_clifford:
         mode = "NATIVE_CLIFFORD_MBQC"
-    elif (not breaches_4q) and eff_cuts <= 5:
+    elif (not breaches_4q) and eff_cuts <= cap_global:
         mode = "HYBRID_CIRCUIT_CUTTING"
     else:
         mode = "NATIVE_BLOCH_FALLBACK"

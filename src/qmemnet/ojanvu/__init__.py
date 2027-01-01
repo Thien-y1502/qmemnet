@@ -8,7 +8,9 @@ from .backend import (
 )
 from .job import (
     OjanvuAPIError,
+    OjanvuCircuitAnalysisResult,
     OjanvuCircuitExperimentResult,
+    OjanvuDeviceCapabilities,
     OjanvuHamiltonianResult,
     OjanvuIsingResult,
     OjanvuJob,
@@ -43,7 +45,9 @@ __all__ = [
     "DEFAULT_OJANVU_BASE_URL",
     "OjanvuAPIError",
     "OjanvuBackend",
+    "OjanvuCircuitAnalysisResult",
     "OjanvuCircuitExperimentResult",
+    "OjanvuDeviceCapabilities",
     "OjanvuEstimatorPubResult",
     "OjanvuEstimatorV2",
     "OjanvuHTTPTransport",

@@ -27,7 +27,9 @@ from ..solvers.optical_solvers import (
 )
 from .job import (
     OjanvuAPIError,
+    OjanvuCircuitAnalysisResult,
     OjanvuCircuitExperimentResult,
+    OjanvuDeviceCapabilities,
     OjanvuHamiltonianResult,
     OjanvuIsingResult,
     OjanvuJob,
@@ -49,6 +51,16 @@ _TERMINAL_STATUSES = frozenset(
     {"COMPLETED", "FAILED", "CANCELLED", "CANCELED", "REJECTED", "ERROR", "TIMED_OUT"}
 )
 _DEFAULT_FIXTURE_PATH = Path(__file__).resolve().parent / "fixtures" / "recorded_planck2_replay.json"
+
+
+_FALLBACK_EXECUTION_MODES = frozenset(
+    {
+        "NATIVE_BLOCH",
+        "NATIVE_BLOCH_FALLBACK",
+        "CQO_BLOCH_OPTICAL",
+        "BLOCH_FALLBACK",
+    }
+)
 
 
 def _coerce_circuit_ir(circuit: Any, *, default_name: str = "circuit") -> QuantumCircuitIR:
@@ -142,7 +154,7 @@ class OjanvuHTTPTransport:
         hdrs = {
             "Accept": "application/json",
             "Content-Type": "application/json",
-            "User-Agent": "qmemnet-ojanvu-sdk/3.1.0",
+            "User-Agent": "qmemnet-ojanvu-sdk/3.2.0",
         }
         if require_auth:
             if not self._api_key:
@@ -247,6 +259,12 @@ class OjanvuBackend:
         device_id: str | None = None,
         budget_guard: ShotBudgetGuard | None = None,
         max_shots: int = 4500,
+        max_cuts: int = 40,
+        connected_4q_cut_limit: int | None = None,
+        max_gamma: float | None = None,
+        max_linear_dim: int = 64,
+        preflight_analyze: bool = False,
+        emit_native_rzz: bool = False,
         raw_provider_bit_order: str = "little",
         ising_energy_convention: str = "negated",
         enable_cache: bool = False,
@@ -259,6 +277,12 @@ class OjanvuBackend:
         conv = str(ising_energy_convention).strip().lower()
         if conv not in ("negated", "minimize"):
             raise ValueError("ising_energy_convention must be 'negated' or 'minimize'")
+        if int(max_cuts) < 1:
+            raise ValueError("max_cuts must be >= 1")
+        if int(max_linear_dim) < 1 or int(max_linear_dim) > 64:
+            raise ValueError("max_linear_dim must lie in [1, 64]")
+        if max_gamma is not None and float(max_gamma) < 1.0:
+            raise ValueError("max_gamma must be >= 1.0 when provided")
         self.transport = (
             OjanvuHTTPTransport(base_url=base_url, api_key=api_key, timeout_s=timeout_s)
             if transport is None
@@ -266,6 +290,12 @@ class OjanvuBackend:
         )
         self.device_id = device_id
         self.budget_guard = ShotBudgetGuard(max_shots=max_shots) if budget_guard is None else budget_guard
+        self.max_cuts = int(max_cuts)
+        self.connected_4q_cut_limit = None if connected_4q_cut_limit is None else int(connected_4q_cut_limit)
+        self.max_gamma = None if max_gamma is None else float(max_gamma)
+        self.max_linear_dim = int(max_linear_dim)
+        self.preflight_analyze = bool(preflight_analyze)
+        self.emit_native_rzz = bool(emit_native_rzz)
         self.raw_provider_bit_order = raw_provider_bit_order
         self.ising_energy_convention = conv
         self.enable_cache = bool(enable_cache)
@@ -275,6 +305,94 @@ class OjanvuBackend:
         self.recorded_circuits: dict[str, dict[str, Any]] = {}
         self.recorded_qubo: dict[str, dict[str, Any]] = {}
         self.recorded_linear: dict[str, dict[str, Any]] = {}
+
+    def get_device_capabilities(self) -> OjanvuDeviceCapabilities:
+        """Fetch live processor capabilities from ``GET /v1/devices`` (0 billed shots)."""
+        resp = self.transport.request_json("GET", "/v1/devices")
+        devices = resp.get("devices") if isinstance(resp, Mapping) else None
+        if not isinstance(devices, list) or not devices:
+            raise OjanvuAPIError(f"No devices returned by GET /v1/devices: {list(resp.keys())}")
+        chosen: Mapping[str, Any] = devices[0]
+        if self.device_id:
+            for d in devices:
+                if isinstance(d, Mapping) and str(d.get("id") or d.get("name")) == self.device_id:
+                    chosen = d
+                    break
+        arch = chosen.get("register_architecture") if isinstance(chosen.get("register_architecture"), Mapping) else {}
+        return OjanvuDeviceCapabilities(
+            device_id=str(chosen.get("id") or "planck2"),
+            name=str(chosen.get("name") or "alpha"),
+            device_model=str(chosen.get("device_model") or "Planck 2"),
+            status=str(chosen.get("status") or "UNKNOWN"),
+            optical_status=str(chosen.get("optical_status") or "UNKNOWN"),
+            max_qubits=int(chosen.get("max_qubits") or 336),
+            max_qubo_vars=int(chosen.get("max_qubo_vars") or 8192),
+            max_hybrid_qubo_vars=int(chosen.get("max_hybrid_qubo_vars") or 1_000_000),
+            default_bit_order=str(chosen.get("default_bit_order") or "lsb").strip().lower(),
+            supported_bit_orders=tuple(str(x).strip().lower() for x in (chosen.get("supported_bit_orders") or ("lsb", "msb"))),
+            native_gates=tuple(str(x).strip().lower() for x in (chosen.get("native_gates") or ())),
+            hybrid_max_cuts=int(arch.get("hybrid_universal_entanglement_max_cuts") or 40),
+            verified_quantum_volume=int(arch.get("verified_quantum_volume") or 16),
+            verified_quops_q=int(arch.get("verified_quops_Q") or 30),
+            dense_qubo_vars=int(arch.get("dense_qubo_variables") or 512),
+            max_linear_dim=64,
+            raw=dict(chosen),
+        )
+
+    def sync_capabilities(self) -> OjanvuDeviceCapabilities:
+        """Query ``GET /v1/devices`` and synchronize cut budget, bit order, and qubit cap live (0 shots)."""
+        caps = self.get_device_capabilities()
+        self.max_qubits = caps.max_qubits
+        self.max_cuts = caps.hybrid_max_cuts
+        self.max_linear_dim = caps.max_linear_dim
+        if caps.default_bit_order == "msb":
+            self.raw_provider_bit_order = "big"
+        elif caps.default_bit_order == "lsb":
+            self.raw_provider_bit_order = "little"
+        return caps
+
+    def analyze(
+        self,
+        circuit: Any,
+        *,
+        emit_native_rzz: bool | None = None,
+    ) -> OjanvuCircuitAnalysisResult:
+        """Run zero-shot server pre-flight analysis via ``POST /v1/analyze``."""
+        if isinstance(circuit, str):
+            qasm2 = circuit
+        else:
+            ir = _coerce_circuit_ir(circuit)
+            use_rzz = self.emit_native_rzz if emit_native_rzz is None else bool(emit_native_rzz)
+            qasm2 = ir.to_openqasm2(include_measurements=True, emit_native_rzz=use_rzz)
+        resp = self.transport.request_json("POST", "/v1/analyze", payload={"circuit": qasm2})
+        metrics = resp.get("metrics") if isinstance(resp.get("metrics"), Mapping) else {}
+        cutting = resp.get("circuit_cutting") if isinstance(resp.get("circuit_cutting"), Mapping) else {}
+        gamma_raw = cutting.get("gamma_overhead")
+        gamma_val = float(gamma_raw) if isinstance(gamma_raw, (int, float)) and not isinstance(gamma_raw, bool) else None
+        packed_raw = cutting.get("packed_subcircuits")
+        packed_val = int(packed_raw) if isinstance(packed_raw, (int, float)) and not isinstance(packed_raw, bool) else None
+        twirled_raw = cutting.get("readout_twirled")
+        twirled_val = bool(twirled_raw) if isinstance(twirled_raw, bool) else None
+        rt_raw = metrics.get("estimated_runtime_sec")
+        rt_val = float(rt_raw) if isinstance(rt_raw, (int, float)) and not isinstance(rt_raw, bool) else None
+        return OjanvuCircuitAnalysisResult(
+            feasibility=str(resp.get("feasibility") or "unknown"),
+            badge=str(resp.get("badge") or ""),
+            execution_regime=str(resp.get("execution_regime") or "UNKNOWN"),
+            summary=str(resp.get("summary") or ""),
+            qubits=int(metrics.get("qubits") or 0),
+            depth=int(metrics.get("depth") or 0),
+            two_qubit_gates=int(metrics.get("two_qubit_gates") or 0),
+            non_clifford_ops=int(metrics.get("non_clifford_ops") or 0),
+            uses_circuit_cutting=bool(cutting.get("uses_circuit_cutting", False)),
+            cut_count=int(cutting.get("cut_count") or 0),
+            max_cut_budget=int(cutting.get("max_cut_budget") or self.max_cuts),
+            gamma_overhead=gamma_val,
+            packed_subcircuits=packed_val,
+            readout_twirled=twirled_val,
+            estimated_runtime_sec=rt_val,
+            raw=dict(resp),
+        )
 
     def __repr__(self) -> str:
         return (
@@ -343,18 +461,35 @@ class OjanvuBackend:
         priority: int,
         timeout_s: float,
     ) -> OjanvuCircuitExperimentResult:
-        analysis = count_effective_zz_cuts(ir)
+        analysis = count_effective_zz_cuts(
+            ir,
+            max_cuts=self.max_cuts,
+            connected_4q_limit=self.connected_4q_cut_limit,
+        )
         if not allow_bloch_fallback and analysis.effective_cuts > analysis.effective_cut_limit:
             raise CutBudgetExceededError(
                 f"Circuit {ir.name!r} requires k_eff={analysis.effective_cuts} cuts "
                 f"(> limit={analysis.effective_cut_limit}; connected_component={analysis.max_connected_component_size}) "
                 f"while allow_bloch_fallback=False"
             )
-        qasm2 = ir.to_openqasm2(include_measurements=True)
+        qasm2 = ir.to_openqasm2(include_measurements=True, emit_native_rzz=self.emit_native_rzz)
         qasm_hash = canonical_sha256({"qasm2": qasm2})
         cache_key = (qasm_hash, int(shots))
         if self.enable_cache and cache_key in self._circuit_cache:
             return self._circuit_cache[cache_key]
+
+        if self.preflight_analyze or self.max_gamma is not None:
+            pre = self.analyze(qasm2)
+            if not allow_bloch_fallback and pre.will_fallback:
+                raise CutBudgetExceededError(
+                    f"Pre-flight /v1/analyze predicts fallback {pre.execution_regime!r} "
+                    f"({pre.badge}) for {ir.name!r} while allow_bloch_fallback=False (0 shots billed)."
+                )
+            if self.max_gamma is not None and pre.gamma_overhead is not None and pre.gamma_overhead > self.max_gamma:
+                raise CutBudgetExceededError(
+                    f"Pre-flight /v1/analyze gamma_overhead={pre.gamma_overhead:.2f} exceeds "
+                    f"max_gamma={self.max_gamma:.2f} for {ir.name!r} (0 shots billed)."
+                )
 
         self.budget_guard.check_available(shots, endpoint="/v1/jobs")
         payload: dict[str, Any] = {
@@ -362,11 +497,18 @@ class OjanvuBackend:
             "circuit": qasm2,
             "shots": int(shots),
             "priority": int(priority),
+            "allow_fallback": bool(allow_bloch_fallback),
         }
         if self.device_id:
             payload["device_id"] = self.device_id
 
-        submit = self.transport.request_json("POST", "/v1/jobs", payload=payload)
+        try:
+            submit = self.transport.request_json("POST", "/v1/jobs", payload=payload)
+        except OjanvuAPIError as exc:
+            if not allow_bloch_fallback and exc.status_code == 422 and "fallback" in str(exc).lower():
+                raise CutBudgetExceededError(str(exc)) from None
+            raise
+
         jid = str(submit.get("job_id") or submit.get("id") or "")
         detail = self._poll_job(jid, timeout_s=timeout_s)
         billed = _extract_billed_shots(detail, shots)
@@ -375,11 +517,7 @@ class OjanvuBackend:
         raw_res_blob = detail.get("raw_result") or (detail.get("result") or {}).get("raw_result")
         embedded = _extract_embedded_qasm_result(raw_res_blob)
         exec_mode = _extract_execution_mode(detail, embedded, analysis.predicted_execution_mode)
-        if not allow_bloch_fallback and exec_mode.upper() in {
-            "NATIVE_BLOCH_FALLBACK",
-            "CQO_BLOCH_OPTICAL",
-            "BLOCH_FALLBACK",
-        }:
+        if not allow_bloch_fallback and exec_mode.upper() in _FALLBACK_EXECUTION_MODES:
             raise CutBudgetExceededError(
                 f"Planck 2 job {jid} executed in fallback mode {exec_mode!r} while allow_bloch_fallback=False"
             )
@@ -391,9 +529,25 @@ class OjanvuBackend:
             or {}
         )
         counts = self._normalize_counts_to_qiskit_little_endian(raw_counts, ir.num_qubits)
-        qec_tel = embedded.get("qec_telemetry") or (detail.get("result") or {}).get("qec_telemetry") or {}
+        res_data = detail.get("result_data") if isinstance(detail.get("result_data"), Mapping) else {}
+        res_obj = detail.get("result") if isinstance(detail.get("result"), Mapping) else {}
+        qec_tel = embedded.get("qec_telemetry") or res_obj.get("qec_telemetry") or {}
         if not isinstance(qec_tel, dict):
             qec_tel = {}
+
+        def _pick_meta(key: str) -> Any:
+            for src in (res_data, res_obj, embedded, detail):
+                if isinstance(src, Mapping) and src.get(key) is not None:
+                    return src.get(key)
+            return None
+
+        gamma_v = _pick_meta("gamma_overhead")
+        gamma_overhead = float(gamma_v) if isinstance(gamma_v, (int, float)) and not isinstance(gamma_v, bool) else None
+        sub_v = _pick_meta("physical_subcircuits") or _pick_meta("packed_subcircuits")
+        packed_subcircuits = int(sub_v) if isinstance(sub_v, (int, float)) and not isinstance(sub_v, bool) else None
+        twirl_v = _pick_meta("readout_twirled")
+        readout_twirled = bool(twirl_v) if isinstance(twirl_v, bool) else None
+
         dev_id = str(detail.get("device_id") or self.device_id or "planck2")
         exec_t = _extract_exec_time_s(detail)
         rec_hash = canonical_sha256(
@@ -419,6 +573,9 @@ class OjanvuBackend:
             qec_telemetry=qec_tel,
             execution_time_s=exec_t,
             device_id=dev_id,
+            gamma_overhead=gamma_overhead,
+            packed_subcircuits=packed_subcircuits,
+            readout_twirled=readout_twirled,
         )
         self._circuit_cache[cache_key] = exp_res
         self.recorded_circuits[qasm_hash] = exp_res.receipt()
@@ -675,12 +832,12 @@ class OjanvuBackend:
         algo_type: str = "cv_inv",
         name: str = "qmemnet_linear_raw",
     ) -> OjanvuLinearRawResult:
-        """Execute one raw coherent optical linear solve ``A x = b`` (``N <= 26``) on ``/v1/solve/linear``."""
+        """Execute one raw coherent optical linear solve ``A x = b`` (``1 <= N <= 64``) on ``/v1/solve/linear``."""
         a_mat = np.asarray(A, dtype=np.float64)
         b_vec = np.asarray(b, dtype=np.float64).reshape(-1)
         n = int(b_vec.size)
-        if a_mat.shape != (n, n) or not (1 <= n <= 26):
-            raise ValueError("Linear solver requires square A of dimension 1 <= N <= 26")
+        if a_mat.shape != (n, n) or not (1 <= n <= self.max_linear_dim):
+            raise ValueError(f"Linear solver requires square A of dimension 1 <= N <= {self.max_linear_dim}")
         iters = max(1, int(iterations))
         est_shots = 10 * iters
         self.budget_guard.check_available(est_shots, endpoint="/v1/solve/linear")
@@ -845,15 +1002,48 @@ class RecordedReplayBackend:
         fixture_path: str | Path = _DEFAULT_FIXTURE_PATH,
         seed: int = 2026,
         strict_fixture_only: bool = False,
+        max_cuts: int = 5,
+        connected_4q_cut_limit: int | None = 4,
+        max_linear_dim: int = 64,
     ) -> None:
         self.fixture_path = Path(fixture_path)
         self.rng = np.random.default_rng(seed)
         self.strict_fixture_only = bool(strict_fixture_only)
+        self.max_cuts = int(max_cuts)
+        self.connected_4q_cut_limit = None if connected_4q_cut_limit is None else int(connected_4q_cut_limit)
+        self.max_linear_dim = int(max_linear_dim)
         self.budget_guard = ShotBudgetGuard(max_shots=1_000_000)
         self._fixture: dict[str, Any] = {}
         if self.fixture_path.is_file():
             self._fixture = json.loads(self.fixture_path.read_text(encoding="utf-8"))
         self._counter = 0
+
+    def analyze(self, circuit: Any) -> OjanvuCircuitAnalysisResult:
+        """Offline deterministic emulation of ``POST /v1/analyze``."""
+        ir = _coerce_circuit_ir(circuit)
+        ana = count_effective_zz_cuts(
+            ir,
+            max_cuts=self.max_cuts,
+            connected_4q_limit=self.connected_4q_cut_limit,
+        )
+        if ana.is_pure_clifford:
+            feas, regime, badge = "optimal", "NATIVE_CLIFFORD", "Optimal (Offline Replay Clifford)"
+        elif ana.effective_cuts <= ana.effective_cut_limit:
+            feas, regime, badge = "hybrid_verified", "HYBRID_CIRCUIT_CUT", f"Hybrid ({ana.effective_cuts}/{ana.effective_cut_limit} cuts)"
+        else:
+            feas, regime, badge = "warning", "NATIVE_BLOCH", "Roll-Off Risk (Exceeds Replay Cut Budget)"
+        return OjanvuCircuitAnalysisResult(
+            feasibility=feas,
+            badge=badge,
+            execution_regime=regime,
+            summary=f"Offline replay analysis: {ana.effective_cuts} cuts (limit={ana.effective_cut_limit}).",
+            qubits=ana.num_qubits,
+            two_qubit_gates=ana.two_qubit_gates,
+            non_clifford_ops=ana.non_clifford_rotations,
+            uses_circuit_cutting=(not ana.is_pure_clifford and ana.effective_cuts <= ana.effective_cut_limit),
+            cut_count=ana.effective_cuts,
+            max_cut_budget=ana.effective_cut_limit,
+        )
 
     def _next_replay_id(self) -> str:
         self._counter += 1
@@ -876,7 +1066,11 @@ class RecordedReplayBackend:
 
         exps: list[OjanvuCircuitExperimentResult] = []
         for ir in irs:
-            analysis = count_effective_zz_cuts(ir)
+            analysis = count_effective_zz_cuts(
+                ir,
+                max_cuts=self.max_cuts,
+                connected_4q_limit=self.connected_4q_cut_limit,
+            )
             if not allow_bloch_fallback and analysis.effective_cuts > analysis.effective_cut_limit:
                 raise CutBudgetExceededError(
                     f"Circuit {ir.name!r} requires k_eff={analysis.effective_cuts} cuts "
@@ -1045,8 +1239,8 @@ class RecordedReplayBackend:
         a_mat = np.asarray(A, dtype=np.float64)
         b_vec = np.asarray(b, dtype=np.float64).reshape(-1)
         n = int(b_vec.size)
-        if a_mat.shape != (n, n) or not (1 <= n <= 26):
-            raise ValueError("Linear solver requires square A of dimension 1 <= N <= 26")
+        if a_mat.shape != (n, n) or not (1 <= n <= self.max_linear_dim):
+            raise ValueError(f"Linear solver requires square A of dimension 1 <= N <= {self.max_linear_dim}")
         iters = max(1, int(iterations))
         phash = canonical_sha256({"A": np.round(a_mat, 6).tolist(), "b": np.round(b_vec, 6).tolist(), "iters": iters})
         rec_map = self._fixture.get("linear_by_payload_sha256") or {}

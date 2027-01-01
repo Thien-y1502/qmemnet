@@ -143,6 +143,60 @@ class OjanvuHamiltonianResult:
 
 
 @dataclass(frozen=True)
+class OjanvuCircuitAnalysisResult:
+    """Zero-shot pre-flight circuit analysis returned by ``POST /v1/analyze``."""
+
+    feasibility: str
+    badge: str
+    execution_regime: str
+    summary: str
+    qubits: int
+    depth: int = 0
+    two_qubit_gates: int = 0
+    non_clifford_ops: int = 0
+    uses_circuit_cutting: bool = False
+    cut_count: int = 0
+    max_cut_budget: int = 40
+    gamma_overhead: float | None = None
+    packed_subcircuits: int | None = None
+    readout_twirled: bool | None = None
+    estimated_runtime_sec: float | None = None
+    raw: dict[str, Any] = field(default_factory=dict)
+
+    @property
+    def will_fallback(self) -> bool:
+        return self.execution_regime.upper() in {
+            "NATIVE_BLOCH",
+            "NATIVE_BLOCH_FALLBACK",
+            "CQO_BLOCH_OPTICAL",
+            "BLOCH_FALLBACK",
+        }
+
+
+@dataclass(frozen=True)
+class OjanvuDeviceCapabilities:
+    """Live processor capability profile parsed from ``GET /v1/devices``."""
+
+    device_id: str
+    name: str
+    device_model: str
+    status: str
+    optical_status: str
+    max_qubits: int
+    max_qubo_vars: int
+    max_hybrid_qubo_vars: int
+    default_bit_order: str
+    supported_bit_orders: tuple[str, ...]
+    native_gates: tuple[str, ...]
+    hybrid_max_cuts: int = 40
+    verified_quantum_volume: int = 16
+    verified_quops_q: int = 30
+    dense_qubo_vars: int = 512
+    max_linear_dim: int = 64
+    raw: dict[str, Any] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
 class OjanvuCircuitExperimentResult:
     """Single compiled circuit result normalized to Qiskit little-endian bitstrings ``c[N-1]...c[0]``."""
 
@@ -159,9 +213,12 @@ class OjanvuCircuitExperimentResult:
     qec_telemetry: dict[str, Any] = field(default_factory=dict)
     execution_time_s: float | None = None
     device_id: str = "planck2"
+    gamma_overhead: float | None = None
+    packed_subcircuits: int | None = None
+    readout_twirled: bool | None = None
 
     def receipt(self) -> dict[str, Any]:
-        return {
+        rec: dict[str, Any] = {
             "name": self.name,
             "job_id": self.job_id,
             "device_id": self.device_id,
@@ -177,6 +234,13 @@ class OjanvuCircuitExperimentResult:
             "qec_telemetry": dict(self.qec_telemetry),
             "execution_time_s": self.execution_time_s,
         }
+        if self.gamma_overhead is not None:
+            rec["gamma_overhead"] = self.gamma_overhead
+        if self.packed_subcircuits is not None:
+            rec["packed_subcircuits"] = self.packed_subcircuits
+        if self.readout_twirled is not None:
+            rec["readout_twirled"] = self.readout_twirled
+        return rec
 
 
 @dataclass(frozen=True)
